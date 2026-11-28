@@ -51,7 +51,7 @@ object Aim {
     fun solve(eye: Vec, target: (Double) -> Vec): Shot {
         var best = Double.MAX_VALUE
         var bestAt = FIRST
-        var before = FIRST
+        var before = 0.0
         var at = FIRST
         while (at <= LAST) {
             val speed = Arrow.velocityFor(eye, target(at), at).length
@@ -59,7 +59,7 @@ object Aim {
                 best = speed
                 bestAt = at
             }
-            if (speed <= Arrow.SPEED) return shot(eye, target, refine(eye, target, before.coerceAtMost(at), at), true)
+            if (speed <= Arrow.SPEED) return shot(eye, target, refine(eye, target, before, at), true)
             before = at
             at += STEP
         }

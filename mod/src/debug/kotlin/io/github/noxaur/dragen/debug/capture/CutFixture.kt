@@ -79,6 +79,7 @@ fun cutFixture(
     }
     val events = ArrayList<Captured>()
     val rawLines = ArrayList<Pair<Int, String>>()
+    val rawBefore = LinkedHashMap<String, Pair<String, JsonObject>>()
     val legacy = if ("floating" in types && capture.useLines { lines -> lines.none { "\"type\":\"floating\"" in it } }) HashMap<String, String>() else null
     capture.useLines { lines ->
         for (line in lines.filter(String::isNotBlank)) {
@@ -91,9 +92,15 @@ fun cutFixture(
                 type == "entities" && legacy != null -> floating(line, legacy)
                 type in kept -> listOf(checkNotNull(readCaptureLine(line)) { "A line of a kept type did not read: $line" })
                 else -> {
-                    if (second < seconds.start) continue
+                    if (second < seconds.start && type !in STANDING) continue
                     val json = Json.parseToJsonElement(line).jsonObject
                     val data = raw(type, json.getValue("data").jsonObject) ?: continue
+                    if (second < seconds.start) {
+                        val key = if (type == "block") "block ${data["x"]} ${data["y"]} ${data["z"]}" else type
+                        rawBefore.remove(key)
+                        rawBefore[key] = type to data
+                        continue
+                    }
                     if (start == null) begin()
                     rawLines += events.size to rawCaptureLine(time, type, data, json["tick"]?.jsonPrimitive?.int)
                     continue
@@ -120,6 +127,7 @@ fun cutFixture(
                     if (before) {
                         tab = null
                         sidebar = null
+                        rawBefore.clear()
                     }
                     shown = null
                     place = null
@@ -148,7 +156,8 @@ fun cutFixture(
     }
     if (start == null) begin()
     val state = listOfNotNull(tab, sidebar, container) + checkNotNull(start) { "begin sets the slots the window starts with" }.map { (slot, item) -> SlotChanged(slot, item) } + heldAtStart
-    val opening = state.map { captureLine(origin + (seconds.start * 1000).toLong(), redactor.redact(it)) }
+    val opened = origin + (seconds.start * 1000).toLong()
+    val opening = state.map { captureLine(opened, redactor.redact(it)) } + rawBefore.values.map { (type, data) -> rawCaptureLine(opened, type, data, null) }
     val raws = rawLines.groupBy({ it.first }, { it.second })
     val lines = opening + events.flatMapIndexed { index, it -> raws[index].orEmpty() + captureLine(it.time, redactor.redact(it.event), it.tick) } + raws[events.size].orEmpty()
     val others = capture.toAbsolutePath().parent.listDirectoryEntries("*.jsonl")
@@ -195,6 +204,10 @@ private val DRAGON_BLOCKS = setOf(
 ).map { "minecraft:$it" }
 
 private val DRAGON_THINGS = setOf("minecraft:ender_dragon", "minecraft:fireball", "minecraft:small_fireball", "minecraft:dragon_fireball", "minecraft:lightning_bolt")
+
+/** @keep A block and the boss bars hold until they change, so a window opens with the last of each seen before it, as it
+ * opens with the tab list. */
+private val STANDING = setOf("block", "bossbars")
 
 private fun dragonRecords(): (String, JsonObject) -> JsonObject? {
     val kept = HashSet<String>()

@@ -32,7 +32,7 @@ The cycle and each dragon are state, and a feature turned on mid-fight reads the
 
 ## Time is the world's game time, counted in ticks
 
-The server times its attacks in ticks, so the API's clock is the client world's game time, which follows the server when it slows. Real time comes from the rate the server actually runs at, measured from its time packets. The rate the client is told was rejected, because dragsim.co can lag without telling it, and a countdown in real seconds would then run fast. Milliseconds were rejected for the API's times, because they drift from the server's ticks.
+The server times its attacks in ticks, so the API's clock is the client world's game time, which follows the server when it slows. Real time comes from the rate the server actually runs at, measured from its time packets. The rate the client is told was rejected, because dragsim.co can lag without telling it, and a countdown in real seconds would then run fast. Milliseconds were rejected for the API's times, because they drift from the server's ticks. The game has one clock, and only the code that built it can move it, so no reader can.
 
 ## A dragon's behaviour is composed from traits
 
@@ -61,3 +61,7 @@ The server warns of no dive, so the API calls one when the dragon falls at least
 ## Places the server does not name are picked by hand
 
 The tab list and sidebar name an area but not the places inside it, such as the Dragon Altar, so those places are boxes picked in the game with the debug build's Zone Picker and kept as constants in the API. A place found from the world, like the altar's frames, was rejected for these, because most of them have no block the API could find.
+
+## The public surface is written down in a dump
+
+The API's public surface is checked in as a dump, and the build fails when the code differs from it, so a change to the surface shows in review. The API may move to its own repo for other mods, so its surface is tracked like a library's. Whoever changes it on purpose rewrites the dump, which the build's failure message says how to do, and commits it with the change.

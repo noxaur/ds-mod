@@ -37,7 +37,7 @@ public interface DragonFeed {
 
     public fun entities(seen: List<SeenEntity>)
 
-    public fun tick(gameTime: Long)
+    public fun tick()
 
     public fun forget(area: BlockArea)
 

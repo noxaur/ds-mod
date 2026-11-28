@@ -1,10 +1,8 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.ServerClock
 import io.github.noxaur.dragen.api.boss.Hazard
 import io.github.noxaur.dragen.api.boss.dragon.Cycle
 import io.github.noxaur.dragen.api.boss.dragon.DragonEvent
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Movement
 import io.github.noxaur.dragen.api.boss.dragon.on
 import org.junit.jupiter.api.DynamicTest
@@ -71,15 +69,15 @@ class DragonApiTest {
     fun `the dragon API reads each fixture as its transcript says`(): List<DynamicTest> =
         Path.of("src/test/resources/api/dragon").listDirectoryEntries("*.jsonl").sorted().map { fixture ->
             dynamicTest(fixture.nameWithoutExtension) {
-                val clock = ServerClock()
-                val system = DragonSystem(clock)
+                val rig = DragonRig()
+                val system = rig.system
                 val api = system.api
                 val text = StringBuilder()
                 val events = ArrayList<DragonEvent>()
                 api.on<DragonEvent> { }
                 for (type in DragonEvent::class.sealedSubclasses) api.on(type.java) { events += it }
                 var shown = ""
-                DragonReplay(system.feed, clock) { tick ->
+                rig.replay { tick ->
                     for (event in events) text.appendLine("%6d   %s".format(event.tick.whole, said(event)))
                     events.clear()
                     val now = said(api.cycle)

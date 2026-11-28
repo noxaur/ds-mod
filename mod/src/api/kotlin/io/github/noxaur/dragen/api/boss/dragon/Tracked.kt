@@ -20,7 +20,7 @@ private fun facing(yaw: Double, pitch: Double): Vec {
 }
 
 /** @keep The client never learns a dragon's velocity, which stays at what the last velocity packet set, so velocity is
- * the change in position over the last tick. Its yaw faces away from where it flies, so its facing is turned half a turn. */
+ * the change in position over the last tick, and its path starts again after a tick it went unseen. Its yaw faces away from where it flies, so its facing is turned half a turn. */
 internal class Tracked(override val id: DragonId, val entity: Int, val traits: List<Trait>, val born: Tick) : Dragon {
     override var type: Known<DragonType> = Known.Unknown
     override var health: Health = Health(0, 0)
@@ -44,6 +44,7 @@ internal class Tracked(override val id: DragonId, val entity: Int, val traits: L
     private val path = ArrayDeque<Vec>()
 
     fun moved(now: Tick, position: Vec, yaw: Double, pitch: Double, parts: List<Part>) {
+        if (now - seen > ONE) path.clear()
         val velocity = path.lastOrNull()?.let { position - it } ?: Vec.ZERO
         path.addLast(position)
         if (path.size > PATH) path.removeFirst()
@@ -91,6 +92,7 @@ internal class Tracked(override val id: DragonId, val entity: Int, val traits: L
 
     private companion object {
         const val PATH = 3
+        val ONE = Ticks(1.0)
 
         /** @keep In both captures the dragon's speed drops to 0 on the tick of a callout, cruises at about 1.05 blocks a tick,
          * and takes about 30 ticks to reach it again. */

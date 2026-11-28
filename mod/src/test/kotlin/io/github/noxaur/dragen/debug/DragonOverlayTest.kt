@@ -1,6 +1,6 @@
 package io.github.noxaur.dragen.debug
 
-import io.github.noxaur.dragen.api.ServerClock
+import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.DragonReplay
 import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Watch
@@ -26,14 +26,15 @@ class DragonOverlayTest {
 
     @Test
     fun `the overlay shows the clock, cycle, dragon, attack, events and marks while on, and nothing watches once off`() {
-        val system = DragonSystem(ServerClock())
+        val rig = DragonRig()
+        val system = rig.system
         val probe = DragonProbe { system.api }
         val view = DragonView({ system.api }) { probe.recent }
         assertEquals(Watch.NOTHING, system.feed.watch, "Nothing watches before the overlay is on")
         probe.update(true)
         var text = ""
         var marks = emptyList<io.github.noxaur.dragen.core.world.Mark>()
-        DragonReplay(system.feed) { tick ->
+        rig.replay { tick ->
             if (tick == 440L) {
                 text = view.block().rows.joinToString("\n") { it.text.plain }
                 marks = view.marks()
@@ -55,10 +56,11 @@ class DragonOverlayTest {
 
     @Test
     fun `an overlay that is on makes the API watch`() {
-        val system = DragonSystem(ServerClock())
+        val rig = DragonRig()
+        val system = rig.system
         val probe = DragonProbe { system.api }
         probe.update(true)
-        DragonReplay(system.feed).play(fixture)
+        rig.replay().play(fixture)
         assertNotEquals(Watch.NOTHING, system.feed.watch)
     }
 

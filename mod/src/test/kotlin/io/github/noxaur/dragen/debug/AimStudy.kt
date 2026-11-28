@@ -1,6 +1,6 @@
 package io.github.noxaur.dragen.debug
 
-import io.github.noxaur.dragen.api.ServerClock
+import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.DragonReplay
 import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
@@ -69,19 +69,22 @@ object AimStudy {
     fun quantile(values: List<Double>, q: Double): Double = if (values.isEmpty()) Double.NaN else values.sorted().let { it[((it.size - 1) * q).roundToInt()] }
 
     fun frames(fixture: Path, eyes: Map<Long, Vec> = emptyMap()): Map<Long, Frame> {
-        val system = DragonSystem(ServerClock())
+        val rig = DragonRig()
+        val system = rig.system
         val tracker = AimTracker()
         val frames = LinkedHashMap<Long, Frame>()
+        var eye: Vec? = null
         system.api.watch()
-        DragonReplay(system.feed) { tick ->
-            val dragon = (system.api.cycle as? Cycle.Fighting)?.dragons?.firstOrNull() ?: return@DragonReplay
+        rig.replay { tick ->
+            eye = eyes[tick] ?: eye
+            val dragon = (system.api.cycle as? Cycle.Fighting)?.dragons?.firstOrNull() ?: return@replay
             val now = Tick.of(tick)
-            tracker.observe(listOf(dragon), now, eyes[tick])
+            tracker.observe(listOf(dragon), now, eye)
             val ends = ((dragon.attack?.ends as? Known.Value)?.value)
             val since = (dragon.movement as? Movement.Recovering)?.let { (now - it.since).count.toInt() } ?: 0
             frames[tick] = Frame(
                 tick, dragon.body.position, dragon.body.parts, dragon.movement, Forecast.endsIn(now, ends), since,
-                (1..60).associateWith { dragon.predict(Ticks(it.toDouble())) }, eyes[tick], tracker.solutions[dragon.id.value].orEmpty(),
+                (1..60).associateWith { dragon.predict(Ticks(it.toDouble())) }, eye, tracker.solutions[dragon.id.value].orEmpty(),
                 dragon.body.facing, dragon.attack?.kind?.name, dragon.attack?.since?.whole, ends?.whole,
             )
         }.play(fixture)
@@ -140,13 +143,7 @@ object AimStudy {
         forEachMotion(capture) { tick, entries ->
             for (e in entries.values) if (e is JsonObject && e.s("entity") == "self") raw[tick] = Vec(e.d("x"), e.d("y") + e.d("eye"), e.d("z"))
         }
-        val out = HashMap<Long, Vec>()
-        var last: Vec? = null
-        for (t in 0..(raw.keys.maxOrNull() ?: 0)) {
-            last = raw[t] ?: last
-            last?.let { out[t] = it }
-        }
-        return out
+        return raw
     }
 
     fun launches(capture: Path): List<Launch> {

@@ -101,7 +101,7 @@ class DragonView(private val api: () -> DragonApi, private val eye: () -> Vec? =
     private fun aimMarks(aimed: Aimed): List<Mark> {
         val eye = eye() ?: return emptyList()
         val role = if (aimed.shot.reachable) Role.GOOD else Role.BAD
-        val arc = (1..ARC).map { Arrow.position(eye, Arrow.velocityFor(eye, aimed.shot.arrival, aimed.shot.flight), aimed.shot.flight * it / ARC).point() }
+        val arc = (1..ARC).map { Arrow.position(eye, aimed.shot.direction * Arrow.SPEED, aimed.shot.flight * it / ARC).point() }
         return listOf(
             cuboid(Box(aimed.aimPoint, aimed.at.width, aimed.at.height), role),
             cuboid(aimed.at, Role.ACTION),

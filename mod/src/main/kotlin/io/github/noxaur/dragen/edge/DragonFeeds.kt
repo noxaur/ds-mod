@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.edge
 
 import io.github.noxaur.dragen.api.Box
+import io.github.noxaur.dragen.api.ClockFeed
 import io.github.noxaur.dragen.api.Vec
 import io.github.noxaur.dragen.api.world.BlockArea
 import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
@@ -29,8 +30,11 @@ object DragonFeeds {
     private val names = HashMap<BlockState, String>()
     private val types = HashMap<EntityType<*>, String>()
 
-    fun bind(system: DragonSystem) {
+    private lateinit var time: ClockFeed
+
+    fun bind(system: DragonSystem, time: ClockFeed) {
         this.system = system
+        this.time = time
         watched = Watch.NOTHING
     }
 
@@ -81,8 +85,7 @@ object DragonFeeds {
     private fun scan(blocks: BlockGetter, area: BlockArea) {
         val pos = BlockPos.MutableBlockPos()
         for (x in area.minX..area.maxX) for (z in area.minZ..area.maxZ) for (y in area.minY..area.maxY) {
-            val state = blocks.getBlockState(pos.set(x, y, z))
-            if (!state.isAir) system.feed.block(x, y, z, name(state))
+            system.feed.block(x, y, z, name(blocks.getBlockState(pos.set(x, y, z))))
         }
     }
 
@@ -102,6 +105,7 @@ object DragonFeeds {
 
     fun tick(client: Minecraft) {
         val level = client.level ?: return
+        time.tick(level.levelData.gameTime)
         val feed = system.feed
         var watch = feed.watch
         repeat(SETTLE_PASSES) {
@@ -120,7 +124,7 @@ object DragonFeeds {
             feed.entities(seen)
             feed.bossBars(client.gui.hud.bossOverlay.events.values.map { SeenBossBar(it.name.string, it.progress.toDouble()) })
         }
-        feed.tick(level.levelData.gameTime)
+        feed.tick()
     }
 
     /** @keep Scanning can find the altar, which adds its area to the watch, so a start settles in at most this many passes. */

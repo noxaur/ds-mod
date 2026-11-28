@@ -37,4 +37,12 @@ class ZonePickTest {
         assertEquals("public val DRAGONS_GATE: Zone = Zone(\"Dragon's Gate\", BlockArea(-640, 5, -280, -615, 30, -255)) // The End", ZonePick.constant(" Dragon's Gate ", area, "The End"))
         assertEquals("public val GATE: Zone = Zone(\"Gate\", BlockArea(-640, 5, -280, -615, 30, -255))", ZonePick.constant("Gate", area, null))
     }
+
+    @Test
+    fun `any name makes a constant that compiles`() {
+        val area = BlockArea(0, 0, 0, 1, 1, 1)
+        assertEquals("public val ZONE_1ST_GATE: Zone = Zone(\"1st Gate\", BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("1st Gate", area, null))
+        assertEquals("public val ZONE: Zone = Zone(\"?!\", BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("?!", area, null))
+        assertEquals("public val DRAGON_GATE_C: Zone = Zone(\"Dragon \\\"Gate\\\" \\\\ \\\$c\", BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("Dragon \"Gate\" \\ \$c", area, null))
+    }
 }

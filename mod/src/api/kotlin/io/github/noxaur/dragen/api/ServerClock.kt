@@ -1,42 +1,79 @@
 package io.github.noxaur.dragen.api
 
-public class ServerClock {
+public interface ServerClock : Clock {
+    public val updates: Int
+
+    public fun millis(now: Long): Long
+
+    public fun wall(span: Long): Long
+
+    public fun tps(now: Long): Double?
+}
+
+/** @keep Only the code that built the TimeSystem holds the feed, so no reader can move the clock. */
+public interface ClockFeed {
+    public fun time(gameTime: Long, now: Long)
+
+    public fun tick(gameTime: Long)
+
+    public fun clear(now: Long)
+}
+
+public class TimeSystem {
+    private val measured = MeasuredClock()
+
+    public val clock: ServerClock get() = measured
+
+    public val feed: ClockFeed get() = measured.feed
+}
+
+internal class MeasuredClock : ServerClock {
     private val arrived = ArrayDeque<Long>()
     private val ticks = ArrayDeque<Long>()
     private var offset = 0L
     private var shift = 0L
 
-    public var updates: Int = 0
+    override var now: Tick = Tick(0.0)
         private set
 
-    public val rate: TickRate get() = TickRate(measured().coerceAtLeast(MIN_RATE))
+    override var updates: Int = 0
+        private set
 
-    public fun time(gameTime: Long, now: Long) {
-        if (ticks.isNotEmpty() && gameTime < ticks.last()) clear(now)
-        if (ticks.isEmpty()) offset = now + shift - gameTime * TICK_MILLIS
-        arrived.addLast(now)
-        ticks.addLast(gameTime)
-        while (arrived.size > 2 && now - arrived[1] >= TPS_WINDOW_MILLIS) {
-            arrived.removeFirst()
-            ticks.removeFirst()
+    override val rate: TickRate get() = TickRate(measured().coerceAtLeast(MIN_RATE))
+
+    /** @keep A separate object, so a reader can't cast the clock to its feed. */
+    val feed: ClockFeed = object : ClockFeed {
+        override fun time(gameTime: Long, now: Long) {
+            if (ticks.isNotEmpty() && gameTime < ticks.last()) clear(now)
+            if (ticks.isEmpty()) offset = now + shift - gameTime * TICK_MILLIS
+            arrived.addLast(now)
+            ticks.addLast(gameTime)
+            while (arrived.size > 2 && now - arrived[1] >= TPS_WINDOW_MILLIS) {
+                arrived.removeFirst()
+                ticks.removeFirst()
+            }
+            updates++
         }
-        updates++
+
+        override fun tick(gameTime: Long) {
+            this@MeasuredClock.now = Tick(gameTime.toDouble())
+        }
+
+        override fun clear(now: Long) {
+            shift = millis(now) - now
+            arrived.clear()
+            ticks.clear()
+            updates++
+        }
     }
 
-    public fun clear(now: Long) {
-        shift = millis(now) - now
-        arrived.clear()
-        ticks.clear()
-        updates++
-    }
-
-    public fun millis(now: Long): Long {
+    override fun millis(now: Long): Long {
         if (ticks.isEmpty()) return now + shift
         val since = (now - arrived.last()).coerceIn(0, STALL_MILLIS)
         return offset + ticks.last() * TICK_MILLIS + (since * measured() / TICKS_PER_SECOND).toLong()
     }
 
-    public fun wall(span: Long): Long = (span * TICKS_PER_SECOND / rate.perSecond).toLong()
+    override fun wall(span: Long): Long = (span * TICKS_PER_SECOND / rate.perSecond).toLong()
 
     /** @keep A rate read from one pair of time packets jitters with the network, so one at or above HEALTHY_RATE is the
      * server's full rate. */
@@ -49,7 +86,7 @@ public class ServerClock {
         return if (rate >= HEALTHY_RATE) TICKS_PER_SECOND else rate.coerceAtLeast(0.0)
     }
 
-    public fun tps(now: Long): Double? {
+    override fun tps(now: Long): Double? {
         if (arrived.isEmpty()) return null
         val newest = arrived.last()
         val end = if (now - newest > STALL_MILLIS) now else newest

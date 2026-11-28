@@ -5,7 +5,6 @@ import io.github.noxaur.dragen.api.Clock
 import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.ServerClock
 import io.github.noxaur.dragen.api.Tick
-import io.github.noxaur.dragen.api.TickRate
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Vec
 import io.github.noxaur.dragen.api.boss.Hazard
@@ -26,14 +25,13 @@ private fun amount(written: String): Long? {
 
 private data class Throw(val id: Int, var at: Vec, var hazard: Hazard.Projectile?)
 
-internal class Dragons(private val server: ServerClock) : DragonApi, DragonFeed {
-    private val ticking = object : Clock {
-        override var now: Tick = Tick(0.0)
-        override val rate: TickRate get() = server.rate
-    }
-    override val clock: Clock get() = ticking
+internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed {
+    private var last = Tick(0.0)
+    private var ticking: Tick? = null
 
-    private var forming = Tick(1.0)
+    /** @keep What is seen between two folds belongs to the next tick. Edge moves the clock before it feeds the world, so a
+     * clock ahead of the last fold is that tick, and a new world's first sightings carry its own time. */
+    private val forming: Tick get() = ticking ?: if (clock.now != last) clock.now else last + ONE
 
     override var cycle: Cycle = Cycle.Unknown
         private set
@@ -257,7 +255,7 @@ internal class Dragons(private val server: ServerClock) : DragonApi, DragonFeed 
 
     private inner class Scope(override val dragon: Tracked) : TraitScope {
         var acted = false
-        override val clock: Clock get() = ticking
+        override val clock: Clock get() = this@Dragons.clock
 
         override fun begin(kind: AttackKind, lasts: Ticks?, beats: List<Beat>) {
             acted = true
@@ -305,11 +303,11 @@ internal class Dragons(private val server: ServerClock) : DragonApi, DragonFeed 
         return names.firstOrNull()?.let { Known.Value(DragonType(it)) } ?: Known.Unknown
     }
 
-    override fun tick(gameTime: Long) {
-        val now = Tick(gameTime.toDouble())
-        val before = ticking.now
-        ticking.now = now
-        forming = now
+    override fun tick() {
+        val now = clock.now
+        val before = last
+        last = now
+        ticking = now
         val placed = altar.placed
         val removed = altar.removed
         if (altar.known && altar.eyes == altar.needed) fullAt = now
@@ -323,13 +321,16 @@ internal class Dragons(private val server: ServerClock) : DragonApi, DragonFeed 
         val was = cycle
         cycle = cycle(now, placed + removed > 0)
         events(was, summoned, placed, removed, now)
-        forming = now + ONE
+        ticking = null
+        if (pending.isEmpty()) return
         val sent = ArrayList(pending)
         pending.clear()
+        val listening = handlers.map { (type, list) -> type to list.toList() }
         for (event in sent) {
-            for ((type, list) in handlers) {
+            for ((type, list) in listening) {
                 if (!type.isInstance(event)) continue
-                for (handler in list.toList()) {
+                for (handler in list) {
+                    if (handlers[type]?.contains(handler) != true) continue
                     try {
                         handler(event)
                     } catch (e: Exception) {

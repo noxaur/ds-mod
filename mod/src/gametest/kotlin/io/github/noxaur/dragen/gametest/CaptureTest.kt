@@ -72,6 +72,7 @@ class CaptureTest : FabricClientGameTest {
         "entities" to "minecraft:filled_map",
         "map" to "\"colors\"",
         "time" to "gameTime",
+        "motion" to "\"entity\":\"self\"",
         "ping" to "millis",
         "fps" to "\"fps\"",
     )

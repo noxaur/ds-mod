@@ -6,13 +6,6 @@ import kotlin.math.abs
 
 private fun key(x: Int, y: Int, z: Int): Long = (x.toLong() and 0x3FFFFFF shl 38) or (z.toLong() and 0x3FFFFFF shl 12) or (y.toLong() and 0xFFF)
 
-private fun inside(area: BlockArea, key: Long): Boolean {
-    val x = ((key shr 38).toInt() shl 6) shr 6
-    val z = (((key shr 12) and 0x3FFFFFF).toInt() shl 6) shr 6
-    val y = ((key and 0xFFF).toInt() shl 20) shr 20
-    return area.contains(x, y, z)
-}
-
 private fun air(state: String) = state.startsWith("minecraft:air") || state.startsWith("minecraft:cave_air") || state.startsWith("minecraft:void_air")
 
 /** @keep The altar is a ring of eight end portal frames at one height within a 5 by 5 square. The End holds other frames,
@@ -77,6 +70,8 @@ internal class Altar {
         return summoned
     }
 
+    /** @keep A chunk that unloads with tower or egg blocks but no frame leaves them as last seen, since dropping them would
+     * read as the egg changing. The altar's area is scanned again, air included, when that chunk comes back. */
     fun forget(gone: BlockArea) {
         frames.values.removeIf { gone.contains(it.x, it.y, it.z) }
         if (ring.any { gone.contains(it.x, it.y, it.z) }) {
@@ -85,8 +80,6 @@ internal class Altar {
             tower.clear()
             egg.clear()
         }
-        tower.removeIf { inside(gone, it) }
-        egg.removeIf { inside(gone, it) }
         beacon?.let { (x, y, z) -> if (gone.contains(x, y, z)) beacon = null }
     }
 

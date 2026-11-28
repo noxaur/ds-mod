@@ -1,6 +1,6 @@
 package io.github.noxaur.dragen.debug
 
-import io.github.noxaur.dragen.api.ServerClock
+import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.DragonReplay
 import io.github.noxaur.dragen.api.Vec
 import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
@@ -55,6 +55,9 @@ class AimStudyTest {
         val arrived = Arrow.position(from, shot.direction * Arrow.SPEED, shot.flight)
         assertTrue((arrived - target(shot.flight)).length < 0.01, "The arrow arrives ${(arrived - target(shot.flight)).length} from the target")
         assertTrue(!Aim.solve(from) { Vec(500.0, 10.0, 0.0) }.reachable, "A target 500 blocks away is out of reach")
+        val near = Vec(1.0, 10.0, 0.0)
+        val close = Aim.solve(from) { near }
+        assertTrue((Arrow.position(from, close.direction * Arrow.SPEED, close.flight) - near).length < 0.01, "A target a block away is met in under a tick, not overshot")
     }
 
     @Test
@@ -85,13 +88,14 @@ class AimStudyTest {
 
     @Test
     fun `the overlay draws the head ray and an aim for the body and the head once it knows the eye`() {
-        val system = DragonSystem(ServerClock())
+        val rig = DragonRig()
+        val system = rig.system
         val probe = DragonProbe { system.api }
         val view = DragonView({ system.api }, { Vec(-672.0, 11.0, -274.0) }) { probe.recent }
         probe.update(true)
         var marks = emptyList<io.github.noxaur.dragen.core.world.Mark>()
         var text = ""
-        DragonReplay(system.feed) { tick ->
+        rig.replay { tick ->
             view.observe()
             if (tick == 700L) {
                 marks = view.marks()

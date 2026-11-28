@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.ServerClock
+import io.github.noxaur.dragen.api.TimeSystem
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -71,7 +72,9 @@ class Game(
 
     val readouts = features.map(::Readout)
 
-    val clock = ServerClock()
+    val timing = TimeSystem()
+
+    val clock: ServerClock get() = timing.clock
 
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
 
@@ -179,9 +182,9 @@ class Game(
             }
             is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
-            is ServerTime -> true.also { clock.time(event.gameTime, time) }
+            is ServerTime -> true.also { timing.feed.time(event.gameTime, time) }
             WorldChanged, LeftServer -> true.also {
-                clock.clear(time)
+                timing.feed.clear(time)
                 worlds++
                 lastTab = null
                 lastSidebar = null

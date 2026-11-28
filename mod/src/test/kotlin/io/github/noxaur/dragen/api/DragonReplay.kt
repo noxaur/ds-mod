@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.api
 
 import io.github.noxaur.dragen.api.boss.dragon.DragonFeed
+import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Part
 import io.github.noxaur.dragen.api.boss.dragon.SeenBossBar
 import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
@@ -15,7 +16,19 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import kotlin.io.path.useLines
 
-class DragonReplay(private val feed: DragonFeed, private val clock: ServerClock = ServerClock(), private val onTick: (tick: Long) -> Unit = {}) {
+class DragonRig {
+    val time = TimeSystem()
+    val system = DragonSystem(time.clock)
+
+    fun tick(gameTime: Long) {
+        time.feed.tick(gameTime)
+        system.feed.tick()
+    }
+
+    fun replay(onTick: (tick: Long) -> Unit = {}) = DragonReplay(system.feed, time.feed, onTick)
+}
+
+class DragonReplay(private val feed: DragonFeed, private val time: ClockFeed, private val onTick: (tick: Long) -> Unit = {}) {
     private val moving = LinkedHashMap<Int, JsonObject>()
     private val names = HashMap<Int, String>()
     private var tick = -1L
@@ -24,9 +37,10 @@ class DragonReplay(private val feed: DragonFeed, private val clock: ServerClock 
 
     private fun end() {
         if (tick < 0) return
+        time.tick(tick)
         val watched = feed.watch.entities
         feed.entities(moving.mapNotNull { (id, it) -> entity(id, it).takeIf { seen -> seen.type in watched } })
-        feed.tick(tick)
+        feed.tick()
         onTick(tick)
     }
 
@@ -66,7 +80,7 @@ class DragonReplay(private val feed: DragonFeed, private val clock: ServerClock 
                 moving.clear()
                 feed.worldChanged()
             }
-            "time" -> clock.time(data.getValue("gameTime").jsonPrimitive.content.toLong(), json.getValue("t").jsonPrimitive.content.toLong())
+            "time" -> time.time(data.getValue("gameTime").jsonPrimitive.content.toLong(), json.getValue("t").jsonPrimitive.content.toLong())
             "system" -> feed.chat(data.getValue("text").jsonObject.getValue("plain").jsonPrimitive.content)
             "sidebar" -> feed.sidebar(data["lines"]?.jsonArray?.map { it.jsonObject.getValue("plain").jsonPrimitive.content }.orEmpty())
             "tablist" -> feed.tabList(data.getValue("rows").jsonArray.map { it.jsonObject.getValue("plain").jsonPrimitive.content })
