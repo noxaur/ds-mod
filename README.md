@@ -66,6 +66,7 @@ Requires Minecraft 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.
 - **Storage Overview** – Hover a Storage page to see its items.
 - **Forge Craft** – Repeats your last forge craft with a key.
 - **HOTD Planner** – Marks what to unlock next in the Heart of the Dragon.
+- **Break Signal** – Tells you when the server has broken the block you mine.
 - **Wardrobe Keys** – Press 1 to 9 in the Wardrobe to equip that slot.
 - **Pets Menu** – Outlines your active pet in the Pets menu.
 - **Quieter AFK** – Dims and mutes the game in the /afk menu.

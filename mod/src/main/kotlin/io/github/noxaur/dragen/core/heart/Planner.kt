@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToLong
 
 /** @keep From dragsim.co/wiki/reference/mining, where Amethyst Block's numbers stand for every Amethyst size. */
 enum class HeartBlock(
@@ -227,15 +226,8 @@ object Planner {
         return a
     }
 
-    private fun breakTicks(speed: Double, c: Context): Double {
-        val strength = c.block.strength.toDouble()
-        val threshold = strength * if (c.node) 60 else 30
-        return when {
-            speed <= 0 -> 200.0
-            speed >= threshold -> c.input.instantTicks.toDouble()
-            else -> max(4.0, (strength * 30 / speed).roundToLong().toDouble())
-        }
-    }
+    private fun breakTicks(speed: Double, c: Context): Double =
+        Breaks.serverTicks(c.block.strength, speed, ore = c.node).let { if (it == 0) c.input.instantTicks else it }.toDouble()
 
     /** @keep Mining pets and Void Fragments use the wiki's mining rare Find factor, where Magic Find already holds Miner's
      * Blessing's 30. Front Loaded covers the first 2,500 blocks a day, so its share of time depends on how fast they go */

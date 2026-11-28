@@ -208,6 +208,19 @@ The panel's bottom box shows your Ender and Void Powder. A number turns red when
 
 The first time, scroll through every tier once so the mod can read them, and it remembers them after that. Open the Dragon Sim Menu with your mining tool held, so the plan uses your mining stats.
 
+### Break Signal
+
+While you hold down attack on a block, it gets an outline in the Digging color. The outline turns to the Broken color the moment the server has broken the block, which is before your screen shows the break. That is your cue to move to the next block, and with high ping it saves you the wait. It only shows you when to move. It never mines or clicks for you.
+
+The timing comes from the block's strength, your Mining Speed and the server's TPS. Open the Dragon Sim Menu once with your mining tool held, so the mod knows your Mining Speed, or show Mining Speed in your tab list. Blocks the mod doesn't know the strength of, such as Ender Nodes, get no outline.
+
+| Setting | What it does |
+| --- | --- |
+| Digging | The outline's color while the server is still digging |
+| Broken | The outline's color once the server has broken the block |
+| Sound | Also plays a sound the moment the server breaks the block |
+| Offset | Moves the color change later, or earlier if negative. The default 50 ms is one server tick, since a move that reaches the server in the same tick as the break stops the dig |
+
 ### Forge Craft
 
 Craft an item at the forge once the usual way, and the mod remembers it until you leave the server. From then on, each press of the Craft Key (R) clicks the next button of that craft: Forge Queue, the category, the item, then Confirm. A repeat is four presses, one click each, and it works only in the forge's menus.
