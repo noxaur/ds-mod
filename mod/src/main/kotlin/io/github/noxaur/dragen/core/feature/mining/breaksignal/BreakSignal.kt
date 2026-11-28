@@ -15,7 +15,7 @@ import io.github.noxaur.dragen.core.text.Role
 class BreakSignal(config: DragenConfig) : HasFeature {
     override val feature = Feature(
         config, "break-signal", Area.ANYWHERE, Store.GENERAL,
-        "Change the mined block's outline once the server has broken it.",
+        "Tint the block you mine, and change it once the server breaks it.",
         default = false,
     )
 

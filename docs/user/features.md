@@ -210,14 +210,14 @@ The first time, scroll through every tier once so the mod can read them, and it 
 
 ### Break Signal
 
-While you hold down attack on a block, it gets an outline in the Digging color. The outline turns to the Broken color the moment the server has broken the block, which is before your screen shows the break. That is your cue to move to the next block, and with high ping it saves you the wait. It only shows you when to move. It never mines or clicks for you.
+While you hold down attack on a block, it is filled with a see-through tint in the Digging color. The tint turns to the Broken color the moment the server has broken the block, which is before your screen shows the break. That is your cue to move to the next block, and with high ping it saves you the wait. It only shows you when to move. It never mines or clicks for you.
 
-The timing comes from the block's strength, your Mining Speed and the server's TPS. Open the Dragon Sim Menu once with your mining tool held, so the mod knows your Mining Speed, or show Mining Speed in your tab list. Blocks the mod doesn't know the strength of, such as Ender Nodes, get no outline.
+The timing comes from the block's strength, your Mining Speed and the server's TPS. Open the Dragon Sim Menu once with your mining tool held, so the mod knows your Mining Speed, or show Mining Speed in your tab list. Blocks the mod doesn't know the strength of, such as Ender Nodes, get no tint.
 
 | Setting | What it does |
 | --- | --- |
-| Digging | The outline's color while the server is still digging |
-| Broken | The outline's color once the server has broken the block |
+| Digging | The tint's color while the server is still digging |
+| Broken | The tint's color once the server has broken the block |
 | Sound | Also plays a sound the moment the server breaks the block |
 | Offset | Moves the color change later, or earlier if negative. The default 50 ms is one server tick, since a move that reaches the server in the same tick as the break stops the dig |
 

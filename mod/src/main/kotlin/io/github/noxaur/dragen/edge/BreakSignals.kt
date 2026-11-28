@@ -15,8 +15,6 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 
-private const val WIDTH = 2f
-
 object BreakSignals {
     private lateinit var game: Game
     private lateinit var settings: BreakSignal
@@ -50,8 +48,8 @@ object BreakSignals {
             target = pos
             this.due = due
             rang = false
-            digging = World.FrameBox(bounds, settings.digging.value, BoxStyle.OUTLINE, WIDTH, false, null)
-            broken = World.FrameBox(bounds, settings.broken.value, BoxStyle.OUTLINE, WIDTH, false, null)
+            digging = World.FrameBox(bounds, settings.digging.value, BoxStyle.FILLED, 0f, false, null)
+            broken = World.FrameBox(bounds, settings.broken.value, BoxStyle.FILLED, 0f, false, null)
         }
         LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register { _, _ -> if (target != null) frame() }
     }
