@@ -3,12 +3,9 @@ package io.github.noxaur.dragen.api.boss.dragon
 import io.github.noxaur.dragen.api.world.BlockArea
 import io.github.noxaur.dragen.api.Clock
 import io.github.noxaur.dragen.api.Known
-import io.github.noxaur.dragen.api.ServerClock
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.Hazard
-import io.github.noxaur.dragen.api.boss.HazardKind
 
 private val CODES = Regex("§.")
 
@@ -25,7 +22,7 @@ private fun amount(written: String): Long? {
 
 private data class Throw(val id: Int, var at: Vec, var hazard: Hazard.Projectile?)
 
-internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed {
+internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
     private var last = Tick(0.0)
     private var ticking: Tick? = null
 
@@ -36,11 +33,11 @@ internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed 
     override var cycle: Cycle = Cycle.Unknown
         private set
 
-    private val counts = LinkedHashMap<String, Int>()
+    private val counts = LinkedHashMap<Diagnostic, Int>()
     override val diagnostics: Diagnostics get() = Diagnostics(counts.toMap())
 
-    private fun count(name: String) {
-        counts.merge(name, 1, Int::plus)
+    private fun count(diagnostic: Diagnostic) {
+        counts.merge(diagnostic, 1, Int::plus)
     }
 
     private val handlers = HashMap<Class<out DragonEvent>, MutableList<(DragonEvent) -> Unit>>()
@@ -98,7 +95,7 @@ internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed 
 
     private var watching = Watch.NOTHING
 
-    override val watch: Watch
+    override val wanted: Watch
         get() {
             val wanted = watchers > 0 || handlers.isNotEmpty()
             val area = altar.area
@@ -137,7 +134,7 @@ internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed 
         val callout = CALLOUT.matchEntire(text) ?: return
         val dragon = dragons.values.firstOrNull { it.type == Known.Value(DragonType(callout.groupValues[1])) } ?: dragons.values.firstOrNull() ?: return
         if (read(dragon, Signal.Line(callout.groupValues[2]))) return
-        count("unread.callout")
+        count(Diagnostic.UNREAD_CALLOUT)
         Scope(dragon).begin(AttackKind(callout.groupValues[2]), null, emptyList())
     }
 
@@ -298,7 +295,7 @@ internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed 
     private fun type(entity: Int): Known<DragonType> {
         val settled = dragons[entity]?.let { forming - it.born >= BAR_SETTLES } == true
         val names = (listOfNotNull(chatType) + tabTypes.keys + if (settled) barTypes.map { it.first } else emptyList()).distinct()
-        if (names.size > 1 && dragons.size <= 1 && disagreed.add(names.toSet())) count("disagree.type")
+        if (names.size > 1 && dragons.size <= 1 && disagreed.add(names.toSet())) count(Diagnostic.TYPE_DISAGREED)
         if (dragons.size > 1 && dragons.keys.first() != entity) return Known.Unknown
         return names.firstOrNull()?.let { Known.Value(DragonType(it)) } ?: Known.Unknown
     }
@@ -334,7 +331,7 @@ internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed 
                     try {
                         handler(event)
                     } catch (e: Exception) {
-                        count("handler.failed")
+                        count(Diagnostic.HANDLER_FAILED)
                     }
                 }
             }
@@ -451,7 +448,7 @@ internal class Dragons(override val clock: ServerClock) : DragonApi, DragonFeed 
         val world = altar.eyes to altar.needed
         if (tab == world || now - eyesChanged < SETTLE || now - tabChanged < SETTLE || told == tab) return
         told = tab
-        count("disagree.eyes")
+        count(Diagnostic.EYES_DISAGREED)
     }
 
     private fun events(was: Cycle, summoned: Boolean, placed: Int, removed: Int, now: Tick) {

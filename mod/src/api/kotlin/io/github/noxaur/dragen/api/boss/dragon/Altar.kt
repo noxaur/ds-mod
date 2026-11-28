@@ -73,14 +73,14 @@ internal class Altar {
     /** @keep A chunk that unloads with tower or egg blocks but no frame leaves them as last seen, since dropping them would
      * read as the egg changing. The altar's area is scanned again, air included, when that chunk comes back. */
     fun forget(gone: BlockArea) {
-        frames.values.removeIf { gone.contains(it.x, it.y, it.z) }
-        if (ring.any { gone.contains(it.x, it.y, it.z) }) {
+        frames.values.removeIf { gone.containsBlock(it.x, it.y, it.z) }
+        if (ring.any { gone.containsBlock(it.x, it.y, it.z) }) {
             ring = emptyList()
             area = null
             tower.clear()
             egg.clear()
         }
-        beacon?.let { (x, y, z) -> if (gone.contains(x, y, z)) beacon = null }
+        beacon?.let { (x, y, z) -> if (gone.containsBlock(x, y, z)) beacon = null }
     }
 
     fun eggSpawned() {
@@ -89,10 +89,10 @@ internal class Altar {
 
     fun block(x: Int, y: Int, z: Int, state: String) {
         if (state.startsWith(FRAME)) frame(x, y, z, "eye=true" in state)
-        if (state.startsWith(BEACON) && area?.contains(x, y, z) != true) beacon = Triple(x, y, z)
+        if (state.startsWith(BEACON) && area?.containsBlock(x, y, z) != true) beacon = Triple(x, y, z)
         else if (beacon == Triple(x, y, z)) beacon = null
         val area = area ?: return
-        if (!area.contains(x, y, z) || state.startsWith(FRAME)) return
+        if (!area.containsBlock(x, y, z) || state.startsWith(FRAME)) return
         val at = key(x, y, z)
         val column = x == centerX && z == centerZ && y < frameY + EGG_ABOVE
         val set = when {

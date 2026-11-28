@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.debug.dragon
 
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.dragon.DragonApi
+import io.github.noxaur.dragen.api.DragenApi
 import io.github.noxaur.dragen.core.config.DevTools
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.Sections
@@ -17,7 +17,7 @@ import io.github.noxaur.dragen.edge.DragonFeeds
 import io.github.noxaur.dragen.edge.Ticks
 import net.minecraft.client.Minecraft
 
-class DragonOverlay(config: DragenConfig, api: () -> DragonApi) : HasFeature {
+class DragonOverlay(config: DragenConfig, api: () -> DragenApi) : HasFeature {
     private val probe = DragonProbe(api)
     private val view = DragonView(api, ::eye) { probe.recent }
 

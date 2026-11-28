@@ -1,8 +1,8 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.Hazard
 import io.github.noxaur.dragen.api.boss.dragon.Cycle
 import io.github.noxaur.dragen.api.boss.dragon.DragonEvent
+import io.github.noxaur.dragen.api.boss.dragon.Hazard
 import io.github.noxaur.dragen.api.boss.dragon.Movement
 import io.github.noxaur.dragen.api.boss.dragon.on
 import org.junit.jupiter.api.DynamicTest
@@ -70,8 +70,7 @@ class DragonApiTest {
         Path.of("src/test/resources/api/dragon").listDirectoryEntries("*.jsonl").sorted().map { fixture ->
             dynamicTest(fixture.nameWithoutExtension) {
                 val rig = DragonRig()
-                val system = rig.system
-                val api = system.api
+                val api = rig.api
                 val text = StringBuilder()
                 val events = ArrayList<DragonEvent>()
                 api.on<DragonEvent> { }
@@ -84,7 +83,7 @@ class DragonApiTest {
                     if (now != shown) text.appendLine("%6d %s".format(tick, now))
                     shown = now
                 }.play(fixture)
-                api.diagnostics.counts.toSortedMap().forEach { (name, count) -> text.appendLine("$name = $count") }
+                api.diagnostics.counts.entries.sortedBy { it.key.id }.forEach { (diagnostic, count) -> text.appendLine("${diagnostic.id} = $count") }
                 val transcript = text.toString()
                 val expected = fixture.resolveSibling(fixture.nameWithoutExtension + ".txt")
                 if (!expected.exists()) {

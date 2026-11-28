@@ -46,7 +46,6 @@ class PerformanceStats(config: DragenConfig) : HasFeature {
     val layout = feature.choice("performanceLayout", "Layout", "Line the values up in a row or a column.", StatsLayout.ROW)
     val look = feature.choice("performanceLook", "Look", "Show the values on a plate, or on nothing.", StatsLook.PLATE)
 
-    private val clock get() = feature.clock
     private var fps = -1
     private val pings = LongArray(PINGS)
     private var pingCount = 0
@@ -63,7 +62,7 @@ class PerformanceStats(config: DragenConfig) : HasFeature {
         val shown = values.value
         if (shown.isEmpty()) return null
         val ping = if (pingCount == 0) null else (0 until minOf(pingCount, PINGS)).sumOf { pings[it] } / minOf(pingCount, PINGS)
-        val tps = clock.tps(now)
+        val tps = feature.api.clock.tps
         fun TextBuilder.show(stat: Stat) = when (stat) {
             Stat.FPS -> if (fps < 0) muted("-") else value(fps.toLong())
             Stat.PING -> if (ping == null) muted("-") else {

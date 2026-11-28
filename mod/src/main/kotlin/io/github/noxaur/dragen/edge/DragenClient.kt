@@ -1,6 +1,5 @@
 package io.github.noxaur.dragen.edge
 
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.core.feature.general.mouse.ctrlclick.CtrlClick
 import io.github.noxaur.dragen.core.ui.SettingsTabs
 import com.mojang.blaze3d.platform.InputConstants
@@ -133,7 +132,7 @@ object DragenClient : ClientModInitializer {
         sidebars = SidebarPoller(game)
         containers = ContainerPoller(game)
         entities = EntityTracker(game)
-        DragonFeeds.bind(DragonSystem(game.clock), game.timing.feed)
+        DragonFeeds.bind(game.system)
         game.metrics.sinks += { snapshot ->
             snapshot.failures.forEach { (name, failure) -> log.error("{} failed {} times, first with {}", name, failure.count, failure.first) }
         }

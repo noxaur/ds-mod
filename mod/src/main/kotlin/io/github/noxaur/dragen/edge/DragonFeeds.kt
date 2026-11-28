@@ -1,10 +1,9 @@
 package io.github.noxaur.dragen.edge
 
 import io.github.noxaur.dragen.api.Box
-import io.github.noxaur.dragen.api.ClockFeed
+import io.github.noxaur.dragen.api.DragenSystem
 import io.github.noxaur.dragen.api.Vec
 import io.github.noxaur.dragen.api.world.BlockArea
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Part
 import io.github.noxaur.dragen.api.boss.dragon.SeenBossBar
 import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
@@ -23,18 +22,15 @@ import net.minecraft.world.level.chunk.LevelChunk
 import net.minecraft.world.level.chunk.status.ChunkStatus
 
 object DragonFeeds {
-    lateinit var system: DragonSystem
+    lateinit var system: DragenSystem
         private set
 
     private var watched = Watch.NOTHING
     private val names = HashMap<BlockState, String>()
     private val types = HashMap<EntityType<*>, String>()
 
-    private lateinit var time: ClockFeed
-
-    fun bind(system: DragonSystem, time: ClockFeed) {
+    fun bind(system: DragenSystem) {
         this.system = system
-        this.time = time
         watched = Watch.NOTHING
     }
 
@@ -42,31 +38,31 @@ object DragonFeeds {
 
     private fun id(state: BlockState) = BuiltInRegistries.BLOCK.getKey(state.block).toString()
 
-    fun chat(text: Component) = system.feed.chat(text.string)
+    fun chat(text: Component) = system.dragon.chat(text.string)
 
-    fun tabList(rows: List<Component>) = system.feed.tabList(rows.map { it.string })
+    fun tabList(rows: List<Component>) = system.dragon.tabList(rows.map { it.string })
 
-    fun sidebar(lines: List<Component>) = system.feed.sidebar(lines.map { it.string })
+    fun sidebar(lines: List<Component>) = system.dragon.sidebar(lines.map { it.string })
 
     fun worldChanged() {
-        system.feed.worldChanged()
+        system.dragon.worldChanged()
         watched = Watch.NOTHING
     }
 
     fun block(pos: BlockPos, state: BlockState) {
-        val watch = system.feed.watch
+        val watch = system.dragon.wanted
         if (watch === Watch.NOTHING) return
-        if (id(state) in watch.blocks || watch.areas.any { it.contains(pos.x, pos.y, pos.z) }) system.feed.block(pos.x, pos.y, pos.z, name(state))
+        if (id(state) in watch.blocks || watch.areas.any { it.containsBlock(pos.x, pos.y, pos.z) }) system.dragon.block(pos.x, pos.y, pos.z, name(state))
     }
 
     fun chunk(chunk: LevelChunk) {
-        val watch = system.feed.watch
+        val watch = system.dragon.wanted
         if (watch.blocks.isNotEmpty()) scan(chunk, watch.blocks)
         for (area in watch.areas) clip(area, chunk)?.let { scan(chunk, it) }
     }
 
     fun unloaded(chunk: LevelChunk) {
-        if (system.feed.watch !== Watch.NOTHING) system.feed.forget(bounds(chunk))
+        if (system.dragon.wanted !== Watch.NOTHING) system.dragon.forget(bounds(chunk))
     }
 
     private fun bounds(chunk: LevelChunk) = BlockArea(chunk.pos.minBlockX, chunk.minY, chunk.pos.minBlockZ, chunk.pos.maxBlockX, chunk.maxY, chunk.pos.maxBlockZ)
@@ -80,12 +76,12 @@ object DragonFeeds {
         return clipped.takeIf { it.minX <= it.maxX && it.minY <= it.maxY && it.minZ <= it.maxZ }
     }
 
-    private fun scan(chunk: LevelChunk, blocks: Set<String>) = chunk.eachBlock({ id(it) in blocks }) { x, y, z, state -> system.feed.block(x, y, z, name(state)) }
+    private fun scan(chunk: LevelChunk, blocks: Set<String>) = chunk.eachBlock({ id(it) in blocks }) { x, y, z, state -> system.dragon.block(x, y, z, name(state)) }
 
     private fun scan(blocks: BlockGetter, area: BlockArea) {
         val pos = BlockPos.MutableBlockPos()
         for (x in area.minX..area.maxX) for (z in area.minZ..area.maxZ) for (y in area.minY..area.maxY) {
-            system.feed.block(x, y, z, name(blocks.getBlockState(pos.set(x, y, z))))
+            system.dragon.block(x, y, z, name(blocks.getBlockState(pos.set(x, y, z))))
         }
     }
 
@@ -105,13 +101,13 @@ object DragonFeeds {
 
     fun tick(client: Minecraft) {
         val level = client.level ?: return
-        time.tick(level.levelData.gameTime)
-        val feed = system.feed
-        var watch = feed.watch
+        system.clock.tick(level.levelData.gameTime)
+        val feed = system.dragon
+        var watch = feed.wanted
         repeat(SETTLE_PASSES) {
             if (watch == watched) return@repeat
             changed(level, watch)
-            watch = feed.watch
+            watch = feed.wanted
         }
         if (watch.entities.isNotEmpty()) {
             val seen = ArrayList<SeenEntity>()

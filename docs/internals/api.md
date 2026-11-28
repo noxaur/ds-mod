@@ -6,6 +6,10 @@ How the mod exposes the game to features, starting with the dragon. The words us
 
 A feature reads what the game shows through the API, which folds each source once into typed state and events. Before it, three dragon features each parsed chat with their own patterns and their own idea of the current dragon, and a new one meant writing another parser. The API is built to be complete enough that a feature rarely needs it extended, and it replaces the raw events one area at a time.
 
+## A feature reaches the game from one root
+
+A feature reaches every part of the API from one root, each part under the name a reader would guess: the clock beside the bosses, and the dragon under the bosses. A dragon API that also carried the clock was rejected, because a reader looking for the server's rate would have to know which area held it. Each fact has one path, so two paths can't drift apart.
+
 ## The API is its own source set in explicit API mode
 
 The API compiles on its own, with nothing from Minecraft or the rest of the mod in reach, and Kotlin's explicit API mode makes every public name a deliberate choice. A package inside the pure logic was rejected, because the mode applies to a whole compilation and only a test could keep Minecraft out. Its parts that extend it stay internal, so only the API's developers can add to it.
@@ -20,7 +24,7 @@ Before a field is added, the question is whether it makes the API easier or hard
 
 ## What the API could not see is said, never left empty
 
-A value the API may not know is either known or unknown, and a feature must handle unknown before it can reach the value. An empty value was rejected, because it hides a detection that failed as if nothing were there. A value that is always known when its event is sent, such as where a dragon died on the tick it died, is plain.
+A value the API may not know is either known or unknown, and a feature must handle unknown before it can reach the value. An empty value was rejected, because it hides a detection that failed as if nothing were there. A value that is always known when its event is sent, such as where a dragon died on the tick it died, is plain. A value the API can never know is left out rather than always unknown: a strike has a landing tick, and a projectile, whose landing the client can't forecast, has none.
 
 ## The world first, then the server's tables, then chat
 
@@ -33,6 +37,10 @@ The cycle and each dragon are state, and a feature turned on mid-fight reads the
 ## Time is the world's game time, counted in ticks
 
 The server times its attacks in ticks, so the API's clock is the client world's game time, which follows the server when it slows. Real time comes from the rate the server actually runs at, measured from its time packets. The rate the client is told was rejected, because dragsim.co can lag without telling it, and a countdown in real seconds would then run fast. Milliseconds were rejected for the API's times, because they drift from the server's ticks. The game has one clock, and only the code that built it can move it, so no reader can.
+
+## The clock reads the wall time itself
+
+The clock gives the tick now, the rate and the server's ticks per second, and reads the wall time on its own. A rate asked for at a time the reader passed was rejected, because that time could disagree with the one the clock was fed, so a test hands the clock its own time source instead. Converting to milliseconds stays with the cooldowns that read their lengths in real time, so the API keeps to ticks.
 
 ## A dragon's behaviour is composed from traits
 

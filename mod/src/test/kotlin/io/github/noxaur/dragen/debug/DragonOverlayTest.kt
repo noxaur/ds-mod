@@ -2,7 +2,6 @@ package io.github.noxaur.dragen.debug
 
 import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.DragonReplay
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Watch
 import io.github.noxaur.dragen.core.config.ConfigFile
 import io.github.noxaur.dragen.core.config.DragenConfig
@@ -30,7 +29,7 @@ class DragonOverlayTest {
         val system = rig.system
         val probe = DragonProbe { system.api }
         val view = DragonView({ system.api }) { probe.recent }
-        assertEquals(Watch.NOTHING, system.feed.watch, "Nothing watches before the overlay is on")
+        assertEquals(Watch.NOTHING, rig.feed.wanted, "Nothing watches before the overlay is on")
         probe.update(true)
         var text = ""
         var marks = emptyList<io.github.noxaur.dragen.core.world.Mark>()
@@ -51,7 +50,7 @@ class DragonOverlayTest {
 
         probe.update(false)
         assertEquals(emptyList(), probe.recent)
-        assertEquals(Watch.NOTHING, system.feed.watch, "A closed overlay leaves the API with nothing to watch")
+        assertEquals(Watch.NOTHING, rig.feed.wanted, "A closed overlay leaves the API with nothing to watch")
     }
 
     @Test
@@ -61,7 +60,7 @@ class DragonOverlayTest {
         val probe = DragonProbe { system.api }
         probe.update(true)
         rig.replay().play(fixture)
-        assertNotEquals(Watch.NOTHING, system.feed.watch)
+        assertNotEquals(Watch.NOTHING, rig.feed.wanted)
     }
 
     @Test

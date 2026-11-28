@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.core.feature
 
-import io.github.noxaur.dragen.api.ServerClock
-import io.github.noxaur.dragen.api.TimeSystem
+import io.github.noxaur.dragen.api.DragenApi
+import io.github.noxaur.dragen.api.DragenSystem
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -72,9 +72,12 @@ class Game(
 
     val readouts = features.map(::Readout)
 
-    val timing = TimeSystem()
+    private var wall = 0L
 
-    val clock: ServerClock get() = timing.clock
+    /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
+    val system = DragenSystem { wall }
+
+    val api: DragenApi get() = system.api
 
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
 
@@ -126,7 +129,7 @@ class Game(
             it.worlds = { worlds }
             it.worker = { work -> worker.execute(work) }
             it.handBack = { done -> finished.add(done) }
-            it.clock = clock
+            it.api = api
         }
     }
 
@@ -151,11 +154,13 @@ class Game(
         private set
 
     fun post(time: Long, event: GameEvent): Boolean {
+        wall = time
         sync(time)
         return deliver(time, event)
     }
 
     fun post(time: Long, events: List<GameEvent>) {
+        wall = time
         sync(time)
         for (event in events) deliver(time, event)
     }
@@ -182,9 +187,9 @@ class Game(
             }
             is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
-            is ServerTime -> true.also { timing.feed.time(event.gameTime, time) }
+            is ServerTime -> true.also { system.clock.time(event.gameTime) }
             WorldChanged, LeftServer -> true.also {
-                timing.feed.clear(time)
+                system.clock.clear()
                 worlds++
                 lastTab = null
                 lastSidebar = null
@@ -260,6 +265,7 @@ class Game(
     }
 
     fun tick(time: Long) {
+        wall = time
         while (true) finished.poll()?.invoke() ?: break
         sync(time)
         for (readout in readouts) {

@@ -3,7 +3,6 @@ package io.github.noxaur.dragen.debug
 import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.DragonReplay
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Movement
 import io.github.noxaur.dragen.core.world.Cuboid
 import io.github.noxaur.dragen.core.world.Segment

@@ -7,7 +7,6 @@ import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Vec
 import io.github.noxaur.dragen.api.boss.dragon.Cycle
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Movement
 import io.github.noxaur.dragen.api.boss.dragon.Part
 import io.github.noxaur.dragen.debug.dragon.Aimed
@@ -70,14 +69,13 @@ object AimStudy {
 
     fun frames(fixture: Path, eyes: Map<Long, Vec> = emptyMap()): Map<Long, Frame> {
         val rig = DragonRig()
-        val system = rig.system
         val tracker = AimTracker()
         val frames = LinkedHashMap<Long, Frame>()
         var eye: Vec? = null
-        system.api.watch()
+        rig.api.watch()
         rig.replay { tick ->
             eye = eyes[tick] ?: eye
-            val dragon = (system.api.cycle as? Cycle.Fighting)?.dragons?.firstOrNull() ?: return@replay
+            val dragon = (rig.api.cycle as? Cycle.Fighting)?.dragons?.firstOrNull() ?: return@replay
             val now = Tick.of(tick)
             tracker.observe(listOf(dragon), now, eye)
             val ends = ((dragon.attack?.ends as? Known.Value)?.value)

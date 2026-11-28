@@ -16,12 +16,27 @@ public final class io/github/noxaur/dragen/api/Box {
 public abstract interface class io/github/noxaur/dragen/api/Clock {
 	public abstract fun getNow-FU_ZV6U ()D
 	public abstract fun getRate-jkxVZfI ()D
+	public abstract fun getTps ()Ljava/lang/Double;
 }
 
 public abstract interface class io/github/noxaur/dragen/api/ClockFeed {
-	public abstract fun clear (J)V
+	public abstract fun clear ()V
 	public abstract fun tick (J)V
-	public abstract fun time (JJ)V
+	public abstract fun time (J)V
+}
+
+public abstract interface class io/github/noxaur/dragen/api/DragenApi {
+	public abstract fun getBoss ()Lio/github/noxaur/dragen/api/boss/BossApi;
+	public abstract fun getClock ()Lio/github/noxaur/dragen/api/Clock;
+}
+
+public final class io/github/noxaur/dragen/api/DragenSystem {
+	public fun <init> ()V
+	public fun <init> (Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getApi ()Lio/github/noxaur/dragen/api/DragenApi;
+	public final fun getClock ()Lio/github/noxaur/dragen/api/ClockFeed;
+	public final fun getDragon ()Lio/github/noxaur/dragen/api/boss/dragon/DragonFeed;
 }
 
 public abstract interface class io/github/noxaur/dragen/api/Known {
@@ -57,13 +72,6 @@ public final class io/github/noxaur/dragen/api/Progress {
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (D)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()D
-}
-
-public abstract interface class io/github/noxaur/dragen/api/ServerClock : io/github/noxaur/dragen/api/Clock {
-	public abstract fun getUpdates ()I
-	public abstract fun millis (J)J
-	public abstract fun tps (J)Ljava/lang/Double;
-	public abstract fun wall (J)J
 }
 
 public final class io/github/noxaur/dragen/api/Tick : java/lang/Comparable {
@@ -146,12 +154,6 @@ public final class io/github/noxaur/dragen/api/Ticks$Companion {
 	public final fun seconds-4aSyLfU (ID)D
 }
 
-public final class io/github/noxaur/dragen/api/TimeSystem {
-	public fun <init> ()V
-	public final fun getClock ()Lio/github/noxaur/dragen/api/ServerClock;
-	public final fun getFeed ()Lio/github/noxaur/dragen/api/ClockFeed;
-}
-
 public final class io/github/noxaur/dragen/api/Vec {
 	public static final field Companion Lio/github/noxaur/dragen/api/Vec$Companion;
 	public fun <init> (DDD)V
@@ -176,57 +178,8 @@ public final class io/github/noxaur/dragen/api/Vec$Companion {
 	public final fun getZERO ()Lio/github/noxaur/dragen/api/Vec;
 }
 
-public abstract interface class io/github/noxaur/dragen/api/boss/Hazard {
-	public abstract fun getKind-KD9ILsI ()Ljava/lang/String;
-	public abstract fun getLands ()Lio/github/noxaur/dragen/api/Known;
-}
-
-public final class io/github/noxaur/dragen/api/boss/Hazard$Projectile : io/github/noxaur/dragen/api/boss/Hazard {
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/noxaur/dragen/api/Vec;Lio/github/noxaur/dragen/api/Vec;DLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun at--TMwzmU (D)Lio/github/noxaur/dragen/api/Vec;
-	public final fun component1-KD9ILsI ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/noxaur/dragen/api/Vec;
-	public final fun component3 ()Lio/github/noxaur/dragen/api/Vec;
-	public final fun component4-FU_ZV6U ()D
-	public final fun copy-gfB7WT4 (Ljava/lang/String;Lio/github/noxaur/dragen/api/Vec;Lio/github/noxaur/dragen/api/Vec;D)Lio/github/noxaur/dragen/api/boss/Hazard$Projectile;
-	public static synthetic fun copy-gfB7WT4$default (Lio/github/noxaur/dragen/api/boss/Hazard$Projectile;Ljava/lang/String;Lio/github/noxaur/dragen/api/Vec;Lio/github/noxaur/dragen/api/Vec;DILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/Hazard$Projectile;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getFrom ()Lio/github/noxaur/dragen/api/Vec;
-	public fun getKind-KD9ILsI ()Ljava/lang/String;
-	public fun getLands ()Lio/github/noxaur/dragen/api/Known;
-	public final fun getSeen-FU_ZV6U ()D
-	public final fun getVelocity ()Lio/github/noxaur/dragen/api/Vec;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/noxaur/dragen/api/boss/Hazard$Strike : io/github/noxaur/dragen/api/boss/Hazard {
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/noxaur/dragen/api/Known;Lio/github/noxaur/dragen/api/Known;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1-KD9ILsI ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/noxaur/dragen/api/Known;
-	public final fun component3 ()Lio/github/noxaur/dragen/api/Known;
-	public final fun copy-NdPZqkI (Ljava/lang/String;Lio/github/noxaur/dragen/api/Known;Lio/github/noxaur/dragen/api/Known;)Lio/github/noxaur/dragen/api/boss/Hazard$Strike;
-	public static synthetic fun copy-NdPZqkI$default (Lio/github/noxaur/dragen/api/boss/Hazard$Strike;Ljava/lang/String;Lio/github/noxaur/dragen/api/Known;Lio/github/noxaur/dragen/api/Known;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/Hazard$Strike;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getAt ()Lio/github/noxaur/dragen/api/Known;
-	public fun getKind-KD9ILsI ()Ljava/lang/String;
-	public fun getLands ()Lio/github/noxaur/dragen/api/Known;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/noxaur/dragen/api/boss/HazardKind {
-	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/noxaur/dragen/api/boss/HazardKind;
-	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
-	public fun equals (Ljava/lang/Object;)Z
-	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
-	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
-	public final fun getName ()Ljava/lang/String;
-	public fun hashCode ()I
-	public static fun hashCode-impl (Ljava/lang/String;)I
-	public fun toString ()Ljava/lang/String;
-	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
-	public final synthetic fun unbox-impl ()Ljava/lang/String;
+public abstract interface class io/github/noxaur/dragen/api/boss/BossApi {
+	public abstract fun getDragon ()Lio/github/noxaur/dragen/api/boss/dragon/DragonApi;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/Attack {
@@ -243,7 +196,7 @@ public final class io/github/noxaur/dragen/api/boss/dragon/Attack {
 	public final fun getKind-eTrwKkw ()Ljava/lang/String;
 	public final fun getSince-FU_ZV6U ()D
 	public fun hashCode ()I
-	public final fun next-HE3pkCM (Ljava/lang/String;D)Lio/github/noxaur/dragen/api/Tick;
+	public final fun next-I6i0dww (Ljava/lang/String;D)Lio/github/noxaur/dragen/api/Tick;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -264,12 +217,12 @@ public final class io/github/noxaur/dragen/api/boss/dragon/AttackKind {
 public final class io/github/noxaur/dragen/api/boss/dragon/Beat {
 	public synthetic fun <init> (DLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-folOQBk ()D
-	public final fun component2-KD9ILsI ()Ljava/lang/String;
-	public final fun copy-iO-4Itc (DLjava/lang/String;)Lio/github/noxaur/dragen/api/boss/dragon/Beat;
-	public static synthetic fun copy-iO-4Itc$default (Lio/github/noxaur/dragen/api/boss/dragon/Beat;DLjava/lang/String;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/Beat;
+	public final fun component2-ThXrUCs ()Ljava/lang/String;
+	public final fun copy-5P4FuFE (DLjava/lang/String;)Lio/github/noxaur/dragen/api/boss/dragon/Beat;
+	public static synthetic fun copy-5P4FuFE$default (Lio/github/noxaur/dragen/api/boss/dragon/Beat;DLjava/lang/String;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/Beat;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAfter-folOQBk ()D
-	public final fun getHazard-KD9ILsI ()Ljava/lang/String;
+	public final fun getHazard-ThXrUCs ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -382,6 +335,17 @@ public final class io/github/noxaur/dragen/api/boss/dragon/DebuffKind {
 	public final synthetic fun unbox-impl ()Ljava/lang/String;
 }
 
+public final class io/github/noxaur/dragen/api/boss/dragon/Diagnostic : java/lang/Enum {
+	public static final field EYES_DISAGREED Lio/github/noxaur/dragen/api/boss/dragon/Diagnostic;
+	public static final field HANDLER_FAILED Lio/github/noxaur/dragen/api/boss/dragon/Diagnostic;
+	public static final field TYPE_DISAGREED Lio/github/noxaur/dragen/api/boss/dragon/Diagnostic;
+	public static final field UNREAD_CALLOUT Lio/github/noxaur/dragen/api/boss/dragon/Diagnostic;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/noxaur/dragen/api/boss/dragon/Diagnostic;
+	public static fun values ()[Lio/github/noxaur/dragen/api/boss/dragon/Diagnostic;
+}
+
 public final class io/github/noxaur/dragen/api/boss/dragon/Diagnostics {
 	public fun <init> (Ljava/util/Map;)V
 	public final fun component1 ()Ljava/util/Map;
@@ -407,7 +371,6 @@ public abstract interface class io/github/noxaur/dragen/api/boss/dragon/Dragon {
 
 public abstract interface class io/github/noxaur/dragen/api/boss/dragon/DragonApi {
 	public abstract fun find-6AgL5aY (J)Lio/github/noxaur/dragen/api/boss/dragon/Dragon;
-	public abstract fun getClock ()Lio/github/noxaur/dragen/api/Clock;
 	public abstract fun getCycle ()Lio/github/noxaur/dragen/api/boss/dragon/Cycle;
 	public abstract fun getDiagnostics ()Lio/github/noxaur/dragen/api/boss/dragon/Diagnostics;
 	public abstract fun on (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
@@ -606,30 +569,30 @@ public final class io/github/noxaur/dragen/api/boss/dragon/DragonEvent$EyeRemove
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming : io/github/noxaur/dragen/api/boss/dragon/DragonEvent {
-	public synthetic fun <init> (DJLio/github/noxaur/dragen/api/boss/Hazard;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (DJLio/github/noxaur/dragen/api/boss/dragon/Hazard;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-FU_ZV6U ()D
 	public final fun component2-Oj_MXYQ ()J
-	public final fun component3 ()Lio/github/noxaur/dragen/api/boss/Hazard;
-	public final fun copy-8pCQQms (DJLio/github/noxaur/dragen/api/boss/Hazard;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming;
-	public static synthetic fun copy-8pCQQms$default (Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming;DJLio/github/noxaur/dragen/api/boss/Hazard;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming;
+	public final fun component3 ()Lio/github/noxaur/dragen/api/boss/dragon/Hazard;
+	public final fun copy-8pCQQms (DJLio/github/noxaur/dragen/api/boss/dragon/Hazard;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming;
+	public static synthetic fun copy-8pCQQms$default (Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming;DJLio/github/noxaur/dragen/api/boss/dragon/Hazard;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardIncoming;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDragon-Oj_MXYQ ()J
-	public final fun getHazard ()Lio/github/noxaur/dragen/api/boss/Hazard;
+	public final fun getHazard ()Lio/github/noxaur/dragen/api/boss/dragon/Hazard;
 	public fun getTick-FU_ZV6U ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded : io/github/noxaur/dragen/api/boss/dragon/DragonEvent {
-	public synthetic fun <init> (DJLio/github/noxaur/dragen/api/boss/Hazard;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (DJLio/github/noxaur/dragen/api/boss/dragon/Hazard;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-FU_ZV6U ()D
 	public final fun component2-Oj_MXYQ ()J
-	public final fun component3 ()Lio/github/noxaur/dragen/api/boss/Hazard;
-	public final fun copy-8pCQQms (DJLio/github/noxaur/dragen/api/boss/Hazard;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded;
-	public static synthetic fun copy-8pCQQms$default (Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded;DJLio/github/noxaur/dragen/api/boss/Hazard;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded;
+	public final fun component3 ()Lio/github/noxaur/dragen/api/boss/dragon/Hazard;
+	public final fun copy-8pCQQms (DJLio/github/noxaur/dragen/api/boss/dragon/Hazard;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded;
+	public static synthetic fun copy-8pCQQms$default (Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded;DJLio/github/noxaur/dragen/api/boss/dragon/Hazard;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/DragonEvent$HazardLanded;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDragon-Oj_MXYQ ()J
-	public final fun getHazard ()Lio/github/noxaur/dragen/api/boss/Hazard;
+	public final fun getHazard ()Lio/github/noxaur/dragen/api/boss/dragon/Hazard;
 	public fun getTick-FU_ZV6U ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -669,7 +632,7 @@ public abstract interface class io/github/noxaur/dragen/api/boss/dragon/DragonFe
 	public abstract fun chat (Ljava/lang/String;)V
 	public abstract fun entities (Ljava/util/List;)V
 	public abstract fun forget (Lio/github/noxaur/dragen/api/world/BlockArea;)V
-	public abstract fun getWatch ()Lio/github/noxaur/dragen/api/boss/dragon/Watch;
+	public abstract fun getWanted ()Lio/github/noxaur/dragen/api/boss/dragon/Watch;
 	public abstract fun sidebar (Ljava/util/List;)V
 	public abstract fun tabList (Ljava/util/List;)V
 	public abstract fun tick ()V
@@ -678,9 +641,9 @@ public abstract interface class io/github/noxaur/dragen/api/boss/dragon/DragonFe
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonHazards {
 	public static final field INSTANCE Lio/github/noxaur/dragen/api/boss/dragon/DragonHazards;
-	public final fun getFIREBALL-KD9ILsI ()Ljava/lang/String;
-	public final fun getLIGHTNING-KD9ILsI ()Ljava/lang/String;
-	public final fun getLIGHTNING_WIND_UP-KD9ILsI ()Ljava/lang/String;
+	public final fun getFIREBALL-ThXrUCs ()Ljava/lang/String;
+	public final fun getLIGHTNING-ThXrUCs ()Ljava/lang/String;
+	public final fun getLIGHTNING_WIND_UP-ThXrUCs ()Ljava/lang/String;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonId {
@@ -695,12 +658,6 @@ public final class io/github/noxaur/dragen/api/boss/dragon/DragonId {
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (J)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()J
-}
-
-public final class io/github/noxaur/dragen/api/boss/dragon/DragonSystem {
-	public fun <init> (Lio/github/noxaur/dragen/api/ServerClock;)V
-	public final fun getApi ()Lio/github/noxaur/dragen/api/boss/dragon/DragonApi;
-	public final fun getFeed ()Lio/github/noxaur/dragen/api/boss/dragon/DragonFeed;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonType {
@@ -720,6 +677,57 @@ public final class io/github/noxaur/dragen/api/boss/dragon/DragonType {
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonType$Companion {
 	public final fun getGOLDEN-lQaEzvc ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/noxaur/dragen/api/boss/dragon/Hazard {
+	public abstract fun getKind-ThXrUCs ()Ljava/lang/String;
+}
+
+public final class io/github/noxaur/dragen/api/boss/dragon/Hazard$Projectile : io/github/noxaur/dragen/api/boss/dragon/Hazard {
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/noxaur/dragen/api/Vec;Lio/github/noxaur/dragen/api/Vec;DLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun at--TMwzmU (D)Lio/github/noxaur/dragen/api/Vec;
+	public final fun component1-ThXrUCs ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/noxaur/dragen/api/Vec;
+	public final fun component3 ()Lio/github/noxaur/dragen/api/Vec;
+	public final fun component4-FU_ZV6U ()D
+	public final fun copy-x5wJp6Q (Ljava/lang/String;Lio/github/noxaur/dragen/api/Vec;Lio/github/noxaur/dragen/api/Vec;D)Lio/github/noxaur/dragen/api/boss/dragon/Hazard$Projectile;
+	public static synthetic fun copy-x5wJp6Q$default (Lio/github/noxaur/dragen/api/boss/dragon/Hazard$Projectile;Ljava/lang/String;Lio/github/noxaur/dragen/api/Vec;Lio/github/noxaur/dragen/api/Vec;DILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/Hazard$Projectile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()Lio/github/noxaur/dragen/api/Vec;
+	public fun getKind-ThXrUCs ()Ljava/lang/String;
+	public final fun getSeen-FU_ZV6U ()D
+	public final fun getVelocity ()Lio/github/noxaur/dragen/api/Vec;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/noxaur/dragen/api/boss/dragon/Hazard$Strike : io/github/noxaur/dragen/api/boss/dragon/Hazard {
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/noxaur/dragen/api/Known;Lio/github/noxaur/dragen/api/Known;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-ThXrUCs ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/noxaur/dragen/api/Known;
+	public final fun component3 ()Lio/github/noxaur/dragen/api/Known;
+	public final fun copy-3mkzr3U (Ljava/lang/String;Lio/github/noxaur/dragen/api/Known;Lio/github/noxaur/dragen/api/Known;)Lio/github/noxaur/dragen/api/boss/dragon/Hazard$Strike;
+	public static synthetic fun copy-3mkzr3U$default (Lio/github/noxaur/dragen/api/boss/dragon/Hazard$Strike;Ljava/lang/String;Lio/github/noxaur/dragen/api/Known;Lio/github/noxaur/dragen/api/Known;ILjava/lang/Object;)Lio/github/noxaur/dragen/api/boss/dragon/Hazard$Strike;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()Lio/github/noxaur/dragen/api/Known;
+	public fun getKind-ThXrUCs ()Ljava/lang/String;
+	public final fun getLands ()Lio/github/noxaur/dragen/api/Known;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/noxaur/dragen/api/boss/dragon/HazardKind {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/noxaur/dragen/api/boss/dragon/HazardKind;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/Health {
@@ -864,8 +872,8 @@ public final class io/github/noxaur/dragen/api/world/BlockArea {
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()I
-	public final fun contains (III)Z
 	public final fun contains (Lio/github/noxaur/dragen/api/Vec;)Z
+	public final fun containsBlock (III)Z
 	public final fun copy (IIIIII)Lio/github/noxaur/dragen/api/world/BlockArea;
 	public static synthetic fun copy$default (Lio/github/noxaur/dragen/api/world/BlockArea;IIIIIIILjava/lang/Object;)Lio/github/noxaur/dragen/api/world/BlockArea;
 	public fun equals (Ljava/lang/Object;)Z

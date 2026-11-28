@@ -11,7 +11,7 @@ public data class BlockArea(
     public val maxY: Int,
     public val maxZ: Int,
 ) {
-    public fun contains(x: Int, y: Int, z: Int): Boolean = x in minX..maxX && y in minY..maxY && z in minZ..maxZ
+    public fun containsBlock(x: Int, y: Int, z: Int): Boolean = x in minX..maxX && y in minY..maxY && z in minZ..maxZ
 
     public operator fun contains(at: Vec): Boolean = at.x >= minX && at.x < maxX + 1 && at.y >= minY && at.y < maxY + 1 && at.z >= minZ && at.z < maxZ + 1
 

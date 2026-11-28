@@ -4,8 +4,6 @@ import io.github.noxaur.dragen.api.Clock
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Ticks.Companion.ticks
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.Hazard
-import io.github.noxaur.dragen.api.boss.HazardKind
 
 internal sealed interface Signal {
     data class Line(val text: String) : Signal

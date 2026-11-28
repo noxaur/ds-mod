@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.core.feature
 
-import io.github.noxaur.dragen.api.ServerClock
-import io.github.noxaur.dragen.api.TimeSystem
+import io.github.noxaur.dragen.api.DragenApi
+import io.github.noxaur.dragen.api.DragenSystem
 import io.github.noxaur.dragen.core.config.Bind
 import io.github.noxaur.dragen.core.config.Canvas
 import io.github.noxaur.dragen.core.config.Choice
@@ -135,7 +135,7 @@ class Feature(
         return Saved(serializer, default, profiled).also { state = it }
     }
 
-    var clock: ServerClock = TimeSystem().clock
+    var api: DragenApi = DragenSystem().api
         internal set
 
     internal var worker: (work: () -> Unit) -> Unit = { it() }

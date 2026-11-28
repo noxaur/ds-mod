@@ -1,15 +1,15 @@
 package io.github.noxaur.dragen.debug.dragon
 
 import io.github.noxaur.dragen.api.Box
+import io.github.noxaur.dragen.api.DragenApi
 import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickRate
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.Hazard
+import io.github.noxaur.dragen.api.boss.dragon.Hazard
 import io.github.noxaur.dragen.api.boss.dragon.Cycle
 import io.github.noxaur.dragen.api.boss.dragon.Dragon
-import io.github.noxaur.dragen.api.boss.dragon.DragonApi
 import io.github.noxaur.dragen.api.boss.dragon.Movement
 import io.github.noxaur.dragen.core.hud.HudBlock
 import io.github.noxaur.dragen.core.hud.HudBuilder
@@ -49,12 +49,12 @@ private fun TextBuilder.part(label: String, show: TextBuilder.() -> Unit) {
     show()
 }
 
-class DragonView(private val api: () -> DragonApi, private val eye: () -> Vec? = { null }, private val events: () -> List<String>) {
+class DragonView(private val api: () -> DragenApi, private val eye: () -> Vec? = { null }, private val events: () -> List<String>) {
     private val aim = AimTracker()
 
     fun observe() {
         val api = api()
-        val fight = api.cycle as? Cycle.Fighting
+        val fight = api.boss.dragon.cycle as? Cycle.Fighting
         aim.observe(fight?.dragons.orEmpty(), api.clock.now, eye())
     }
 
@@ -66,8 +66,9 @@ class DragonView(private val api: () -> DragonApi, private val eye: () -> Vec? =
                 value("tick ${time.now.whole}")
                 part("  rate ") { value("${fixed(time.rate.perSecond, 2)}/s, ${fixed(time.rate.millisPerTick, 1)} ms/tick") }
             }
-            cycle(api.cycle, time)
-            row("Diagnostics") { if (api.diagnostics.counts.isEmpty()) muted("none") else value(api.diagnostics.counts.entries.joinToString(", ") { "${it.key}=${it.value}" }) }
+            cycle(api.boss.dragon.cycle, time)
+            val counts = api.boss.dragon.diagnostics.counts
+            row("Diagnostics") { if (counts.isEmpty()) muted("none") else value(counts.entries.joinToString(", ") { "${it.key.id}=${it.value}" }) }
             row("Events") { if (events().isEmpty()) muted("none") }
             for (line in events()) line { muted("  "); body(line) }
         }
@@ -75,7 +76,7 @@ class DragonView(private val api: () -> DragonApi, private val eye: () -> Vec? =
 
     fun marks(): List<Mark> {
         val api = api()
-        val fight = api.cycle as? Cycle.Fighting ?: return emptyList()
+        val fight = api.boss.dragon.cycle as? Cycle.Fighting ?: return emptyList()
         val now = api.clock.now
         val marks = ArrayList<Mark>()
         for (dragon in fight.dragons) {

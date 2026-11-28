@@ -2,7 +2,8 @@ package io.github.noxaur.dragen.debug.dragon
 
 import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.Hazard
+import io.github.noxaur.dragen.api.DragenApi
+import io.github.noxaur.dragen.api.boss.dragon.Hazard
 import io.github.noxaur.dragen.api.boss.dragon.DragonApi
 import io.github.noxaur.dragen.api.boss.dragon.DragonEvent
 import io.github.noxaur.dragen.core.text.fixed
@@ -41,7 +42,7 @@ private fun said(event: DragonEvent): String = when (event) {
 }
 
 /** @keep The API scans the world only while something watches it or listens, so the probe watches and listens only while on, and a listener closed here is gone from the API, so being off costs nothing. */
-class DragonProbe(private val api: () -> DragonApi) {
+class DragonProbe(private val api: () -> DragenApi) {
     private var open: DragonApi? = null
     private val held = ArrayList<AutoCloseable>()
     private val lines = ArrayDeque<String>()
@@ -49,7 +50,7 @@ class DragonProbe(private val api: () -> DragonApi) {
     val recent: List<String> get() = lines
 
     fun update(on: Boolean) {
-        val wanted = if (on) api() else null
+        val wanted = if (on) api().boss.dragon else null
         if (wanted === open) return
         held.forEach(AutoCloseable::close)
         held.clear()

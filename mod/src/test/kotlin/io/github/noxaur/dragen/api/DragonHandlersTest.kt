@@ -17,21 +17,19 @@ class DragonHandlersTest {
     @Test
     fun `a handler hears events until it is closed, and then stops the API watching`() {
         val openRig = DragonRig()
-        val open = openRig.system
         var heard = 0
-        open.api.on<DragonEvent.EyePlaced> { heard++ }
-        open.api.on(DragonEvent.Spawned::class.java) { heard++ }.close()
+        openRig.api.on<DragonEvent.EyePlaced> { heard++ }
+        openRig.api.on(DragonEvent.Spawned::class.java) { heard++ }.close()
         play(openRig)
         assertTrue(heard > 0, "An open handler hears the fixture's events")
-        assertNotEquals(Watch.NOTHING, open.feed.watch, "An open handler keeps the API watching")
+        assertNotEquals(Watch.NOTHING, openRig.feed.wanted, "An open handler keeps the API watching")
 
         val closedRig = DragonRig()
-        val closed = closedRig.system
         var missed = 0
-        closed.api.on(DragonEvent.Spawned::class.java) { missed++ }.close()
+        closedRig.api.on(DragonEvent.Spawned::class.java) { missed++ }.close()
         play(closedRig)
         assertEquals(0, missed, "A closed handler hears nothing")
-        assertEquals(Watch.NOTHING, closed.feed.watch, "With every handler closed, nothing watches")
+        assertEquals(Watch.NOTHING, closedRig.feed.wanted, "With every handler closed, nothing watches")
     }
 
     @Test
@@ -40,11 +38,11 @@ class DragonHandlersTest {
         var placed = 0
         var all = 0
         lateinit var once: AutoCloseable
-        once = rig.system.api.on<DragonEvent.EyePlaced> {
+        once = rig.api.on<DragonEvent.EyePlaced> {
             placed++
             once.close()
         }
-        rig.system.api.on<DragonEvent> { all++ }
+        rig.api.on<DragonEvent> { all++ }
         play(rig)
         assertEquals(1, placed, "A closed handler hears nothing after it closes")
         assertTrue(all > 1, "The other handler still hears every event")

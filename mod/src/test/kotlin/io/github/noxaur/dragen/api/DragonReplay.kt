@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.api
 
+import io.github.noxaur.dragen.api.boss.dragon.DragonApi
 import io.github.noxaur.dragen.api.boss.dragon.DragonFeed
-import io.github.noxaur.dragen.api.boss.dragon.DragonSystem
 import io.github.noxaur.dragen.api.boss.dragon.Part
 import io.github.noxaur.dragen.api.boss.dragon.SeenBossBar
 import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
@@ -17,18 +17,27 @@ import java.nio.file.Path
 import kotlin.io.path.useLines
 
 class DragonRig {
-    val time = TimeSystem()
-    val system = DragonSystem(time.clock)
+    private var wall = 0L
+    val system = DragenSystem { wall }
+    val api: DragonApi get() = system.api.boss.dragon
+    val feed: DragonFeed get() = system.dragon
 
     fun tick(gameTime: Long) {
-        time.feed.tick(gameTime)
-        system.feed.tick()
+        system.clock.tick(gameTime)
+        feed.tick()
     }
 
-    fun replay(onTick: (tick: Long) -> Unit = {}) = DragonReplay(system.feed, time.feed, onTick)
+    fun time(gameTime: Long, at: Long) {
+        wall = at
+        system.clock.time(gameTime)
+    }
+
+    fun replay(onTick: (tick: Long) -> Unit = {}) = DragonReplay(this, onTick)
 }
 
-class DragonReplay(private val feed: DragonFeed, private val time: ClockFeed, private val onTick: (tick: Long) -> Unit = {}) {
+class DragonReplay(private val rig: DragonRig, private val onTick: (tick: Long) -> Unit = {}) {
+    private val feed = rig.feed
+
     private val moving = LinkedHashMap<Int, JsonObject>()
     private val names = HashMap<Int, String>()
     private var tick = -1L
@@ -37,8 +46,8 @@ class DragonReplay(private val feed: DragonFeed, private val time: ClockFeed, pr
 
     private fun end() {
         if (tick < 0) return
-        time.tick(tick)
-        val watched = feed.watch.entities
+        rig.system.clock.tick(tick)
+        val watched = feed.wanted.entities
         feed.entities(moving.mapNotNull { (id, it) -> entity(id, it).takeIf { seen -> seen.type in watched } })
         feed.tick()
         onTick(tick)
@@ -80,7 +89,7 @@ class DragonReplay(private val feed: DragonFeed, private val time: ClockFeed, pr
                 moving.clear()
                 feed.worldChanged()
             }
-            "time" -> time.time(data.getValue("gameTime").jsonPrimitive.content.toLong(), json.getValue("t").jsonPrimitive.content.toLong())
+            "time" -> rig.time(data.getValue("gameTime").jsonPrimitive.content.toLong(), json.getValue("t").jsonPrimitive.content.toLong())
             "system" -> feed.chat(data.getValue("text").jsonObject.getValue("plain").jsonPrimitive.content)
             "sidebar" -> feed.sidebar(data["lines"]?.jsonArray?.map { it.jsonObject.getValue("plain").jsonPrimitive.content }.orEmpty())
             "tablist" -> feed.tabList(data.getValue("rows").jsonArray.map { it.jsonObject.getValue("plain").jsonPrimitive.content })

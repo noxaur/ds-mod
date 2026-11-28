@@ -1,14 +1,11 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
 import io.github.noxaur.dragen.api.Box
-import io.github.noxaur.dragen.api.Clock
 import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.Hazard
-import io.github.noxaur.dragen.api.boss.HazardKind
 
 @JvmInline
 public value class DragonId(public val value: Long)
@@ -124,10 +121,16 @@ public sealed interface DragonEvent {
     public data class EggSpawned(override val tick: Tick) : DragonEvent
 }
 
-public data class Diagnostics(public val counts: Map<String, Int>)
+public enum class Diagnostic(public val id: String) {
+    UNREAD_CALLOUT("unread.callout"),
+    TYPE_DISAGREED("disagree.type"),
+    EYES_DISAGREED("disagree.eyes"),
+    HANDLER_FAILED("handler.failed"),
+}
+
+public data class Diagnostics(public val counts: Map<Diagnostic, Int>)
 
 public interface DragonApi {
-    public val clock: Clock
     public val cycle: Cycle
     public val diagnostics: Diagnostics
 

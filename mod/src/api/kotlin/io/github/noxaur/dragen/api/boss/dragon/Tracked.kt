@@ -4,8 +4,6 @@ import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Ticks
 import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.Hazard
-import io.github.noxaur.dragen.api.boss.HazardKind
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot

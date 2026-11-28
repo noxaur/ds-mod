@@ -1,6 +1,5 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
-import io.github.noxaur.dragen.api.ServerClock
 import io.github.noxaur.dragen.api.Vec
 import io.github.noxaur.dragen.api.world.BlockArea
 
@@ -23,7 +22,7 @@ public data class SeenEntity(
 )
 
 public interface DragonFeed {
-    public val watch: Watch
+    public val wanted: Watch
 
     public fun block(x: Int, y: Int, z: Int, state: String)
 
@@ -42,12 +41,4 @@ public interface DragonFeed {
     public fun forget(area: BlockArea)
 
     public fun worldChanged()
-}
-
-public class DragonSystem(clock: ServerClock) {
-    private val dragons = Dragons(clock)
-
-    public val api: DragonApi get() = dragons
-
-    public val feed: DragonFeed get() = dragons
 }

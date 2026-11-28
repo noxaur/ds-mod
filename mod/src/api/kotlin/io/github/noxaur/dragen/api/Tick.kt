@@ -71,9 +71,3 @@ public value class Tick(public val value: Double) : Comparable<Tick> {
         }
     }
 }
-
-public interface Clock {
-    public val now: Tick
-
-    public val rate: TickRate
-}
