@@ -15,9 +15,9 @@ import io.github.noxaur.dragen.core.text.Role
 import kotlin.math.roundToInt
 
 /** @keep The server counts a dig from when the player's start reaches it, and a move to the next block reaches it after
- * the same trip, so the one-way trip cancels and ping takes no part. In a capture of 4-tick digs, a move 200 ms or more
- * after the start lost 1 break in 206, and one within 100 ms ended most digs. The margin is the tick a move needs when it
- * reaches the server on the break's own tick, and in a second capture moves 100 ms after the signal without it lost 1 in 38. */
+ * the same trip, so the one-way trip cancels and ping takes no part. It breaks the block on the dig's last tick, before a
+ * move that arrives in that tick: in three captures of 4-tick digs, a move sent 3 client ticks after the start broke 74
+ * blocks in 82, one sent 2 ticks after broke 32 in 75, and one sent 4 ticks after broke 69 in 74. */
 class BreakSignal(config: DragenConfig) : HasFeature {
     override val feature = Feature(
         config, "break-signal", Area.ANYWHERE, Store.GENERAL,
@@ -72,7 +72,7 @@ class BreakSignal(config: DragenConfig) : HasFeature {
      * abilities the server applied. Otherwise the wiki's formula needs the player's Mining Speed. */
     fun brokenAt(block: String, started: Long): Long? {
         val ticks = learned[block] ?: formula(block) ?: return null
-        return started + clock.wall(ticks * TICK_MILLIS) + MARGIN_MILLIS
+        return started + clock.wall((ticks - 1).coerceAtLeast(0) * TICK_MILLIS)
     }
 
     private fun formula(block: String): Int? {
@@ -84,7 +84,6 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     private companion object {
         const val SPEED = "Mining Speed"
         const val TICK_MILLIS = 50L
-        const val MARGIN_MILLIS = 50L
         const val STAGES = 10
         const val FORGET_MILLIS = 15_000L
     }

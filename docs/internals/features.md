@@ -52,7 +52,7 @@ dragsim.co writes 0 for every latency in the tab list, and nothing the client al
 
 ## Break Signal learns a dig's length from the server's cracks
 
-The server breaks a block a set number of ticks after the dig's start reaches it, so the signal is the start plus those ticks, and ping cancels out. The count comes from the crack stage the server sends each tick, learned from the player's last full dig of that block. The Mining Speed formula alone was rejected, because the default tab list doesn't show Mining Speed, so the first try showed nothing.
+The server breaks a block a set number of ticks after the dig's start reaches it, so the signal is the start plus one tick less than the dig, since the server breaks before a move that lands on the last tick, and ping cancels out. The count comes from the crack stage the server sends each tick, learned from the player's last full dig of that block. The Mining Speed formula alone was rejected, because the default tab list doesn't show Mining Speed, so the first try showed nothing.
 
 ## The mod says that a line was hidden, not the feature
 

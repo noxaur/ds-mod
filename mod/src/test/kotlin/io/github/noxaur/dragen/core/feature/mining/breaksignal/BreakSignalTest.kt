@@ -44,16 +44,16 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     }
 
     @Test
-    fun `with no dig seen yet, the server breaks Obsidian five ticks after the start at 3,000 Mining Speed, and the signal waits one tick more`() {
+    fun `with no dig seen yet, the server breaks Obsidian five ticks after the start at 3,000 Mining Speed, so a move is safe from its fourth tick`() {
         speed("3,000")
-        assertEquals(10_300L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_200L, signal.brokenAt(obsidian, 10_000))
     }
 
     @Test
     fun `a server at 10 TPS takes twice as long`() {
         speed("3,000")
         clock(3, 10)
-        assertEquals(10_550L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_400L, signal.brokenAt(obsidian, 10_000))
     }
 
     @Test
@@ -67,24 +67,24 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     fun `the stages 0, 2, 5 and 7 of a capture's dig make it 4 ticks, whatever Mining Speed says`() {
         speed("1,000")
         dig(obsidian, 1, 0, 2, 5, 7)
-        assertEquals(10_250L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_150L, signal.brokenAt(obsidian, 10_000))
     }
 
     @Test
     fun `the last stage comes with the break, so a capture's 0, 2 and 5 are 4 ticks and 0, 2, 4 and 6 are 5`() {
         speed("1,000")
         dig(obsidian, 1, 0, 2, 5)
-        assertEquals(10_250L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_150L, signal.brokenAt(obsidian, 10_000))
         dig("minecraft:crying_obsidian", 2, 0, 2, 4, 6)
-        assertEquals(10_300L, signal.brokenAt("minecraft:crying_obsidian", 10_000))
+        assertEquals(10_200L, signal.brokenAt("minecraft:crying_obsidian", 10_000))
     }
 
     @Test
     fun `a dig with a missed stage or more than 10 ticks is timed from its first crack to the break, plus the tick the capture showed it lags`() {
         dig(obsidian, 1, 0, 4, 7, tickMillis = 50)
-        assertEquals(10_250L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_150L, signal.brokenAt(obsidian, 10_000))
         dig(obsidian, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, tickMillis = 95)
-        assertEquals(11_050L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_950L, signal.brokenAt(obsidian, 10_000))
     }
 
     @Test
@@ -95,6 +95,6 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
         post(BlockBroken(obsidian, 2, 0, 0, 0, Breaker.OTHER))
         assertNull(signal.brokenAt(obsidian, 10_000))
         post(BlockBroken(obsidian, 1, 0, 0, 0, Breaker.PLAYER))
-        assertEquals(10_250L, signal.brokenAt(obsidian, 10_000))
+        assertEquals(10_150L, signal.brokenAt(obsidian, 10_000))
     }
 }
