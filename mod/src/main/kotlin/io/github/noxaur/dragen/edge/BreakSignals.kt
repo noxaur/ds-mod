@@ -126,10 +126,32 @@ object BreakSignals {
         if (game.wants(BlockCracked::class.java)) game.post(System.currentTimeMillis(), BlockCracked(cracking.block, packet.pos.x, packet.pos.y, packet.pos.z, stage))
     }
 
+    /** @keep Green comes on the first tick a move is safe, which a player who waits to see it misses by their reaction time,
+     * so the Broken color rises up the block through the dig and fills it on that tick, and the move can be timed to land there. */
     private fun frame() {
         val client = Minecraft.getInstance()
         if (client.gui.screen() != null || client.gui.hud.isHidden) return
-        game.metrics.time("breaksignal.frame", Metrics.FRAME) { (if (done) broken else digging)?.let(World::draw) }
+        game.metrics.time("breaksignal.frame", Metrics.FRAME) {
+            val digging = digging ?: return@time
+            val broken = broken ?: return@time
+            val filled = if (done) 1.0 else filled(client.deltaTracker.getGameTimeDeltaPartialTick(false))
+            when {
+                filled <= 0.0 -> World.draw(digging)
+                filled >= 1.0 -> World.draw(broken)
+                else -> {
+                    val box = broken.box
+                    val level = box.minY + (box.maxY - box.minY) * filled
+                    World.draw(broken, box.setMaxY(level))
+                    World.draw(digging, box.setMinY(level))
+                }
+            }
+        }
+    }
+
+    private fun filled(partialTick: Float): Double = when {
+        safe < 0 || started < 0 -> 0.0
+        safe == 0 -> 1.0
+        else -> ((ticks - started + partialTick.toDouble()) / safe).coerceIn(0.0, 1.0)
     }
 
     private fun clear() {
