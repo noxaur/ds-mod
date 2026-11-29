@@ -6,8 +6,8 @@ What Dragen knows about the game, as data. The mod's jar carries a copy, built f
 
 One JSON file per kind of thing. Each file is an object whose keys are the entries and whose values are the entries' fields.
 
-- `items.json`: items, keyed by the name a drop line writes, such as `Summoning Eye` in `RARE DROP! (Summoning Eye) (✯ 90%)`. A pet is keyed without its level. Fields, each present only when a capture showed it:
-  - `id`: the server's item id, from the item's data in a capture.
+- `items.json`: items, keyed by the name a drop line writes, such as `Summoning Eye` in `RARE DROP! (Summoning Eye) (✯ 90%)`. A pet is keyed without its level, `Enderman` for `[Lvl 1] Enderman`; the code that reads the drop line drops the level. Fields, each present only when the evidence shows it:
+  - `id`: the server's item id, from the item's data in a capture or a reviewed report.
   - `rarity`: the item's rarity, from the same data.
   - `type`: the server's item type, from the same data.
   - `drops`: the drop tiers a drop line announced the item with, such as `RARE`.
@@ -15,9 +15,10 @@ One JSON file per kind of thing. Each file is an object whose keys are the entri
 ## Rules
 
 - Only data: names, ids, tiers, numbers, positions. No patterns, formulas or anything that tells the mod what to do.
-- Every entry comes from Dragen's own evidence, a drop line or an inventory item in a fixture under `mod/src/test/resources/`, and `CatalogTest` checks each field against it. Copy nothing from DragSim Utils or any other mod.
+- Every entry comes from Dragen's own evidence: the committed fixtures under `mod/src/test/resources/`, and player reports a person reviewed. Copy nothing from DragSim Utils or any other mod.
+- No entry may contradict a fixture. `CatalogTest` fails when the catalog lacks an item a fixture's drop line names, or when an entry's id, rarity, type or drop tiers disagree with what the fixtures show. An entry or field the fixtures say nothing about passes.
 - A value the evidence does not show is left out. Never write `null`.
-- Two items that show the same name share one entry, and its `id` is the id the fixtures showed under that name.
+- Two items that show the same name share one entry, and its `id` is the id the evidence showed under that name.
 - Every Dragen release must read every later catalog, so there is no version number:
   - Adding an entry, a field or a file is always allowed.
   - A field has the same JSON type in every entry, including new ones.

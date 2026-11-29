@@ -40,11 +40,23 @@ function entries(file: string, text: string, found: string[]): Fields | undefine
   return Object.fromEntries(Object.entries(all).filter(([, entry]) => kind(entry) === "object"));
 }
 
+export function invalid(head: Record<string, string>): string[] {
+  const found: string[] = [];
+  for (const [file, text] of Object.entries(head)) {
+    for (const [name, entry] of Object.entries(entries(file, text, found) ?? {})) {
+      walk(entry, "", (at, value) => {
+        if (value === null) found.push(`${file}: ${JSON.stringify(name)}${at}: null, where a field the evidence does not show is left out`);
+      });
+    }
+  }
+  return found;
+}
+
 export function breaks(base: Record<string, string>, head: Record<string, string>): string[] {
   const found: string[] = [];
   for (const file of Object.keys(base)) if (!Object.hasOwn(head, file)) found.push(`${file}: removed`);
   for (const [file, text] of Object.entries(head)) {
-    const now = entries(file, text, found);
+    const now = entries(file, text, []);
     if (now === undefined) continue;
     const was = Object.hasOwn(base, file) ? (entries(file, base[file], []) ?? {}) : {};
     const types = new Map<string, string>();
@@ -52,8 +64,8 @@ export function breaks(base: Record<string, string>, head: Record<string, string
     for (const [name, entry] of Object.entries(now)) {
       walk(entry, "", (at, value) => {
         const where = `${file}: ${JSON.stringify(name)}${at}`;
-        if (value === null) found.push(`${where}: null, where a field the evidence does not show is left out`);
-        else if (!types.has(at)) types.set(at, kind(value));
+        if (value === null) return;
+        if (!types.has(at)) types.set(at, kind(value));
         else if (types.get(at) !== kind(value)) found.push(`${where}: ${kind(value)}, where the catalog has ${types.get(at)}`);
       });
     }
@@ -97,13 +109,17 @@ function main() {
   const before = catalog(git("ls-tree", "-r", "--name-only", base, "catalog/"), (path) => git("show", `${base}:${path}`));
   const after = catalog(git("ls-files", "--", "catalog/"), (path) => git("show", `:${path}`));
   const allowedBefore = git("ls-tree", "--name-only", base, breaksFile).trim() === "" ? [] : allowances(git("show", `${base}:${breaksFile}`));
+  const malformed = invalid(after);
+  for (const at of malformed) {
+    console.log(`catalog/${at}: a Dragen release could not read this. Each catalog file is a JSON object whose keys are the entries and whose values are objects of fields, and a value the evidence does not show is left out rather than null.`);
+  }
   const failures = unallowed(breaks(before, after), allowedBefore, allowances(git("show", `:${breaksFile}`)));
   for (const at of failures) {
     console.log(
-      `catalog/${at}: every Dragen release reads every later catalog, so a file or field that exists is never removed, renamed or given another JSON type, every entry keeps the types the catalog has, and a field the evidence does not show is left out rather than null. Keep the old field and add the new one beside it. If the game itself changed so that old releases already misread it, add {"break": ${JSON.stringify(at)}, "game": "<what the game changed, and when>"} to ${breaksFile} in this same change, and a person reviews it.`,
+      `catalog/${at}: every Dragen release reads every later catalog, so a file or field that exists is never removed, renamed or given another JSON type, and every entry keeps the types the catalog has. Keep the old field and add the new one beside it. If the game itself changed so that old releases already misread it, add {"break": ${JSON.stringify(at)}, "game": "<what the game changed, and when>"} to ${breaksFile} in this same change, and a person reviews it.`,
     );
   }
-  process.exit(failures.length > 0 ? 1 : 0);
+  process.exit(malformed.length + failures.length > 0 ? 1 : 0);
 }
 
 if (import.meta.main) main();

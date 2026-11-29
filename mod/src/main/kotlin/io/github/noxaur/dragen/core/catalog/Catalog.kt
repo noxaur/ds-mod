@@ -10,13 +10,12 @@ import kotlinx.serialization.json.JsonElement
 class CatalogItem(val id: String? = null, val rarity: String? = null, val type: String? = null, val drops: List<String> = emptyList())
 
 class Catalog(val items: Map<String, CatalogItem>, val skipped: List<Exception> = emptyList()) {
-    fun knows(item: String): Boolean = item.replaceFirst(PET_LEVEL, "") in items
+    fun knows(name: String): Boolean = name in items
 
     companion object {
         val EMPTY = Catalog(emptyMap())
 
         private const val ROOT = "/assets/dragen/catalog/"
-        private val PET_LEVEL = Regex("""^\[Lvl \d+] """)
         private val json = Json { ignoreUnknownKeys = true }
 
         fun bundled(): Catalog = read { file -> Catalog::class.java.getResourceAsStream(ROOT + file)?.use { it.readBytes().decodeToString() } }

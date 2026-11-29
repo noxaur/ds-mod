@@ -8,15 +8,15 @@ The catalog holds what is known about the game, such as items with their names, 
 
 ## An item is keyed by its name
 
-An item's entry is keyed by its name as a drop line writes it, because that is the one identifier every entry has and the one a drop is looked up by. The server's item id is the more stable name, but the captures show it only for items held in an inventory, so it is a field, filled where a capture showed it and never guessed. A pet is keyed without its level, since a drop names the pet at the level it dropped at.
+An item's entry is keyed by its name as a drop line writes it, because that is the one identifier every entry has and the one a drop is looked up by. The server's item id is the more stable name, but the captures show it only for items held in an inventory, so it is a field, filled where the evidence shows it and never guessed. A pet is keyed without its level, and reading the level off a drop line stays with the code that reads the line, so the catalog only answers for a name.
 
 ## Two items with one name share an entry
 
-Because entries are keyed by name, two server items that show the same name share one entry, and its id is then the id of the item the fixtures showed under that name, not every id the name can stand for. No two items in the evidence share a name today. A list of variants was rejected until a fixture shows such a pair, because a field added now would be a guess at its shape.
+Because entries are keyed by name, two server items that show the same name share one entry, and its id is then the id the evidence showed under that name, not every id the name can stand for. No two items in the evidence share a name today. A list of variants was rejected until a fixture shows such a pair, because a field added now would be a guess at its shape.
 
 ## Every entry comes from Dragen's own evidence
 
-Each entry is backed by a committed fixture, a drop line or an item in an inventory, and a test checks every field it holds against what those fixtures show. Copying a table from another mod was rejected, because those tables are not Dragen's to copy, and a guessed entry would read as a fact.
+An entry comes from Dragen's own evidence: committed fixtures and player reports a person reviewed. A test holds the catalog to the fixtures: it must hold every item their drop lines name, and agree with the id, rarity, type and tiers they show. Requiring a fixture for every entry was rejected, because the catalog grows from reports no fixture will show. Copying a table from DragSim Utils was rejected, because it is not Dragen's to copy.
 
 ## Any release reads any later catalog
 

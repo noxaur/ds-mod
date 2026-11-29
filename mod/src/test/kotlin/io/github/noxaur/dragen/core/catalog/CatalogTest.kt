@@ -36,19 +36,19 @@ class CatalogTest {
         )
     }
 
-    private fun unevidenced(catalog: Catalog, seen: Evidence): List<String> = catalog.items.flatMap { (name, entry) ->
-        val one = Catalog(mapOf(name to CatalogItem()))
-        val dropped = seen.drops.filter { one.knows(it.item) }
-        val held = seen.items.filter { item -> item.name?.plain?.let(one::knows) == true }
-        val shown = { field: String, value: String?, read: (Item) -> String? ->
-            if (value != null && held.none { read(it) == value }) listOf("$name.$field: $value, which no item of that name in the fixtures has") else emptyList()
+    private fun unlisted(catalog: Catalog, seen: Evidence): List<String> =
+        seen.drops.map { it.catalogName }.filterNot(catalog::knows).distinct().sorted().map { "$it: a fixture's drop line names it, but the catalog lacks it" }
+
+    private fun disagreements(catalog: Catalog, seen: Evidence): List<String> = catalog.items.flatMap { (name, entry) ->
+        val held = seen.items.filter { it.name?.plain == name }
+        val tiers = seen.drops.filter { it.catalogName == name }.map { it.tier }.toSet()
+        val agrees = { field: String, value: String?, read: (Item) -> String? ->
+            val shown = held.mapNotNull(read).toSet()
+            if (value != null && shown.isNotEmpty() && value !in shown) listOf("$name.$field: $value, where the fixtures show $shown") else emptyList()
         }
-        val tiers = dropped.map { it.tier }.toSet()
-        listOfNotNull(
-            "$name: no drop line or inventory item in the fixtures names it".takeIf { dropped.isEmpty() && held.isEmpty() },
-            "$name.drops: ${entry.drops}, where the fixtures' drop lines show $tiers".takeIf { entry.drops.toSet() != tiers },
-        ) + shown("id", entry.id) { it.string("item_data", "item_id") } + shown("rarity", entry.rarity) { it.rarity } +
-            shown("type", entry.type) { it.string("item_data", "item_type") }
+        listOfNotNull("$name.drops: ${entry.drops}, where the fixtures' drop lines also show ${tiers - entry.drops.toSet()}".takeIf { !entry.drops.containsAll(tiers) }) +
+            agrees("id", entry.id) { it.string("item_data", "item_id") } + agrees("rarity", entry.rarity) { it.rarity } +
+            agrees("type", entry.type) { it.string("item_data", "item_type") }
     }
 
     private fun only(name: String, item: CatalogItem) = Catalog(mapOf(name to item))
@@ -58,37 +58,51 @@ class CatalogTest {
     private fun gameReading(text: String) = Game(emptyList(), worker = Runnable::run, readCatalog = { items(text) }).also { it.tick(0) }
 
     @Test
-    fun the_bundled_catalog_knows_the_items_of_the_drops_in_the_fixtures_and_not_others() {
+    fun the_bundled_catalog_knows_every_item_the_fixtures_drop_by_its_catalog_name_only() {
         val catalog = Catalog.bundled()
         assertTrue(fixtures.drops.isNotEmpty())
-        for (drop in fixtures.drops) assertTrue(catalog.knows(drop.item), "${drop.item} dropped in a fixture but is not in the catalog")
-        assertTrue(catalog.knows("[Lvl 1] Enderman"))
+        assertEquals(emptyList(), unlisted(catalog, fixtures))
+        assertTrue(catalog.knows("Enderman"))
+        assertFalse(catalog.knows("[Lvl 1] Enderman"), "The catalog answers for a name, and the drop line's grammar stays in Drop")
         assertFalse(catalog.knows("Zealot Hat"))
         assertFalse(catalog.knows("summoning eye"))
     }
 
     @Test
-    fun every_entry_and_field_of_the_bundled_catalog_is_shown_by_a_fixture() {
-        assertEquals(emptyList(), unevidenced(Catalog.bundled(), fixtures), "Each entry and field needs Dragen's own evidence, a fixture that shows it")
+    fun the_bundled_catalog_agrees_with_every_fixture() {
+        assertEquals(emptyList(), disagreements(Catalog.bundled(), fixtures))
     }
 
     @Test
-    fun a_field_the_fixtures_do_not_show_is_refused() {
+    fun a_catalog_that_lacks_an_item_a_fixture_drops_is_refused() {
+        val bundled = Catalog.bundled()
+        assertEquals(
+            listOf("Golden Ghoul Talisman: a fixture's drop line names it, but the catalog lacks it"),
+            unlisted(Catalog(bundled.items - "Golden Ghoul Talisman"), fixtures),
+        )
+    }
+
+    @Test
+    fun a_field_that_contradicts_a_fixture_is_refused() {
         assertEquals(
             listOf(
-                "Golden Eye.drops: [RARE], where the fixtures' drop lines show [EPIC]",
-                "Golden Eye.id: golden_eyes, which no item of that name in the fixtures has",
-                "Golden Eye.rarity: EPIC, which no item of that name in the fixtures has",
-                "Golden Eye.type: ACCESSORY, which no item of that name in the fixtures has",
+                "Golden Eye.drops: [RARE], where the fixtures' drop lines also show [EPIC]",
+                "Golden Eye.id: golden_eyes, where the fixtures show [golden_eye]",
+                "Golden Eye.rarity: EPIC, where the fixtures show [LEGENDARY]",
+                "Golden Eye.type: ACCESSORY, where the fixtures show [NONE]",
             ),
-            unevidenced(only("Golden Eye", CatalogItem("golden_eyes", "EPIC", "ACCESSORY", listOf("RARE"))), fixtures),
+            disagreements(only("Golden Eye", CatalogItem("golden_eyes", "EPIC", "ACCESSORY", listOf("RARE"))), fixtures),
         )
-        assertEquals(listOf("Zealot Hat: no drop line or inventory item in the fixtures names it"), unevidenced(only("Zealot Hat", CatalogItem()), fixtures))
+        assertEquals(
+            listOf("Defender Talisman.rarity: EPIC, where the fixtures show [RARE]"),
+            disagreements(only("Defender Talisman", CatalogItem("defender_talisman", "EPIC", "ACCESSORY")), fixtures),
+        )
     }
 
     @Test
-    fun an_item_seen_only_in_an_inventory_is_evidence() {
-        assertEquals(emptyList(), unevidenced(only("Defender Talisman", CatalogItem("defender_talisman", "RARE", "ACCESSORY")), fixtures))
+    fun an_entry_or_field_the_fixtures_say_nothing_about_passes() {
+        assertEquals(emptyList(), disagreements(only("Zealot Hat", CatalogItem("zealot_hat", "LEGENDARY", "HELMET", listOf("RARE"))), fixtures))
+        assertEquals(emptyList(), disagreements(only("Golden Eye", CatalogItem(drops = listOf("EPIC", "RNGESUS"))), fixtures))
     }
 
     @Test
