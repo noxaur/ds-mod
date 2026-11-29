@@ -44,6 +44,9 @@ object DevOverlays : DevTools {
     var zones: ZoneTool? = null
         private set
 
+    var game: Game? = null
+        private set
+
     override fun declare(sections: Sections) = sections.section("Dev", Role.WARNING) {
         group(DragonOverlay(c) { DragonFeeds.system.api })
         group(ZoneTool(c))
@@ -52,6 +55,7 @@ object DevOverlays : DevTools {
     override fun started(tree: SettingsTree, game: Game) {
         overlay = tree.owners.filterIsInstance<DragonOverlay>().single()
         zones = tree.owners.filterIsInstance<ZoneTool>().single()
+        this.game = game
     }
 
     fun register() = Ticks.start { client ->

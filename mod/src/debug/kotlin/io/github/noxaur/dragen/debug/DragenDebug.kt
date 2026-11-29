@@ -1,6 +1,8 @@
 package io.github.noxaur.dragen.debug
 
+import com.mojang.brigadier.arguments.StringArgumentType
 import io.github.noxaur.dragen.debug.dragon.DevOverlays
+import io.github.noxaur.dragen.core.catalog.Catalog
 import io.github.noxaur.dragen.edge.Hooks
 import io.github.noxaur.dragen.core.brief.Brief
 import io.github.noxaur.dragen.edge.capture.CaptureSession
@@ -51,6 +53,17 @@ object DragenDebug : ClientModInitializer {
                         toggleCapture(context.source.client) { context.source.sendFeedback(Component.literal(it)) }
                         1
                     },
+            )
+            dispatcher.register(
+                ClientCommands.literal("dscatalog").then(
+                    ClientCommands.argument("item", StringArgumentType.greedyString()).executes { context ->
+                        val item = StringArgumentType.getString(context, "item")
+                        val catalog = DevOverlays.game?.catalog ?: Catalog.EMPTY
+                        val known = if (catalog.knows(item)) "is" else "is not"
+                        context.source.sendFeedback(Component.literal("$item $known among the catalog's ${catalog.items.size} items"))
+                        1
+                    },
+                ),
             )
             dispatcher.register(
                 ClientCommands.literal("dskit")
