@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.api
 
 import io.github.noxaur.dragen.api.boss.AttackEvent
+import io.github.noxaur.dragen.api.boss.AttackStep
 import io.github.noxaur.dragen.api.boss.ProjectileEvent
 import io.github.noxaur.dragen.api.boss.StepEvent
 import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
@@ -84,8 +85,7 @@ class DragonLifecycleTest {
         tick(1, dragon())
         feed.chat("[BOSS] Protector Dragon: I call upon the god of thunder")
         tick(2, dragon())
-        @Suppress("UNCHECKED_CAST")
-        val steps = started.single().attack.steps as MutableList<Any>
+        val steps = started.single().attack.steps as MutableList<AttackStep>
         assertFailsWith<UnsupportedOperationException> { steps.clear() }
     }
 
