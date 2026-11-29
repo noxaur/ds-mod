@@ -61,6 +61,14 @@ public final class io/github/noxaur/dragen/api/Known$Value : io/github/noxaur/dr
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/noxaur/dragen/api/Player {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSelf ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/noxaur/dragen/api/Progress {
 	public static final synthetic fun box-impl (D)Lio/github/noxaur/dragen/api/Progress;
 	public fun equals (Ljava/lang/Object;)Z
@@ -415,6 +423,7 @@ public abstract class io/github/noxaur/dragen/api/boss/dragon/DragonFeed {
 	public abstract fun entities (Ljava/util/List;)V
 	public abstract fun forget (Lio/github/noxaur/dragen/api/world/BlockArea;)V
 	public abstract fun getWanted ()Lio/github/noxaur/dragen/api/boss/dragon/Watch;
+	public abstract fun self (Ljava/lang/String;)V
 	public abstract fun sidebar (Ljava/util/List;)V
 	public abstract fun tabList (Ljava/util/List;)V
 	public abstract fun tick ()V
@@ -474,6 +483,7 @@ public final class io/github/noxaur/dragen/api/boss/dragon/DragonPhase$Respawnin
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonPhase$Summoning : io/github/noxaur/dragen/api/boss/dragon/DragonPhase {
+	public final fun getEyes ()Ljava/util/List;
 	public final fun getEyesNeeded ()I
 	public final fun getEyesPlaced ()I
 	public fun toString ()Ljava/lang/String;
@@ -505,8 +515,28 @@ public final class io/github/noxaur/dragen/api/boss/dragon/EggSpawnedEvent : io/
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/EyeEvent : io/github/noxaur/dragen/api/boss/BossEvent {
+	public final fun getEye ()Lio/github/noxaur/dragen/api/boss/dragon/PlacedEye;
 	public final fun getEyesNeeded ()I
 	public final fun getEyesPlaced ()I
+}
+
+public final class io/github/noxaur/dragen/api/boss/dragon/EyeKind {
+	public static final field Companion Lio/github/noxaur/dragen/api/boss/dragon/EyeKind$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/noxaur/dragen/api/boss/dragon/EyeKind;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class io/github/noxaur/dragen/api/boss/dragon/EyeKind$Companion {
+	public final fun getGoldenEye-NSX_0X4 ()Ljava/lang/String;
+	public final fun getSummoningEye-NSX_0X4 ()Ljava/lang/String;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/Flight : io/github/noxaur/dragen/api/boss/dragon/Movement {
@@ -528,6 +558,13 @@ public abstract class io/github/noxaur/dragen/api/boss/dragon/Movement {
 public final class io/github/noxaur/dragen/api/boss/dragon/MovementEvent : io/github/noxaur/dragen/api/boss/BossEvent {
 	public final fun getBossId-oksyrnc ()J
 	public final fun getMovement ()Lio/github/noxaur/dragen/api/boss/dragon/Movement;
+}
+
+public final class io/github/noxaur/dragen/api/boss/dragon/PlacedEye {
+	public final fun getKind ()Lio/github/noxaur/dragen/api/Known;
+	public final fun getPlacer ()Lio/github/noxaur/dragen/api/Known;
+	public final fun getPosition ()Lio/github/noxaur/dragen/api/Known;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/noxaur/dragen/api/boss/dragon/Recovery : io/github/noxaur/dragen/api/boss/dragon/Movement {

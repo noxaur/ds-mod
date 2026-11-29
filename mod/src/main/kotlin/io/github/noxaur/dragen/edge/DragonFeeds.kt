@@ -103,6 +103,7 @@ object DragonFeeds {
         val level = client.level ?: return
         system.clock.tick(level.levelData.gameTime)
         val feed = system.dragon
+        feed.self(client.user.name)
         var watch = feed.wanted
         repeat(SETTLE_PASSES) {
             if (watch == watched) return@repeat

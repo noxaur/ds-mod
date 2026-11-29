@@ -38,6 +38,9 @@ public abstract class DragonFeed internal constructor() {
 
     public abstract fun chat(text: String)
 
+    /** @keep The player's own name, which the server's chat writes as "You". */
+    public abstract fun self(name: String)
+
     public abstract fun tabList(rows: List<String>)
 
     public abstract fun sidebar(lines: List<String>)

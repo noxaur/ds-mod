@@ -16,7 +16,7 @@ import io.github.noxaur.dragen.api.boss.Strike
 import io.github.noxaur.dragen.api.Counts
 import io.github.noxaur.dragen.api.Held
 
-public class EyeEvent internal constructor(tick: Tick, public val eyesPlaced: Int, public val eyesNeeded: Int) : BossEvent(tick)
+public class EyeEvent internal constructor(tick: Tick, public val eyesPlaced: Int, public val eyesNeeded: Int, public val eye: PlacedEye) : BossEvent(tick)
 
 public class SummonedEvent internal constructor(tick: Tick, public val spawnTick: Known<Tick>) : BossEvent(tick)
 

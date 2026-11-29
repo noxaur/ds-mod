@@ -1,7 +1,10 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
-import io.github.noxaur.dragen.api.world.BlockArea
+import io.github.noxaur.dragen.api.Known
+import io.github.noxaur.dragen.api.Player
 import io.github.noxaur.dragen.api.Progress
+import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.world.BlockArea
 import kotlin.math.abs
 
 private fun key(x: Int, y: Int, z: Int): Long = (x.toLong() and 0x3FFFFFF shl 38) or (z.toLong() and 0x3FFFFFF shl 12) or (y.toLong() and 0xFFF)
@@ -17,7 +20,15 @@ private fun air(state: String) = state.startsWith("minecraft:air") || state.star
  * server says the egg spawned, 198 or 199 ticks after the dragon de-spawned. The server places a beacon on a pad below
  * where it died. */
 internal class Altar {
-    private class Frame(val x: Int, val y: Int, val z: Int, var eye: Boolean)
+    private class Frame(val x: Int, val y: Int, val z: Int, var eye: Boolean) {
+        var placer: Known<Player> = Known.Unknown
+        var kind: Known<EyeKind> = Known.Unknown
+
+        fun view() = PlacedEye(Known.Value(Vec3(x + 0.5, y.toDouble(), z + 0.5)), placer, kind)
+    }
+
+    private val filled = ArrayList<Frame>()
+    private val emptied = ArrayList<Frame>()
 
     private val frames = HashMap<Long, Frame>()
     private var ring = emptyList<Frame>()
@@ -49,6 +60,19 @@ internal class Altar {
 
     val eyes: Int get() = ring.count { it.eye }
 
+    val placedEyes: List<PlacedEye> get() = ring.filter { it.eye }.map { it.view() }
+
+    /** @keep Gives this tick's chat lines to the frames this tick filled. Only one of each says which eye is whose. */
+    fun claim(said: List<Pair<Known<Player>, EyeKind>>) {
+        val (placer, kind) = said.singleOrNull()?.takeIf { filled.size == 1 } ?: return
+        filled[0].placer = placer
+        filled[0].kind = Known.Value(kind)
+    }
+
+    val filledEyes: List<PlacedEye> get() = filled.map { it.view() }
+
+    val emptiedEyes: List<PlacedEye> get() = emptied.map { it.view() }
+
     val needed: Int get() = ring.size
 
     val towerCount: Int get() = tower.size
@@ -67,6 +91,12 @@ internal class Altar {
         cleared = 0
         placed = 0
         removed = 0
+        filled.clear()
+        for (frame in emptied) {
+            frame.placer = Known.Unknown
+            frame.kind = Known.Unknown
+        }
+        emptied.clear()
         return summoned
     }
 
@@ -118,8 +148,12 @@ internal class Altar {
         if (was && !eye) {
             cleared++
             removed++
+            emptied += known
         }
-        if (!was && eye) placed++
+        if (!was && eye) {
+            placed++
+            filled += known
+        }
     }
 
     private fun find(y: Int) {

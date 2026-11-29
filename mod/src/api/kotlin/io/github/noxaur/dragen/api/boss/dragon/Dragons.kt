@@ -4,6 +4,7 @@ import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.GameClock
 import io.github.noxaur.dragen.api.Generation
 import io.github.noxaur.dragen.api.Known
+import io.github.noxaur.dragen.api.Player
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Counts
 import io.github.noxaur.dragen.api.Tick
@@ -91,6 +92,8 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     private var inEnd = false
     private var tabEyes: Pair<Int, Int>? = null
+    private var self: String? = null
+    private val said = ArrayList<Pair<Known<Player>, EyeKind>>()
     private var tabDragon = false
     private var tabEgg = false
     private var tabTypes = emptyMap<String, Long>()
@@ -119,7 +122,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     fun phase(): Known<DragonPhase> = when (val now = phase) {
         Phase.Unknown -> Known.Unknown
-        is Phase.Summoning -> Known.Value(DragonPhase.Summoning(now.eyes, now.needed))
+        is Phase.Summoning -> Known.Value(DragonPhase.Summoning(now.eyes, now.needed, if (altar.known) altar.placedEyes else emptyList()))
         is Phase.Arriving -> Known.Value(DragonPhase.Arriving(now.spawns, now.tower))
         Phase.Fighting -> Known.Value(DragonPhase.Fighting(dragons.values.map { it.view.get() }))
         is Phase.Respawning -> Known.Value(DragonPhase.Respawning(now.egg, now.rebuilt, now.deathSite))
@@ -147,31 +150,35 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     override fun block(x: Int, y: Int, z: Int, state: String) = altar.block(x, y, z, state)
 
     override fun chat(text: String) {
+        val plain = text.replace(CODES, "")
         val now = forming
-        SPAWNED.matchEntire(text)?.let {
+        SPAWNED.matchEntire(plain)?.let {
             chatType = it.groupValues[1]
             chatSpawnAt = now
             announced = true
             return
         }
-        DESPAWNED.matchEntire(text)?.let {
+        DESPAWNED.matchEntire(plain)?.let {
             chatDespawnAt = now
             announced = false
             if (dragons.isEmpty()) despawnedAt = now
             return
         }
-        PLACED.matchEntire(text)?.let {
-            val (eyes, needed) = it.groupValues[2].toInt() to it.groupValues[3].toInt()
+        PLACED.matchEntire(plain)?.let {
+            val (eyes, needed) = it.groupValues[3].toInt() to it.groupValues[4].toInt()
             if (eyes == needed) fullAt = now
-            if (!altar.known) bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed) }
+            val placer = placer(it.groupValues[1])
+            val kind = EyeKind(it.groupValues[2])
+            if (altar.known) said += placer to kind
+            else bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed, PlacedEye(Known.Unknown, placer, Known.Value(kind))) }
             return
         }
-        if (text == EGG_SPAWNED) {
+        if (plain == EGG_SPAWNED) {
             altar.eggSpawned()
             return
         }
-        RESPAWNING.matchEntire(text)?.let { chatEgg = now + TickSpan((it.groupValues[1].toDoubleOrNull() ?: return) * TICKS_PER_SECOND); return }
-        val callout = CALLOUT.matchEntire(text) ?: return
+        RESPAWNING.matchEntire(plain)?.let { chatEgg = now + TickSpan((it.groupValues[1].toDoubleOrNull() ?: return) * TICKS_PER_SECOND); return }
+        val callout = CALLOUT.matchEntire(plain) ?: return
         val dragon = dragons.values.firstOrNull { it.type == Known.Value(DragonType(callout.groupValues[1])) } ?: dragons.values.firstOrNull() ?: return
         if (read(dragon, Signal.Line(callout.groupValues[2]))) return
         count(Unread.Callout)
@@ -368,8 +375,10 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         val before = last
         last = now
         ticking = now
-        val placed = altar.placed
-        val removed = altar.removed
+        altar.claim(said)
+        said.clear()
+        val placed = altar.filledEyes
+        val removed = altar.emptiedEyes
         if (altar.known && altar.eyes == altar.needed) fullAt = now
         val emptied = altar.known && altar.eyes == 0 && fullAt?.let { now - it <= MATCH } == true
         val summoned = altar.settle() || emptied && summonedAt == null
@@ -380,7 +389,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         attacks.values.removeAll { it.ended?.let { at -> at < now } == true && it.projectiles.isEmpty() }
         settleDragons(before, now)
         val was = phase
-        phase = standing(now, placed + removed > 0)
+        phase = standing(now, placed.size + removed.size > 0)
         events(was, summoned, placed, removed, now)
         ticking = null
         generation.fold()
@@ -508,16 +517,12 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         count(Unread.EyesDisagreed)
     }
 
-    private fun events(was: Phase, summoned: Boolean, placed: Int, removed: Int, now: Tick) {
-        if (altar.known && !summoned && placed > 0) {
+    private fun events(was: Phase, summoned: Boolean, placed: List<PlacedEye>, removed: List<PlacedEye>, now: Tick) {
+        if (altar.known && !summoned) {
             val eyes = altar.eyes
             val needed = altar.needed
-            bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed) }
-        }
-        if (altar.known && !summoned && removed == 1) {
-            val eyes = altar.eyes
-            val needed = altar.needed
-            bus.later(bus.eyeRemoved) { EyeEvent(now, eyes, needed) }
+            for (eye in placed) bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed, eye) }
+            if (removed.size == 1) bus.later(bus.eyeRemoved) { EyeEvent(now, eyes, needed, removed[0]) }
         }
         val phase = phase
         if (was is Phase.Unknown || was::class == phase::class) return
@@ -530,6 +535,15 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     }
 
     override fun forget(area: BlockArea) = altar.forget(area)
+
+    override fun self(name: String) {
+        self = name
+    }
+
+    private fun placer(name: String): Known<Player> = when (name) {
+        YOU -> self?.let { Known.Value(Player(it, self = true)) } ?: Known.Unknown
+        else -> Known.Value(Player(name, self = name == self))
+    }
 
     override fun worldChanged() {
         altar = Altar()
@@ -573,7 +587,8 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         val SPAWNED = Regex("""☠ The (.+) Dragon has spawned!""")
         val DESPAWNED = Regex("""☠ The (.+) Dragon has de-spawned\.""")
         val RESPAWNING = Regex("""The Dragon Egg is respawning in (\d+) seconds\.""")
-        val PLACED = Regex("""» (.+) placed a Summoning Eye! \((\d+)/(\d+)\)""")
+        val PLACED = Regex("""» (.+) placed an? (.+?)! \((\d+)/(\d+)\)""")
+        const val YOU = "You"
         const val EGG_SPAWNED = "✦ The Egg has Spawned!"
         val CALLOUT = Regex("""\[BOSS] (.+) Dragon: (.*)""")
         val EYES = Regex("""(\d+)/(\d+)""")

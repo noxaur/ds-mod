@@ -42,7 +42,8 @@ public class DragonFight internal constructor(private val owner: Dragons) : Auto
 }
 
 public abstract class DragonPhase internal constructor() {
-    public class Summoning internal constructor(public val eyesPlaced: Int, public val eyesNeeded: Int) : DragonPhase() {
+    /** @keep `eyes` lists the eyes in the altar's frames, so it is empty while the API knows the count only from chat or the tab list. */
+    public class Summoning internal constructor(public val eyesPlaced: Int, public val eyesNeeded: Int, public val eyes: List<PlacedEye>) : DragonPhase() {
         override fun toString(): String = "Summoning $eyesPlaced/$eyesNeeded"
     }
 

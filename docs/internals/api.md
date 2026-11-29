@@ -28,7 +28,11 @@ A value the API may not know is either known or unknown, and a feature must hand
 
 ## The world first, then the server's tables, then chat
 
-Each fact is read from the world when the world shows it, checked against the tab list and the boss bar, and named and timed by chat. The server says in chat only when the player places an eye, while the altar's frames show every eye anyone places or takes, and the egg's tower drains and rebuilds block by block. Chat alone was rejected for that reason. Sources that disagree are counted, so a server change shows up rather than being settled quietly.
+Each fact is read from the world when the world shows it, checked against the tab list and the boss bar, and named and timed by chat. Chat says nothing when an eye is taken back, while the altar's frames show every eye placed or taken, and the egg's tower drains and rebuilds block by block. Chat alone was rejected for that reason. Sources that disagree are counted, so a server change shows up rather than being settled quietly.
+
+## An eye's placer comes from the chat line on its tick
+
+The frames show that an eye was placed, and the chat line on the same tick names the player and the eye, writing "You" for the player, whose own name the API puts back. Each of 238 placements in the captures had its line on that tick. Two eyes on one tick, 9 of 229 in the captures, get no placer, since which frame is whose can't be told. Guessing by order was rejected, because a wrong placer reads as a fact.
 
 ## State says what is, and events say what just happened
 
