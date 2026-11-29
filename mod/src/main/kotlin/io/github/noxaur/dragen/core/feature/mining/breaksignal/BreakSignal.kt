@@ -29,7 +29,7 @@ class BreakSignal(config: DragenConfig) : HasFeature {
 
     val digging = feature.color("breakSignalDigging", "Digging", "Pick the box's color while the server still digs.", Role.WARNING.argb(FILL_ALPHA))
     val broken = feature.color("breakSignalBroken", "Broken", "Pick the box's color once the server has broken the block.", Role.GOOD.argb(FILL_ALPHA))
-    val reaction = feature.switch("breakSignalReaction", "Reaction Time", "Fill the block 200 ms early, so a move on sight lands in time.", default = false)
+    val reaction = feature.switch("breakSignalReaction", "Reaction Time", "Turn the tint 200 ms early, so a move on sight lands in time.", default = false)
     val sound = feature.switch("breakSignalSound", "Sound", "Also play a sound when the server breaks the block.", default = false)
 
     private val clock = ServerClock(feature)

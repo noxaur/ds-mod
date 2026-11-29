@@ -209,8 +209,8 @@ object World {
     }
 
     /** @keep Fabric's `AFTER_BLOCK_OUTLINE_EXTRACTION` gathers the frame's shapes on the client thread, so call this from it each frame. */
-    fun draw(mark: FrameBox, part: AABB = mark.box) {
-        val box = Gizmos.cuboid(part, mark.style)
+    fun draw(mark: FrameBox) {
+        val box = Gizmos.cuboid(mark.box, mark.style)
         if (mark.onTop) box.setAlwaysOnTop()
         if (mark.label != null) frame = mark
     }
