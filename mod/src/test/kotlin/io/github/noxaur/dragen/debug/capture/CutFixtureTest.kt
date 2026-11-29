@@ -303,5 +303,26 @@ class CutFixtureTest {
         assertEquals(listOf(0xFFFFFF, 0xFFFF55, 0xFF5555, 0xFFFFFF), out[0].text.spans.map { it.color })
         assertEquals(listOf(0xAAAAAA), out[1].text.spans.map { it.color })
     }
-}
 
+    @Test
+    fun `a window opens with the last block and boss bars seen before it`() {
+        fun raw(second: Int, type: String, data: String) = "{\"t\":${second * 1000},\"type\":\"$type\",\"data\":$data}"
+        val capture = dir.resolve("standing.jsonl").also {
+            it.writeLines(
+                listOf(
+                    sidebar,
+                    raw(1, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:end_portal_frame[eye=false]\"}"),
+                    raw(2, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:end_portal_frame[eye=true]\"}"),
+                    raw(3, "bossbars", "{\"bars\":[]}"),
+                    captureLine(6000, say("inside")),
+                ),
+            )
+        }
+        val fixture = dir.resolve("fixture.jsonl")
+        cutFixture(capture, fixture, 5.0..10.0, setOf("system"), Area.ANYWHERE, raw = { _, data -> data })
+        val lines = fixture.readText().lines().filter(String::isNotBlank)
+        assertEquals(1, lines.count { "\"type\":\"block\"" in it }, "Only the block's last state opens the window")
+        assertTrue(lines.any { "eye=true" in it } && lines.none { "eye=false" in it })
+        assertTrue(lines.indexOfFirst { "bossbars" in it } < lines.indexOfFirst { "inside" in it }, "The boss bars open the window, before what happens in it")
+    }
+}

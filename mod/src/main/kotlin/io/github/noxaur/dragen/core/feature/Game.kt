@@ -1,5 +1,7 @@
 package io.github.noxaur.dragen.core.feature
 
+import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -18,6 +20,7 @@ import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.core.game.Sidebar
 import io.github.noxaur.dragen.core.game.SidebarState
 import io.github.noxaur.dragen.core.game.SlotChanged
+import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.TabList
 import io.github.noxaur.dragen.core.game.TabState
 import io.github.noxaur.dragen.core.game.LeftServer
@@ -69,6 +72,13 @@ class Game(
 
     val readouts = features.map(::Readout)
 
+    private var wall = 0L
+
+    /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
+    val system = GameSystem { wall }
+
+    val api: GameApi get() = system.api
+
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
 
     var tap: ((time: Long, event: GameEvent) -> Unit)? = null
@@ -119,11 +129,12 @@ class Game(
             it.worlds = { worlds }
             it.worker = { work -> worker.execute(work) }
             it.handBack = { done -> finished.add(done) }
+            it.api = api
         }
     }
 
     fun wants(type: Class<out GameEvent>) =
-        tap != null || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
+        tap != null || type == ServerTime::class.java || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
 
     fun reaches(type: Class<out GameEvent>) = active && features.any { it.enabled && type in it.handlers && it.area.holds(tab, sidebar) }
 
@@ -143,11 +154,13 @@ class Game(
         private set
 
     fun post(time: Long, event: GameEvent): Boolean {
+        wall = time
         sync(time)
         return deliver(time, event)
     }
 
     fun post(time: Long, events: List<GameEvent>) {
+        wall = time
         sync(time)
         for (event in events) deliver(time, event)
     }
@@ -174,6 +187,7 @@ class Game(
             }
             is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
+            is ServerTime -> true.also { system.clock.time(event.gameTime) }
             WorldChanged, LeftServer -> true.also {
                 worlds++
                 lastTab = null
@@ -217,6 +231,7 @@ class Game(
                 if (feature.id !in hidden.value.told) tellHidden(feature)
             }
         }
+        if (event == WorldChanged || event == LeftServer) system.clock.clear()
         return shown
     }
 
@@ -250,6 +265,7 @@ class Game(
     }
 
     fun tick(time: Long) {
+        wall = time
         while (true) finished.poll()?.invoke() ?: break
         sync(time)
         for (readout in readouts) {

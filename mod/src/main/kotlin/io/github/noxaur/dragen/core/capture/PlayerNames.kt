@@ -25,7 +25,7 @@ object PlayerNames {
         speaker,
         Regex("""^\[[+-]\] $RANK(\w+)"""),
         Regex("""^$RANK(\w+) (?:has obtained |is now ready|opened a |just activated )"""),
-        Regex("""^» $RANK(\w+) placed a Summoning Eye"""),
+        Regex("""^» $RANK(\w+) placed an? """),
         Regex("""^\s*☠ $RANK(\w+) was killed by """),
         Regex("""^WOW! $RANK(\w+) found """),
         Regex("""^✦ $RANK(\w+) has woken """),

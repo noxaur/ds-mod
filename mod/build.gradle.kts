@@ -16,6 +16,7 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
 import net.ltgt.gradle.errorprone.errorprone
+import org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource
 
 plugins {
     id("net.fabricmc.fabric-loom")
@@ -61,19 +62,31 @@ configurations.configureEach {
 
 val devMods = configurations.create("devMods") { isTransitive = false }
 
+val api = sourceSets.create("api")
+sourceSets.main {
+    compileClasspath += api.output
+    runtimeClasspath += api.output
+}
+kotlin.target.compilations.named("api") {
+    compileTaskProvider.configure { compilerOptions.freeCompilerArgs.add("-Xexplicit-api=strict") }
+}
+
 val debug = sourceSets.create("debug") {
     compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
     runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
 }
 sourceSets.test {
-    compileClasspath += debug.output
-    runtimeClasspath += debug.output
+    compileClasspath += api.output + debug.output
+    runtimeClasspath += api.output + debug.output
 }
 
 loom {
     accessWidenerPath = file("src/main/resources/dragen.accesswidener")
     mods {
-        register("dragen") { sourceSet(sourceSets.main.get()) }
+        register("dragen") {
+            sourceSet(sourceSets.main.get())
+            sourceSet(api)
+        }
         register("dragen_debug") { sourceSet(debug) }
     }
     runs.named("client") { setSource(debug) }
@@ -89,8 +102,8 @@ fabricApi {
     }
 }
 sourceSets.named("gametest") {
-    compileClasspath += debug.output
-    runtimeClasspath += debug.output
+    compileClasspath += api.output + debug.output
+    runtimeClasspath += api.output + debug.output
 }
 kotlin.target.compilations.named("gametest") { associateWith(kotlin.target.compilations.getByName("main")) }
 tasks.named<ProcessResources>("processGametestResources") {
@@ -121,6 +134,11 @@ dependencies {
 
 kotlin {
     jvmToolchain(25)
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource = BinariesSource.NON_TEST_COMPILATIONS
+        filters { include { byNames.add("io.github.noxaur.dragen.api.**") } }
+    }
 }
 
 val seedRun = tasks.register("seedRun") {
@@ -189,6 +207,7 @@ tasks.withType<ProcessResources>().configureEach {
 }
 
 tasks.jar {
+    from(api.output)
     from("../LICENSE", "NOTICE")
 }
 
