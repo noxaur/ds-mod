@@ -28,7 +28,7 @@ internal class Altar {
     }
 
     private val filled = ArrayList<Frame>()
-    private val emptied = ArrayList<Frame>()
+    private val emptied = ArrayList<PlacedEye>()
 
     private val frames = HashMap<Long, Frame>()
     private var ring = emptyList<Frame>()
@@ -46,9 +46,6 @@ internal class Altar {
 
     var beacon: Triple<Int, Int, Int>? = null
         private set
-
-    private var cleared = 0
-    private var clearedBefore = 0
 
     var placed = 0
         private set
@@ -71,7 +68,7 @@ internal class Altar {
 
     val filledEyes: List<PlacedEye> get() = filled.map { it.view() }
 
-    val emptiedEyes: List<PlacedEye> get() = emptied.map { it.view() }
+    val emptiedEyes: List<PlacedEye> get() = emptied.toList()
 
     val needed: Int get() = ring.size
 
@@ -85,19 +82,11 @@ internal class Altar {
 
     val rebuilt: Progress get() = Progress(((tower.size + egg.size).toDouble() / (towerFull + eggFull)).coerceIn(0.0, 1.0))
 
-    fun settle(): Boolean {
-        val summoned = cleared > 0 && cleared + clearedBefore >= SUMMON_CLEARS && eyes == 0
-        clearedBefore = if (summoned) 0 else cleared
-        cleared = 0
+    fun settle() {
         placed = 0
         removed = 0
         filled.clear()
-        for (frame in emptied) {
-            frame.placer = Known.Unknown
-            frame.kind = Known.Unknown
-        }
         emptied.clear()
-        return summoned
     }
 
     /** @keep A chunk that unloads with tower or egg blocks but no frame leaves them as last seen, since dropping them would
@@ -146,9 +135,10 @@ internal class Altar {
         known.eye = eye
         if (known !in ring) return
         if (was && !eye) {
-            cleared++
             removed++
-            emptied += known
+            emptied += known.view()
+            known.placer = Known.Unknown
+            known.kind = Known.Unknown
         }
         if (!was && eye) {
             placed++
@@ -175,7 +165,6 @@ internal class Altar {
         const val BEACON = "minecraft:beacon"
         const val RING = 8
         const val SPAN = 4
-        const val SUMMON_CLEARS = 2
         const val REACH = 7
         const val HEIGHT = 72
         const val EGG_ABOVE = 38

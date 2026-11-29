@@ -40,6 +40,7 @@ internal class AttackState(
 ) {
     var ended: Tick? = null
     val projectiles = ArrayList<ProjectileState>()
+    val reached = HashSet<Int>()
 
     fun build(): Attack = Attack(
         id, boss, kind, start, (ended ?: planned)?.let { Known.Value(it) } ?: Known.Unknown, steps, projectiles.map { it.build() },

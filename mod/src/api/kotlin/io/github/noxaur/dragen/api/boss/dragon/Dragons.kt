@@ -31,6 +31,7 @@ import io.github.noxaur.dragen.api.boss.Strike
 import io.github.noxaur.dragen.api.ticks
 import io.github.noxaur.dragen.api.world.BlockArea
 import kotlin.math.abs
+import java.util.Collections
 
 private val CODES = Regex("§.")
 
@@ -134,7 +135,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     fun attack(id: AttackId): Attack? = attacks[id]?.view?.get()
 
-    fun projectile(id: ProjectileId): Projectile? = dragons.values.firstNotNullOfOrNull { dragon -> dragon.projectiles.firstOrNull { it.id == id } }?.view?.get()
+    fun projectile(id: ProjectileId): Projectile? = throws.values.firstOrNull { it.projectile?.id == id }?.projectile?.view?.get()
 
     private var watching = Watch.NOTHING
 
@@ -142,10 +143,21 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         get() {
             val wanted = watchers > 0 || bus.listening
             val area = altar.area
+            if (!wanted && watching !== Watch.NOTHING) unseen()
             if (!wanted) watching = Watch.NOTHING
             else if (watching === Watch.NOTHING || watching.areas.firstOrNull() != area) watching = Watch(BLOCKS, listOfNotNull(area), ENTITIES)
             return watching
         }
+
+    /** @keep Once the API stops scanning, what it last saw in the world goes stale, so a dragon that left meanwhile would
+     * still be fought on the next watch. It forgets the world's dragons and what they threw, and the next scan rebuilds them. */
+    private fun unseen() {
+        dragons.clear()
+        attacks.clear()
+        throws.clear()
+        bolts.clear()
+        generation.fold()
+    }
 
     override fun block(x: Int, y: Int, z: Int, state: String) = altar.block(x, y, z, state)
 
@@ -223,11 +235,10 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         val gone = throws.keys - present
         for (id in gone) {
             val projectile = throws.remove(id)?.projectile ?: continue
-            for (dragon in dragons.values) if (dragon.projectiles.remove(projectile)) {
-                projectile.attack?.projectiles?.remove(projectile)
-                val last = projectile.build()
-                bus.later(bus.projectileGone) { ProjectileEvent(now, last) }
-            }
+            for (dragon in dragons.values) dragon.projectiles.remove(projectile)
+            projectile.attack?.projectiles?.remove(projectile)
+            val last = projectile.build()
+            bus.later(bus.projectileGone) { ProjectileEvent(now, last) }
         }
     }
 
@@ -317,7 +328,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             val now = forming
             dragon.attack?.let { finish(dragon, it, now) }
             val id = AttackId(nextAttack++)
-            val steps = beats.mapIndexed { index, beat -> AttackStep(id, index, beat.kind, now + beat.after) }
+            val steps = Collections.unmodifiableList(beats.mapIndexed { index, beat -> AttackStep(id, index, beat.kind, now + beat.after) })
             val state = AttackState(id, dragon.id, kind, now, lasts?.let { now + it }, steps, generation)
             dragon.attack = state
             attacks[id] = state
@@ -372,7 +383,6 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     override fun tick() {
         val now = clock.tick
-        val before = last
         last = now
         ticking = now
         altar.claim(said)
@@ -380,23 +390,24 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         val placed = altar.filledEyes
         val removed = altar.emptiedEyes
         if (altar.known && altar.eyes == altar.needed) fullAt = now
-        val emptied = altar.known && altar.eyes == 0 && fullAt?.let { now - it <= MATCH } == true
-        val summoned = altar.settle() || emptied && summonedAt == null
+        val wasFull = fullAt?.let { now - it <= MATCH } == true
+        altar.settle()
+        val summoned = altar.known && altar.eyes == 0 && wasFull && summonedAt == null
         if (summoned) {
             summonedAt = now
             fullAt = null
         }
         attacks.values.removeAll { it.ended?.let { at -> at < now } == true && it.projectiles.isEmpty() }
-        settleDragons(before, now)
+        settleDragons(now)
         val was = phase
         phase = standing(now, placed.size + removed.size > 0)
-        events(was, summoned, placed, removed, now)
+        events(was, summoned, placed, if (wasFull) emptyList() else removed, now)
         ticking = null
         generation.fold()
         bus.deliver()
     }
 
-    private fun settleDragons(before: Tick, now: Tick) {
+    private fun settleDragons(now: Tick) {
         val each = dragons.values.iterator()
         while (each.hasNext()) {
             val dragon = each.next()
@@ -405,7 +416,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             val attack = dragon.attack
             if (attack != null) {
                 for (step in attack.steps) {
-                    if (step.tick > before && step.tick <= now) bus.later(bus.stepReached) { StepEvent(now, step) }
+                    if (step.tick <= now && attack.reached.add(step.index)) bus.later(bus.stepReached) { StepEvent(now, step) }
                 }
                 val ends = attack.planned
                 val over = when {
@@ -424,13 +435,10 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             val missing = dragon.missingSince
             if (!killed && !announced && (missing == null || now - missing <= MATCH)) continue
             each.remove()
-            dragon.attack?.let {
-                it.ended = now
-                it.projectiles.clear()
-            }
-            dragon.projectiles.clear()
+            dragon.attack?.let { finish(dragon, it, now) }
             if (killed || announced) {
                 dead += dragon.entity
+                if (dragons.isEmpty()) chatType = null
                 chatDespawnAt = null
                 despawnedAt = now
                 val site = dragon.position
@@ -522,7 +530,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             val eyes = altar.eyes
             val needed = altar.needed
             for (eye in placed) bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed, eye) }
-            if (removed.size == 1) bus.later(bus.eyeRemoved) { EyeEvent(now, eyes, needed, removed[0]) }
+            for (eye in removed) bus.later(bus.eyeRemoved) { EyeEvent(now, eyes, needed, eye) }
         }
         val phase = phase
         if (was is Phase.Unknown || was::class == phase::class) return

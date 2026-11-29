@@ -89,8 +89,11 @@
   1832   Incoming: Fireball thrown at 1.35 blocks a tick
   1851   Fireball reached its Fireball beat
   1852   Incoming: Fireball thrown at 1.35 blocks a tick
+  1852   Fireball ended
   1852   The Protector Dragon died at (-646, 35, -267)
   1852   The egg is rebuilding, due at 2051
   1852 Respawning, egg at 2051
+  1881   Landed: Fireball thrown at 1.35 blocks a tick
+  1891   Landed: Fireball thrown at 1.35 blocks a tick
   2051   The egg is whole
   2051 Summoning, 0/8 eyes

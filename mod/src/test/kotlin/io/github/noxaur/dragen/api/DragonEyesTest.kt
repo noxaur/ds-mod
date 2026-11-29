@@ -87,6 +87,35 @@ class DragonEyesTest {
         assertEquals(2, summoning().eyes.size)
     }
 
+    @Test
+    fun `taking back every eye from a part-filled altar is no summon, and each removal is told`() {
+        val summoned = ArrayList<Any>()
+        rig.api.events.onSummoned { summoned += it }
+        frame(RING[0].first, RING[0].second, eye = true)
+        tick()
+        frame(RING[1].first, RING[1].second, eye = true)
+        tick()
+        frame(RING[0].first, RING[0].second, eye = false)
+        frame(RING[1].first, RING[1].second, eye = false)
+        tick()
+        assertEquals(emptyList(), summoned)
+        assertEquals(2, removed.size)
+        summoning()
+    }
+
+    @Test
+    fun `an eye swapped for another on one tick keeps each eye's own placer and kind`() {
+        chat(OTHER, 1)
+        frame(RING[0].first, RING[0].second, eye = true)
+        tick()
+        frame(RING[0].first, RING[0].second, eye = false)
+        frame(RING[0].first, RING[0].second, eye = true)
+        chat("You", 1, "Golden Eye")
+        tick()
+        assertEquals(OTHER to EyeKind.SummoningEye, removed.single().eye.let { it.placer.orNull()?.name to it.kind.orNull() })
+        assertEquals(SELF to EyeKind.GoldenEye, summoning().eyes.single().let { it.placer.orNull()?.name to it.kind.orNull() })
+    }
+
     private companion object {
         const val SELF = "Alex"
         const val OTHER = "Steve"
