@@ -1,6 +1,6 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.Watch
+import io.github.noxaur.dragen.api.feed.Watch
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals

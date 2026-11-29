@@ -10,6 +10,12 @@ import kotlinx.serialization.json.jsonObject
 import java.nio.file.Path
 import kotlin.io.path.useLines
 
+private val fedChat = Observation.Chat.serializer().descriptor.serialName
+private val fedSelf = Observation.Self.serializer().descriptor.serialName
+private val fedTabList = Observation.TabList.serializer().descriptor.serialName
+private val fedSidebar = Observation.Sidebar.serializer().descriptor.serialName
+private val fedEntities = Observation.Entities.serializer().descriptor.serialName
+
 object PlayerNames {
     internal val word = Regex("""\w+""")
 
@@ -123,7 +129,8 @@ object PlayerNames {
 
     private fun MutableSet<String>.words(text: String) = word.findAll(text).forEach { add(it.value) }
 
-    private val learnedFrom = setOf("system", "chat", "tablist", "sidebar", "tabheader", "entities", "skulls", "itemcomponents", "slot", "container")
+    private val learnedFrom = setOf("system", "chat", "tablist", "sidebar", "tabheader", "entities", "skulls", "itemcomponents", "slot", "container") +
+        listOf(fedChat, fedSelf, fedTabList, fedSidebar, fedEntities)
 
     /** @keep A plain name on a player entity may be an NPC's, and a player may be called what the server calls itself or a
      * place, as a staff account is named after the server, so a name the sidebar's title, its `⏣` place, the tab
@@ -148,16 +155,21 @@ object PlayerNames {
                 if (type !in learnedFrom) continue
                 val data = Json.parseToJsonElement(line).jsonObject.getValue("data").jsonObject
                 when (type) {
-                    "system" -> plain(data["text"]).let { names += it.names(inText(it)) }
+                    "system", fedChat -> plain(data["text"]).let { names += it.names(inText(it)) }
                     "chat" -> (data["sender"] as? JsonPrimitive)?.let { names += it.content }
-                    "sidebar" -> {
+                    fedSelf -> names += plain(data["name"])
+                    fedEntities -> data.getValue("seen").jsonArray.forEach { seen ->
+                        onEntity(JsonObject(mapOf("entity" to seen.jsonObject.getValue("type"), "name" to seen.jsonObject.getValue("name"))))?.takeIf { it.groupValues[1].isNotEmpty() }?.let { names += it.groupValues[2] }
+                    }
+                    "sidebar", fedSidebar -> {
                         val sidebar = data["lines"]?.jsonArray?.map(::plain).orEmpty()
+                        if (type == fedSidebar) sidebar.firstOrNull()?.let { server.words(it) }
                         sidebar.forEach { line -> inSidebar(line)?.let { names += line.substring(it) } }
                         server.words(plain(data["title"]))
                         sidebar.filter { it.startsWith("⏣") }.forEach { server.words(it) }
                     }
                     "tabheader" -> server.words(plain(data["header"]))
-                    "tablist" -> {
+                    "tablist", fedTabList -> {
                         /** @keep An older capture keys the rows of the first column `!aa` to `!at`, the first being the
                          * title. */
                         val rows = data["rows"]?.jsonArray?.map(::plain)

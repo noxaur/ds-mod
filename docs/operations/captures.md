@@ -6,7 +6,7 @@ The live server has real players on it, so the user does all the playing there. 
 
 ## Record a capture
 
-With the debug build, type `/dscapture` in game to start a capture, and type it again to save it. The file lands in `dragen/captures/` in the game folder, which is `mod/run/` for `runClient`. `mod/run/` is ignored by git.
+With the debug build, type `/dscapture` in game to start a capture, and type it again to save it. `/dscapture wide` starts one that watches the dragon itself, so the API's feed journal in it holds the blocks, entities and boss bars the API reads even when no feature is on. Record a wide capture for a dragon API fixture. The file lands in `dragen/captures/` in the game folder, which is `mod/run/` for `runClient`. `mod/run/` is ignored by git.
 
 ## Record from a brief
 
@@ -63,5 +63,7 @@ cd mod
 ```
 
 `--types` picks the events to keep (`system,tablist` by default, and `container` brings its slots). For a feature locked to an area, it always keeps each change of world and the tab list rows and the sidebar place that tell the area, at the window's start and at each change. `--info` names the other tab list info rows the feature reads, so that only a change to one keeps a tab list. `--system` keeps only the system lines that match a regex. The command redacts player names, typed chat and skins.
+
+A cut for `api/dragon` writes only the feed journal, from the last change of world before the window (or the capture's start) through the last whole tick inside it, so start the window soon after the warp to the End to keep the fixture small. A run of quiet ticks is written as one `feed.repeat` line. A journal line of a kind the redactor has no rule for, or with a field its kind does not have, stops the cut. A capture started mid-session says its journal is incomplete until the next change of world, so start `/dscapture` before warping for a dragon fixture.
 
 Read the fixture: a name the server writes in a line no rule knows is not redacted, and no check sees that or typed text.

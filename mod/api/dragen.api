@@ -40,7 +40,7 @@ public final class io/github/noxaur/dragen/api/GameSystem {
 	public fun <init> (Lkotlin/jvm/functions/Function0;)V
 	public final fun getApi ()Lio/github/noxaur/dragen/api/GameApi;
 	public final fun getClock ()Lio/github/noxaur/dragen/api/ClockFeed;
-	public final fun getDragon ()Lio/github/noxaur/dragen/api/boss/dragon/DragonFeed;
+	public final fun getFeed ()Lio/github/noxaur/dragen/api/feed/GameFeed;
 }
 
 public abstract class io/github/noxaur/dragen/api/Known {
@@ -153,6 +153,7 @@ public final class io/github/noxaur/dragen/api/Unread {
 }
 
 public final class io/github/noxaur/dragen/api/Unread$Companion {
+	public final fun getAreaFailed-wUiG7Xw ()Ljava/lang/String;
 	public final fun getCallout-wUiG7Xw ()Ljava/lang/String;
 	public final fun getEyesDisagreed-wUiG7Xw ()Ljava/lang/String;
 	public final fun getHandlerFailed-wUiG7Xw ()Ljava/lang/String;
@@ -416,20 +417,6 @@ public final class io/github/noxaur/dragen/api/boss/dragon/DragonEvents {
 	public final fun onSummoned (Lkotlin/jvm/functions/Function1;)Lio/github/noxaur/dragen/api/Subscription;
 }
 
-public abstract class io/github/noxaur/dragen/api/boss/dragon/DragonFeed {
-	public abstract fun block (IIILjava/lang/String;)V
-	public abstract fun bossBars (Ljava/util/List;)V
-	public abstract fun chat (Ljava/lang/String;)V
-	public abstract fun entities (Ljava/util/List;)V
-	public abstract fun forget (Lio/github/noxaur/dragen/api/world/BlockArea;)V
-	public abstract fun getWanted ()Lio/github/noxaur/dragen/api/boss/dragon/Watch;
-	public abstract fun self (Ljava/lang/String;)V
-	public abstract fun sidebar (Ljava/util/List;)V
-	public abstract fun tabList (Ljava/util/List;)V
-	public abstract fun tick ()V
-	public abstract fun worldChanged ()V
-}
-
 public final class io/github/noxaur/dragen/api/boss/dragon/DragonFight : java/lang/AutoCloseable {
 	public final fun attack-RuZnsok (J)Lio/github/noxaur/dragen/api/boss/Attack;
 	public fun close ()V
@@ -570,13 +557,32 @@ public final class io/github/noxaur/dragen/api/boss/dragon/PlacedEye {
 public final class io/github/noxaur/dragen/api/boss/dragon/Recovery : io/github/noxaur/dragen/api/boss/dragon/Movement {
 }
 
-public final class io/github/noxaur/dragen/api/boss/dragon/SeenBossBar {
+public final class io/github/noxaur/dragen/api/boss/dragon/SummonedEvent : io/github/noxaur/dragen/api/boss/BossEvent {
+	public final fun getSpawnTick ()Lio/github/noxaur/dragen/api/Known;
+}
+
+public final class io/github/noxaur/dragen/api/feed/GameFeed {
+	public final fun block (IIILjava/lang/String;)V
+	public final fun bossBars (Ljava/util/List;)V
+	public final fun chat (Ljava/lang/String;)V
+	public final fun entities (Ljava/util/List;)V
+	public final fun forget (Lio/github/noxaur/dragen/api/world/BlockArea;)V
+	public final fun getWanted ()Lio/github/noxaur/dragen/api/feed/Watch;
+	public final fun getWantedBy ()Ljava/util/Map;
+	public final fun self (Ljava/lang/String;)V
+	public final fun sidebar (Ljava/util/List;)V
+	public final fun tabList (Ljava/util/List;)V
+	public final fun tick ()V
+	public final fun worldChanged ()V
+}
+
+public final class io/github/noxaur/dragen/api/feed/SeenBossBar {
 	public fun <init> (Ljava/lang/String;D)V
 	public final fun getName ()Ljava/lang/String;
 	public final fun getProgress ()D
 }
 
-public final class io/github/noxaur/dragen/api/boss/dragon/SeenEntity {
+public final class io/github/noxaur/dragen/api/feed/SeenEntity {
 	public fun <init> (ILjava/lang/String;Lio/github/noxaur/dragen/api/Vec3;DDLjava/lang/String;Ljava/util/List;)V
 	public final fun getId ()I
 	public final fun getName ()Ljava/lang/String;
@@ -587,18 +593,14 @@ public final class io/github/noxaur/dragen/api/boss/dragon/SeenEntity {
 	public final fun getYaw ()D
 }
 
-public final class io/github/noxaur/dragen/api/boss/dragon/SeenPart {
+public final class io/github/noxaur/dragen/api/feed/SeenPart {
 	public fun <init> (Ljava/lang/String;Lio/github/noxaur/dragen/api/Box;)V
 	public final fun getBox ()Lio/github/noxaur/dragen/api/Box;
 	public final fun getName ()Ljava/lang/String;
 }
 
-public final class io/github/noxaur/dragen/api/boss/dragon/SummonedEvent : io/github/noxaur/dragen/api/boss/BossEvent {
-	public final fun getSpawnTick ()Lio/github/noxaur/dragen/api/Known;
-}
-
-public final class io/github/noxaur/dragen/api/boss/dragon/Watch {
-	public static final field Companion Lio/github/noxaur/dragen/api/boss/dragon/Watch$Companion;
+public final class io/github/noxaur/dragen/api/feed/Watch {
+	public static final field Companion Lio/github/noxaur/dragen/api/feed/Watch$Companion;
 	public fun <init> (Ljava/util/Set;Ljava/util/List;Ljava/util/Set;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAreas ()Ljava/util/List;
@@ -608,8 +610,8 @@ public final class io/github/noxaur/dragen/api/boss/dragon/Watch {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/noxaur/dragen/api/boss/dragon/Watch$Companion {
-	public final fun getNOTHING ()Lio/github/noxaur/dragen/api/boss/dragon/Watch;
+public final class io/github/noxaur/dragen/api/feed/Watch$Companion {
+	public final fun getNOTHING ()Lio/github/noxaur/dragen/api/feed/Watch;
 }
 
 public final class io/github/noxaur/dragen/api/world/BlockArea {

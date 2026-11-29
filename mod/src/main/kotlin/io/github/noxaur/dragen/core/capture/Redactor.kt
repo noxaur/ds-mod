@@ -1,5 +1,7 @@
 package io.github.noxaur.dragen.core.capture
 
+import io.github.noxaur.dragen.api.feed.SeenBossBar
+import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.core.game.ActionBar
 import io.github.noxaur.dragen.core.game.BlockBroken
 import io.github.noxaur.dragen.core.game.ContainerOpened
@@ -14,6 +16,7 @@ import io.github.noxaur.dragen.core.game.EntityRenamed
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.PingMeasured
 import io.github.noxaur.dragen.core.game.Item
+import io.github.noxaur.dragen.core.game.ServerSpan
 import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.Sidebar
@@ -29,8 +32,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.long
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.GZIPOutputStream
@@ -126,6 +132,7 @@ class Redactor(private val names: Set<String>) {
         val json = Json.parseToJsonElement(line).jsonObject
         val type = json.getValue("type").jsonPrimitive.content
         if (type == "chat") return null
+        readJournal(json)?.let { return journalLine(json.getValue("t").jsonPrimitive.long, redact(it), json.getValue("tick").jsonPrimitive.int) }
         val event = try {
             readCaptureLine(line)
         } catch (_: SerializationException) {
@@ -134,6 +141,25 @@ class Redactor(private val names: Set<String>) {
         }
         if (event != null) return captureLine(event.time, redact(event.event), event.tick)
         return JsonObject(json + ("data" to scrub(json.getValue("data"), "", emptySet()))).toString()
+    }
+
+    private fun String.named(at: List<IntRange> = emptyList()) = ServerText(ServerSpan(this)).named(at).plain
+
+    private fun entity(seen: SeenEntity): SeenEntity {
+        val player = PlayerNames.onEntity(JsonObject(mapOf("entity" to JsonPrimitive(seen.type), "name" to JsonPrimitive(seen.name))))?.groups?.get(2)?.range
+        return SeenEntity(seen.id, seen.type, seen.position, seen.yaw, seen.pitch, seen.name.named(listOfNotNull(player)), seen.parts)
+    }
+
+    /** @keep The feed is handed plain text, so each observation's rule is its event's, read on that text. */
+    fun redact(record: JournalRecord): JournalRecord = when (record) {
+        is JournalRecord.Opened, is JournalRecord.Watched, is JournalRecord.Repeat -> record
+        is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World -> record
+        is Observation.Chat -> Observation.Chat(typed(ServerText(ServerSpan(record.text))).plain)
+        is Observation.Self -> Observation.Self(alias(record.name))
+        is Observation.TabList -> Observation.TabList(record.rows.zip(PlayerNames.inTabList(record.rows)) { row, at -> row.named(at) })
+        is Observation.Sidebar -> Observation.Sidebar(record.lines.map { it.named(listOfNotNull(PlayerNames.inSidebar(it))) })
+        is Observation.BossBars -> Observation.BossBars(record.bars.map { SeenBossBar(it.name.named(), it.progress) })
+        is Observation.Entities -> Observation.Entities(record.seen.map(::entity))
     }
 
     fun redact(event: GameEvent): GameEvent = when (event) {

@@ -2,8 +2,8 @@ package io.github.noxaur.dragen.api
 
 import io.github.noxaur.dragen.api.boss.Bosses
 import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
-import io.github.noxaur.dragen.api.boss.dragon.DragonFeed
 import io.github.noxaur.dragen.api.boss.dragon.Dragons
+import io.github.noxaur.dragen.api.feed.GameFeed
 import io.github.noxaur.dragen.api.world.World
 
 /** @keep One root, so a reader finds what it needs by its name: `api.clock.tps`, `api.boss.dragon.watch().phase`. A class with an internal constructor, so no reader can build or extend one. */
@@ -26,7 +26,7 @@ public class GameSystem(wall: () -> Long) {
 
     public val clock: ClockFeed = ClockFeed(measured)
 
-    public val dragon: DragonFeed get() = dragons
+    public val feed: GameFeed = GameFeed(listOf(dragons), counts)
 }
 
 /** @keep What the API saw that it could not read or that disagreed with itself, counted so a server change shows up rather than being settled quietly. */
@@ -41,8 +41,9 @@ public value class Unread internal constructor(public val name: String) {
         public val TypeDisagreed: Unread = Unread("disagree.type")
         public val EyesDisagreed: Unread = Unread("disagree.eyes")
         public val HandlerFailed: Unread = Unread("handler.failed")
+        public val AreaFailed: Unread = Unread("area.failed")
 
-        internal val all: List<Unread> = listOf(Callout, TypeDisagreed, EyesDisagreed, HandlerFailed)
+        internal val all: List<Unread> = listOf(Callout, TypeDisagreed, EyesDisagreed, HandlerFailed, AreaFailed)
     }
 }
 

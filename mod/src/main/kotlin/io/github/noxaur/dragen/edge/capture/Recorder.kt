@@ -28,9 +28,9 @@ object Recorder {
 
     val running get() = session != null
 
-    fun start(dir: Path): CaptureSession {
+    fun start(dir: Path, wide: Boolean = false): CaptureSession {
         check(session == null) { "A capture is already running." }
-        return CaptureSession(dir, game).also { session = it }
+        return CaptureSession(dir, game, wide).also { session = it }
     }
 
     fun stop(own: CaptureSession, done: (whole: Boolean) -> Unit = {}) {

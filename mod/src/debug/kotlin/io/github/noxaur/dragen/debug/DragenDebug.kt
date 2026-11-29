@@ -19,7 +19,7 @@ object DragenDebug : ClientModInitializer {
 
     fun briefName(): String? = Recording.name()
 
-    fun toggleCapture(client: Minecraft, say: (String) -> Unit = {}): Path? {
+    fun toggleCapture(client: Minecraft, wide: Boolean = false, say: (String) -> Unit = {}): Path? {
         capture?.let { own ->
             capture = null
             Recorder.stop(own) { whole -> client.execute { say(if (whole) "Capture saved: ${own.file}" else "Capture not fully written: ${own.file}") } }
@@ -29,7 +29,7 @@ object DragenDebug : ClientModInitializer {
             say("A brief is on. Finish it or type /dragen cancel, then start a capture.")
             return null
         }
-        return Recorder.start(client.gameDirectory.toPath().resolve("dragen/captures")).also { capture = it }.file.also { say("Capture started: $it") }
+        return Recorder.start(client.gameDirectory.toPath().resolve("dragen/captures"), wide).also { capture = it }.file.also { say("Capture started: $it") }
     }
 
     // @keep The chat screen closes after the command returns, so open on the next tick.
@@ -50,7 +50,13 @@ object DragenDebug : ClientModInitializer {
                     .executes { context ->
                         toggleCapture(context.source.client) { context.source.sendFeedback(Component.literal(it)) }
                         1
-                    },
+                    }
+                    .then(
+                        ClientCommands.literal("wide").executes { context ->
+                            toggleCapture(context.source.client, wide = true) { context.source.sendFeedback(Component.literal(it)) }
+                            1
+                        },
+                    ),
             )
             dispatcher.register(
                 ClientCommands.literal("dskit")

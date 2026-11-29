@@ -2,7 +2,7 @@ package io.github.noxaur.dragen.api
 
 import io.github.noxaur.dragen.api.world.BlockArea
 import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.DragonFeed
+import io.github.noxaur.dragen.api.feed.GameFeed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -10,7 +10,7 @@ import kotlin.test.assertIs
 class AltarChunksTest {
     private val ring = listOf(-2 to -1, -2 to 1, -1 to -2, -1 to 2, 1 to -2, 1 to 2, 2 to -1, 2 to 1)
 
-    private fun DragonFeed.altar() {
+    private fun GameFeed.altar() {
         ring.forEachIndexed { i, (x, z) -> block(x, 10, z, "minecraft:end_portal_frame[eye=${i < 3},facing=north]") }
         for (y in 10..46) block(0, y, 0, "minecraft:purple_stained_glass")
     }

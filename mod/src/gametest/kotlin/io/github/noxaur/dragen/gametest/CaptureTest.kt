@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.gametest
 
+import io.github.noxaur.dragen.core.capture.JournalRecord
 import io.github.noxaur.dragen.core.capture.RawRecord
 import io.github.noxaur.dragen.core.capture.eventTypes
 import io.github.noxaur.dragen.core.feature.hud.performancestats.PerformanceStats
@@ -14,6 +15,7 @@ import net.minecraft.world.item.MapItem
 import org.lwjgl.glfw.GLFW
 import java.nio.file.Path
 import kotlin.io.path.readLines
+import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -75,10 +77,26 @@ class CaptureTest : FabricClientGameTest {
         "motion" to "\"entity\":\"self\"",
         "ping" to "millis",
         "fps" to "\"fps\"",
+        "feed.journal" to "\"format\":1",
+        "feed.watch" to "minecraft:end_portal_frame",
+        "feed.clock.time" to "gameTime",
+        "feed.clock.tick" to "gameTime",
+        "feed.clock.clear" to "{}",
+        "feed.block" to "minecraft:end_portal_frame[eye=true",
+        "feed.chat" to "RARE DROP!",
+        "feed.self" to "\"name\"",
+        "feed.tablist" to "\"rows\"",
+        "feed.sidebar" to "Purse: 531",
+        "feed.bossbars" to "Young Dragon",
+        "feed.entities" to "minecraft:small_fireball",
+        "feed.tick" to "{}",
+        "feed.forget" to "\"area\"",
+        "feed.world" to "{}",
     )
 
     override fun runTest(context: ClientGameTestContext) {
-        val unchecked = eventTypes + RawRecord.entries.map { it.type } - expected.map { it.first }.toSet() - RawRecord.STEP.type
+        val unchecked = eventTypes + RawRecord.entries.map { it.type } + JournalRecord.serializer().descriptor.getElementDescriptor(1).elementNames - expected.map { it.first }.toSet() - RawRecord.STEP.type -
+            JournalRecord.Repeat.serializer().descriptor.serialName
         check(unchecked.isEmpty()) { "No check for the capture types $unchecked. Make the server send each one here, and add what its line must hold to `expected`." }
         lateinit var file: Path
         context.worldBuilder().create().use { world ->
@@ -91,7 +109,8 @@ class CaptureTest : FabricClientGameTest {
             ).forEach(world.server::runCommand)
             context.waitTicks(40)
             context.runOnClient<Nothing> { DragenClient.feature<PerformanceStats>().feature.enabled = true }
-            file = context.computeOnClient<Path, Nothing> { DragenDebug.toggleCapture(it)!! }
+            // @keep A wide capture watches the dragon, so the feed is handed the blocks and entities the API reads.
+            file = context.computeOnClient<Path, Nothing> { DragenDebug.toggleCapture(it, wide = true)!! }
             context.enterTheEnd()
             listOf(
                 """scoreboard objectives add ds dummy "Dragon Sim"""",
@@ -116,6 +135,7 @@ class CaptureTest : FabricClientGameTest {
                 "execute at @a run setblock ~5 ~ ~ minecraft:end_stone",
                 "execute at @a run setblock ~-3 ~ ~1 minecraft:player_head",
                 """execute at @a run summon text_display ~ ~2 ~ {text:"Quiz Label"}""",
+                "execute at @a run summon small_fireball ~ ~4 ~3",
                 "execute at @a run summon silverfish ~-2 ~ ~ {NoAI:1b,Glowing:1b}",
                 """execute at @a run summon item_frame ~ ~ ~4 {Facing:3b,Item:{id:"minecraft:filled_map",count:1,components:{"minecraft:map_id":$mapId}}}""",
                 """execute at @a run summon armor_stand ~1 ~ ~ {CustomName:"[Lvl 100] Test Pet",Invisible:1b,NoGravity:1b,equipment:{head:{id:"minecraft:player_head"}}}""",
@@ -166,6 +186,9 @@ class CaptureTest : FabricClientGameTest {
             context.waitTicks(2)
             world.server.runOnServer<Nothing> { it.playerList.broadcastAll(ClientboundTabListPacket(Component.literal("Dragon Sim"), Component.literal("dragsim.co"))) }
             context.waitTicks(40)
+            // @keep Leaving the chunks behind unloads them, which the dragon feed is told as a forgotten area.
+            world.server.runCommand("tp @a ~ ~ ~10000")
+            context.waitTicks(20)
             world.server.runCommand("execute in minecraft:the_nether run tp @a 0 100 0")
             context.waitTicks(20)
         }

@@ -5,7 +5,7 @@ import io.github.noxaur.dragen.api.boss.AttackStep
 import io.github.noxaur.dragen.api.boss.ProjectileEvent
 import io.github.noxaur.dragen.api.boss.StepEvent
 import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
+import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.world.Zone
 import kotlin.test.Test
 import kotlin.test.assertEquals

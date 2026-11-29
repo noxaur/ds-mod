@@ -1,0 +1,16 @@
+{"t":0,"tick":0,"type":"feed.journal","data":{"format":1,"fedBefore":false}}
+{"t":0,"tick":0,"type":"feed.watch","data":{"watching":{"dragon":{"blocks":["minecraft:beacon"],"areas":[[1,2,3,4,5,6]],"entities":["minecraft:ender_dragon"]}}}}
+{"t":0,"tick":0,"type":"feed.repeat","data":{"ticks":3}}
+{"t":0,"tick":0,"type":"feed.clock.time","data":{"gameTime":40}}
+{"t":0,"tick":0,"type":"feed.clock.tick","data":{"gameTime":41}}
+{"t":0,"tick":0,"type":"feed.clock.clear","data":{}}
+{"t":0,"tick":0,"type":"feed.block","data":{"x":1,"y":2,"z":3,"state":"minecraft:end_portal_frame[eye=true]"}}
+{"t":0,"tick":0,"type":"feed.chat","data":{"text":"hello"}}
+{"t":0,"tick":0,"type":"feed.self","data":{"name":"Player1"}}
+{"t":0,"tick":0,"type":"feed.tablist","data":{"rows":["Area: The End"]}}
+{"t":0,"tick":0,"type":"feed.sidebar","data":{"lines":["DRAGON SIM"]}}
+{"t":0,"tick":0,"type":"feed.bossbars","data":{"bars":[{"name":"Strong Dragon","progress":0.25}]}}
+{"t":0,"tick":0,"type":"feed.entities","data":{"seen":[{"id":9,"type":"minecraft:ender_dragon","x":0.5,"y":60.0,"z":-1.25,"yaw":1.5,"pitch":-2.0,"name":"Dragon","parts":[{"name":"head","box":[0.0,1.0,2.0,3.0,4.0,5.0]}]}]}}
+{"t":0,"tick":0,"type":"feed.tick","data":{}}
+{"t":0,"tick":0,"type":"feed.forget","data":{"area":[1,2,3,4,5,6]}}
+{"t":0,"tick":0,"type":"feed.world","data":{}}

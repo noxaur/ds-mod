@@ -1,0 +1,21 @@
+package io.github.noxaur.dragen.debug.capture
+
+import io.github.noxaur.dragen.core.capture.Feeds
+import io.github.noxaur.dragen.core.capture.Observation
+
+/** @keep Hands a journal's observation back to the feeds as the call it was. Every kind has a branch, or the debug build does not compile. */
+fun Observation.handTo(feeds: Feeds) = when (this) {
+    is Observation.Time -> feeds.time(gameTime)
+    is Observation.ClockTick -> feeds.clockTick(gameTime)
+    Observation.Clear -> feeds.clear()
+    is Observation.Block -> feeds.block(x, y, z, state)
+    is Observation.Chat -> feeds.chat(text)
+    is Observation.Self -> feeds.self(name)
+    is Observation.TabList -> feeds.tabList(rows)
+    is Observation.Sidebar -> feeds.sidebar(lines)
+    is Observation.BossBars -> feeds.bossBars(bars)
+    is Observation.Entities -> feeds.entities(seen)
+    Observation.Tick -> feeds.tick()
+    is Observation.Forget -> feeds.forget(area)
+    Observation.World -> feeds.worldChanged()
+}

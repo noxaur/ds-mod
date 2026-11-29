@@ -27,7 +27,7 @@ class SidebarPoller(private val game: Game) {
             listOf(objective.displayName) + scoreboard.listPlayerScores(objective).filter { !it.isHidden }.sortedWith(GameHud.SCORE_DISPLAY_ORDER).take(MAX_LINES)
                 .map { PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(it.owner), it.ownerName()) }
         }
-        DragonFeeds.sidebar(shown)
+        GameFeeds.sidebar(shown)
         if (!game.wants(Sidebar::class.java) || !gate.passes(shown, game.tap)) return
         val event = if (shown.isEmpty()) Sidebar() else Sidebar(shown.first().toText(), shown.drop(1).map { it.toText() })
         game.post(System.currentTimeMillis(), event)

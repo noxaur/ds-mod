@@ -13,6 +13,7 @@ import java.util.zip.GZIPInputStream
 import kotlin.io.path.writeLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -288,5 +289,42 @@ class RedactCaptureTest {
         val out = redact("""{"t":1,"type":"skulls","data":{"entries":{"a":{"profile":{"name":"","id":[1]}},"b":{"profile":{"name":"Al","id":[2]}}}}}""", """{"t":2,"type":"status","data":{"note":"Al is at 1"}}""")
 
         assertTrue("Al is at 1" in out[1], out[1])
+    }
+
+    @Test
+    fun `each record of the feed journal is redacted by its own rule`() {
+        fun feed(type: String, data: String) = """{"t":1,"tick":0,"type":"feed.$type","data":$data}"""
+        val out = redact(
+            tab("The End", "[MVP+] Alice [IRON]", "Info", "Area: The End"),
+            feed("chat", """{"text":"[MVP+] Alice: my password is hunter2"}"""),
+            feed("self", """{"name":"Steve"}"""),
+            feed("tablist", """{"rows":["The End","[MVP+] Alice [IRON]","Info","Area: The End"]}"""),
+            feed("sidebar", """{"lines":["DRAGON SIM","Name: Carol"]}"""),
+            feed("bossbars", """{"bars":[{"name":"Alice's Dragon","progress":0.5}]}"""),
+            feed("entities", """{"seen":[{"id":1,"type":"minecraft:player","x":0.0,"y":0.0,"z":0.0,"yaw":0.0,"pitch":0.0,"name":"[VIP] Dave","parts":[]}]}"""),
+            feed("block", """{"x":1,"y":2,"z":3,"state":"minecraft:end_portal_frame[eye=true]"}"""),
+        )
+        val all = out.joinToString("\n")
+
+        assertFalse(listOf("Alice", "hunter2", "Steve", "Carol", "Dave").any { it in all }, all)
+        assertTrue(""""text":"[MVP+] Player1: hello"""" in out[1], out[1])
+        assertTrue("minecraft:end_portal_frame[eye=true]" in out[7], "a block keeps its state")
+    }
+
+    @Test
+    fun `a journal record with no redaction rule is refused, not passed through`() {
+        val refused = assertFailsWith<IllegalStateException> { redact("""{"t":1,"tick":0,"type":"feed.whisper","data":{"text":"Alice: hi"}}""") }
+        assertTrue("kind of JournalRecord" in refused.message.orEmpty(), refused.message)
+    }
+
+    @Test
+    fun `a journal record with a field its kind does not have is refused, not passed through`() {
+        for (line in listOf(
+            """{"t":1,"tick":0,"type":"feed.tick","data":{"text":"private message"}}""",
+            """{"t":1,"tick":0,"type":"feed.block","data":{"x":1,"y":2,"z":"private message","state":"minecraft:stone"}}""",
+            """{"t":1,"tick":0,"type":"feed.entities","data":{"seen":[{"id":1,"type":"minecraft:ender_dragon","x":0.0,"y":0.0,"z":0.0,"yaw":0.0,"pitch":0.0,"name":"","parts":[],"note":"private message"}]}}""",
+        )) {
+            assertFailsWith<IllegalStateException>(line) { redact(line) }
+        }
     }
 }

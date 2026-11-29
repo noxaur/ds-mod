@@ -13,7 +13,7 @@ import io.github.noxaur.dragen.core.feature.HasFeature
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.text.Role
 import io.github.noxaur.dragen.debug.zone.ZoneTool
-import io.github.noxaur.dragen.edge.DragonFeeds
+import io.github.noxaur.dragen.edge.GameFeeds
 import io.github.noxaur.dragen.edge.Ticks
 import net.minecraft.client.Minecraft
 
@@ -45,7 +45,7 @@ object DevOverlays : DevTools {
         private set
 
     override fun declare(sections: Sections) = sections.section("Dev", Role.WARNING) {
-        group(DragonOverlay(c) { DragonFeeds.system.api })
+        group(DragonOverlay(c) { GameFeeds.system.api })
         group(ZoneTool(c))
     }
 

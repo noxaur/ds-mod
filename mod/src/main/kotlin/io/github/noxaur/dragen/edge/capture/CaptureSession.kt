@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.edge.capture
 import io.github.noxaur.dragen.core.feature.Game
 import io.github.noxaur.dragen.core.capture.CaptureWriter
 import io.github.noxaur.dragen.core.capture.ChangeLog
+import io.github.noxaur.dragen.core.capture.Journal
 import io.github.noxaur.dragen.core.capture.RawRecord
 import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.edge.id
@@ -72,7 +73,7 @@ private fun JsonObjectBuilder.entityFields(entity: Entity) {
     position(entity.x.round2(), entity.y.round2(), entity.z.round2())
 }
 
-class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
+class CaptureSession(dir: Path, private val game: Game, wide: Boolean = false) : AutoCloseable {
     private val writer = CaptureWriter(dir)
     private val metricsSink = { snapshot: Metrics.Snapshot ->
         writer.record(RawRecord.METRICS) { Json.encodeToJsonElement(Metrics.Snapshot.serializer(), snapshot).jsonObject }
@@ -89,8 +90,12 @@ class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
     private var digStage = Int.MIN_VALUE
     private var digTarget: BlockPos? = null
 
+    /** @keep The feed is filtered by what the API wants, so a wide capture watches the dragon itself and its journal holds what any reader of the API would be fed. */
+    private val fight = if (wide) game.api.boss.dragon.watch() else null
+
     init {
         game.tap = writer::record
+        game.feeds.journal = Journal(writer::record)
         game.metrics.sinks += metricsSink
     }
 
@@ -299,6 +304,8 @@ class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
 
     fun detach() {
         game.tap = null
+        game.feeds.journal = null
+        fight?.close()
         game.metrics.flush()
         game.metrics.sinks -= metricsSink
         blockScan.detach()
