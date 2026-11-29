@@ -46,6 +46,7 @@ object BreakSignals {
     private var safe = -1
     private var ticks = 0L
     private var started = Long.MIN_VALUE
+    private var waiting = false
     private var dug: Block? = null
     private var done = false
     private var digging: World.FrameBox? = null
@@ -57,6 +58,7 @@ object BreakSignals {
     fun sent(action: ServerboundPlayerActionPacket) {
         if (action.action != ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK || !settings.feature.runs || !Minecraft.getInstance().isSameThread) return
         if (action.pos != target) aim(Minecraft.getInstance().level ?: return, action.pos)
+        waiting = now.stage < 0
         started = ticks + 1
         done = false
     }
@@ -75,6 +77,10 @@ object BreakSignals {
             val self = client.player?.id ?: return@end
             crack(level, self, now)
             crack(level, self, last)
+            if (waiting && now.stage >= 0) {
+                waiting = false
+                settings.answered((ticks - started).toInt())
+            }
             val pos = target
             if (pos != null && !done && (safe >= 0 && ticks - started >= safe || level.getBlockState(pos).block !== dug)) {
                 done = true

@@ -44,6 +44,12 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     var ping: Long? by feature.session { null }
         private set
 
+    /** @keep A start that lags on its way up lets the move after it catch up and end the dig. On a server at 290 ms, the 5
+     * moves 3 ticks after a start that the server lost had their first crack back in 331 ms or more, and the kept ones in
+     * 304 or less, while the pings barely varied. So the room comes from the digs' own round trips, the 90th percentile
+     * over the median in ticks, which was 0 on a server at 120 ms and 1 at 290 ms. Until 10 digs have answered, it keeps a tick. */
+    private val lags by feature.session { ArrayDeque<Int>() }
+
     init {
         feature.on<BlockCracked> { crack, now -> cracked(crack, now) }
         feature.on<BlockBroken> { block, now -> if (block.by == Breaker.PLAYER) broke(block, now) }
@@ -78,7 +84,18 @@ class BreakSignal(config: DragenConfig) : HasFeature {
      * abilities the server applied. Otherwise the wiki's formula needs the player's Mining Speed. */
     fun ticksToSafe(block: String): Int? {
         val ticks = learned[block] ?: formula(block) ?: return null
-        return (ticks - 2).coerceAtLeast(0)
+        return (ticks - 2).coerceAtLeast(0) + room()
+    }
+
+    fun answered(ticks: Int) {
+        lags.addLast(ticks)
+        if (lags.size > LAGS) lags.removeFirst()
+    }
+
+    private fun room(): Int {
+        if (lags.size < MIN_LAGS) return 1
+        val sorted = lags.sorted()
+        return sorted[sorted.size * 9 / 10] - sorted[sorted.size / 2]
     }
 
     private fun formula(block: String): Int? {
@@ -92,5 +109,7 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         const val TICK_MILLIS = 50L
         const val STAGES = 10
         const val FORGET_MILLIS = 15_000L
+        const val LAGS = 40
+        const val MIN_LAGS = 10
     }
 }
