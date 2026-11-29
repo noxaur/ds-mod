@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.debug.dragon
 
-import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.DragenApi
+import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.core.config.DevTools
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.Sections
@@ -17,16 +17,16 @@ import io.github.noxaur.dragen.edge.DragonFeeds
 import io.github.noxaur.dragen.edge.Ticks
 import net.minecraft.client.Minecraft
 
-class DragonOverlay(config: DragenConfig, api: () -> DragenApi) : HasFeature {
+class DragonOverlay(config: DragenConfig, api: () -> GameApi) : HasFeature {
     private val probe = DragonProbe(api)
-    private val view = DragonView(api, ::eye) { probe.recent }
+    private val view = DragonView(api, ::eye, probe)
 
     override val feature = Feature(
         config, "dragon-api", Area.ANYWHERE, Store.DEV, "Show what the dragon API knows, on screen and in the world.", default = false, name = "Dragon API",
         hud = { view.block() }, marks = { view.marks() },
     )
 
-    private fun eye() = Minecraft.getInstance().player?.let { Vec(it.x, it.eyeY, it.z) }
+    private fun eye() = Minecraft.getInstance().player?.let { Vec3(it.x, it.eyeY, it.z) }
 
     fun tick() {
         val on = feature.runs

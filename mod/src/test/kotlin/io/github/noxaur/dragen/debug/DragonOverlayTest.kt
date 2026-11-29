@@ -24,11 +24,11 @@ class DragonOverlayTest {
     private val fixture = Path.of("src/test/resources/api/dragon/protector-dragon.jsonl")
 
     @Test
-    fun `the overlay shows the clock, cycle, dragon, attack, events and marks while on, and nothing watches once off`() {
+    fun `the overlay shows the clock, phase, dragon, attack, events and marks while on, and nothing watches once off`() {
         val rig = DragonRig()
         val system = rig.system
         val probe = DragonProbe { system.api }
-        val view = DragonView({ system.api }) { probe.recent }
+        val view = DragonView({ system.api }, probe = probe)
         assertEquals(Watch.NOTHING, rig.feed.wanted, "Nothing watches before the overlay is on")
         probe.update(true)
         var text = ""
@@ -39,7 +39,7 @@ class DragonOverlayTest {
                 marks = view.marks()
             }
         }.play(fixture)
-        for (expected in listOf("Clock: tick 440", "Cycle: Fighting", "Dragon #", "health:", "position:", "velocity:", "speed", "facing:", "movement:", "attack: Lightning", "next beat:", "ends:", "hazard: Lightning", "lands in", "Diagnostics:", "Events:")) {
+        for (expected in listOf("Clock: tick 440", "Phase: Fighting", "Dragon #", "health:", "position:", "velocity:", "speed", "facing:", "movement:", "attack: Lightning", "next step:", "ends:", "Diagnostics:", "Events:")) {
             assertTrue(expected in text, "The overlay lacks `$expected`:\n$text")
         }
         assertTrue(marks.any { it is Waypoint }, "A dragon is marked: $marks")

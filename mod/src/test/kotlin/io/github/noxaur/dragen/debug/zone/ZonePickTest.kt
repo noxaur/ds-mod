@@ -32,17 +32,17 @@ class ZonePickTest {
     }
 
     @Test
-    fun `a constant is a Zone named in upper snake case and says where it was picked`() {
+    fun `a constant is a ZoneName in camel case with its Zone, and says where it was picked`() {
         val area = BlockArea(-640, 5, -280, -615, 30, -255)
-        assertEquals("public val DRAGONS_GATE: Zone = Zone(\"Dragon's Gate\", BlockArea(-640, 5, -280, -615, 30, -255)) // The End", ZonePick.constant(" Dragon's Gate ", area, "The End"))
-        assertEquals("public val GATE: Zone = Zone(\"Gate\", BlockArea(-640, 5, -280, -615, 30, -255))", ZonePick.constant("Gate", area, null))
+        assertEquals("public val DragonsGate: ZoneName = ZoneName(\"Dragon's Gate\")\nZone(ZoneName.DragonsGate, BlockArea(-640, 5, -280, -615, 30, -255)) // The End", ZonePick.constant(" Dragon's Gate ", area, "The End"))
+        assertEquals("public val Gate: ZoneName = ZoneName(\"Gate\")\nZone(ZoneName.Gate, BlockArea(-640, 5, -280, -615, 30, -255))", ZonePick.constant("Gate", area, null))
     }
 
     @Test
     fun `any name makes a constant that compiles`() {
         val area = BlockArea(0, 0, 0, 1, 1, 1)
-        assertEquals("public val ZONE_1ST_GATE: Zone = Zone(\"1st Gate\", BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("1st Gate", area, null))
-        assertEquals("public val ZONE: Zone = Zone(\"?!\", BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("?!", area, null))
-        assertEquals("public val DRAGON_GATE_C: Zone = Zone(\"Dragon \\\"Gate\\\" \\\\ \\\$c\", BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("Dragon \"Gate\" \\ \$c", area, null))
+        assertEquals("public val Zone1stGate: ZoneName = ZoneName(\"1st Gate\")\nZone(ZoneName.Zone1stGate, BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("1st Gate", area, null))
+        assertEquals("public val Zone: ZoneName = ZoneName(\"?!\")\nZone(ZoneName.Zone, BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("?!", area, null))
+        assertEquals("public val DragonGateC: ZoneName = ZoneName(\"Dragon \\\"Gate\\\" \\\\ \\\$c\")\nZone(ZoneName.DragonGateC, BlockArea(0, 0, 0, 1, 1, 1))", ZonePick.constant("Dragon \"Gate\" \\ \$c", area, null))
     }
 }

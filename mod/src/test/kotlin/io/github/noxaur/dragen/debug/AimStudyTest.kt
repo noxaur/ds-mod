@@ -1,9 +1,13 @@
+@file:OptIn(ExperimentalGameApi::class)
+
 package io.github.noxaur.dragen.debug
 
 import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.DragonReplay
-import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.dragon.Movement
+import io.github.noxaur.dragen.api.ExperimentalGameApi
+import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.boss.dragon.Flight
+import io.github.noxaur.dragen.api.boss.dragon.Hover
 import io.github.noxaur.dragen.core.world.Cuboid
 import io.github.noxaur.dragen.core.world.Segment
 import io.github.noxaur.dragen.debug.AimStudy.quantile
@@ -39,29 +43,29 @@ class AimStudyTest {
 
     @Test
     fun `an arrow flies as the closed form says and the solver's shot meets a moving target`() {
-        val from = Vec(0.0, 10.0, 0.0)
-        val velocity = Vec(1.2, 1.5, -2.4)
+        val from = Vec3(0.0, 10.0, 0.0)
+        val velocity = Vec3(1.2, 1.5, -2.4)
         var p = from
         var v = velocity
         for (n in 1..40) {
             p += v
-            v = Vec(v.x * Arrow.DRAG, v.y * Arrow.DRAG - Arrow.GRAVITY, v.z * Arrow.DRAG)
+            v = Vec3(v.x * Arrow.DRAG, v.y * Arrow.DRAG - Arrow.GRAVITY, v.z * Arrow.DRAG)
             assertTrue((Arrow.position(from, velocity, n.toDouble()) - p).length < 1e-9, "Tick $n")
         }
-        val target = { flight: Double -> Vec(30.0 - flight, 40.0 + flight * 0.2, -25.0 + flight * 0.8) }
+        val target = { flight: Double -> Vec3(30.0 - flight, 40.0 + flight * 0.2, -25.0 + flight * 0.8) }
         val shot = Aim.solve(from, target)
         assertTrue(shot.reachable)
         val arrived = Arrow.position(from, shot.direction * Arrow.SPEED, shot.flight)
         assertTrue((arrived - target(shot.flight)).length < 0.01, "The arrow arrives ${(arrived - target(shot.flight)).length} from the target")
-        assertTrue(!Aim.solve(from) { Vec(500.0, 10.0, 0.0) }.reachable, "A target 500 blocks away is out of reach")
-        val near = Vec(1.0, 10.0, 0.0)
+        assertTrue(!Aim.solve(from) { Vec3(500.0, 10.0, 0.0) }.reachable, "A target 500 blocks away is out of reach")
+        val near = Vec3(1.0, 10.0, 0.0)
         val close = Aim.solve(from) { near }
         assertTrue((Arrow.position(from, close.direction * Arrow.SPEED, close.flight) - near).length < 0.01, "A target a block away is met in under a tick, not overshot")
     }
 
     @Test
     fun `a hover is held until its attack ends and the dragon then follows the ramp`() {
-        val held = frames.values.filter { it.movement is Movement.Hovering && it.endsIn != null && it.endsIn > 25 }
+        val held = frames.values.filter { it.movement is Hover && it.endsIn != null && it.endsIn > 25 }
         assertTrue(held.size > 100)
         val forecasts = AimStudy.forecasts(frames, Tuning.TUNED)
         val worst = held.filter { frames.containsKey(it.tick + 20) }.maxOf { (forecasts.getValue(it.tick)[20] - frames.getValue(it.tick + 20).position).length }
@@ -90,7 +94,7 @@ class AimStudyTest {
         val rig = DragonRig()
         val system = rig.system
         val probe = DragonProbe { system.api }
-        val view = DragonView({ system.api }, { Vec(-672.0, 11.0, -274.0) }) { probe.recent }
+        val view = DragonView({ system.api }, { Vec3(-672.0, 11.0, -274.0) }, probe)
         probe.update(true)
         var marks = emptyList<io.github.noxaur.dragen.core.world.Mark>()
         var text = ""
@@ -142,7 +146,7 @@ private class Report(private val fixtureFrames: Map<Long, Frame>, private val fi
         line("== mean error at +10 while flying: api ${f(fixtureFrames.values.filter { it.mode == "flying" && fixtureFrames.containsKey(it.tick + 10) }.map { AimStudy.apiMiss(fixtureFrames, it, 10) }.average())}, forecast ${f(samples.filter { it.frame.mode == "flying" && it.ahead == 10 }.map { it.error }.average())}")
         line("== head ray: angle between the dragon's facing and where it is ten ticks on, flying (median, p90), against the velocity it had")
         val facing = fixtureFrames.values.filter { it.mode == "flying" && fixtureFrames.containsKey(it.tick + 10) && fixtureFrames.containsKey(it.tick - 1) }
-        for ((name, direction) in listOf<Pair<String, (Frame) -> Vec>>("facing" to { it.facing }, "velocity" to { it.position - fixtureFrames.getValue(it.tick - 1).position })) {
+        for ((name, direction) in listOf<Pair<String, (Frame) -> Vec3>>("facing" to { it.facing }, "velocity" to { it.position - fixtureFrames.getValue(it.tick - 1).position })) {
             val angles = facing.map { AimStudy.angle(direction(it), fixtureFrames.getValue(it.tick + 10).position - it.position) }
             line("$name vs where the dragon is ten ticks on: median ${f(quantile(angles, .5))} p90 ${f(quantile(angles, .9))}")
         }
@@ -175,8 +179,8 @@ private class Report(private val fixtureFrames: Map<Long, Frame>, private val fi
         var previous: Frame? = null
         for (frame in all) {
             if (frame.attackSince != null && frame.attackSince != previous?.attackSince) {
-                val hover = all.first { it.tick >= frame.tick && it.movement is Movement.Hovering }
-                val end = all.firstOrNull { it.tick > hover.tick && it.movement !is Movement.Hovering }
+                val hover = all.first { it.tick >= frame.tick && it.movement is Hover }
+                val end = all.firstOrNull { it.tick > hover.tick && it.movement !is Hover }
                 line("${frame.attack} callout ${frame.attackSince} ends ${frame.attackEnds}; hovering from ${hover.tick} to ${end?.tick} at ${hover.position.x.toInt()},${hover.position.y.toInt()},${hover.position.z.toInt()}")
             }
             previous = frame
@@ -194,7 +198,7 @@ private class Report(private val fixtureFrames: Map<Long, Frame>, private val fi
             bins.getOrPut(minOf(abs(d).toInt(), 8)) { ArrayList() } += AimStudy.flat(b, c)
         }
         bins.toSortedMap().forEach { (k, v) -> line("turn>=$k n=${v.size} speed ${f(v.average())}") }
-        val speeds = all.filter { it.movement == Movement.Flying }.mapNotNull { frame -> fixtureFrames[frame.tick - 1]?.let { (frame.position - it.position).length } }
+        val speeds = all.filter { it.movement is Flight }.mapNotNull { frame -> fixtureFrames[frame.tick - 1]?.let { (frame.position - it.position).length } }
         line("flying speed median ${f(quantile(speeds, .5))} p10 ${f(quantile(speeds, .1))} p90 ${f(quantile(speeds, .9))} max ${f(speeds.max())}")
     }
 

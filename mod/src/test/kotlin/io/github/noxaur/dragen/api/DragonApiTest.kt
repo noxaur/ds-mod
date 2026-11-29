@@ -1,10 +1,13 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.Cycle
-import io.github.noxaur.dragen.api.boss.dragon.DragonEvent
-import io.github.noxaur.dragen.api.boss.dragon.Hazard
-import io.github.noxaur.dragen.api.boss.dragon.Movement
-import io.github.noxaur.dragen.api.boss.dragon.on
+import io.github.noxaur.dragen.api.boss.Attack
+import io.github.noxaur.dragen.api.boss.AttackId
+import io.github.noxaur.dragen.api.boss.dragon.Dive
+import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
+import io.github.noxaur.dragen.api.boss.dragon.Flight
+import io.github.noxaur.dragen.api.boss.dragon.Hover
+import io.github.noxaur.dragen.api.boss.dragon.Recovery
+import io.github.noxaur.dragen.api.world.ZoneName
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
@@ -17,52 +20,39 @@ import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.fail
 
+@OptIn(ExperimentalGameApi::class)
 class DragonApiTest {
-    private fun <T> Known<T>.said(show: (T) -> String) = when (this) {
+    private fun <T : Any> Known<T>.said(show: (T) -> String) = when (this) {
         is Known.Value -> show(value)
         Known.Unknown -> "unknown"
     }
 
     private fun Tick.said() = whole.toString()
 
-    private fun Hazard.said() = when (this) {
-        is Hazard.Strike -> "${kind.name} at ${lands.said { it.said() }}" + at.said { " (${it.x.toInt()}, ${it.y.toInt()}, ${it.z.toInt()})" }.removePrefix("unknown")
-        is Hazard.Projectile -> "${kind.name} thrown at ${velocity.length.toString().take(4)} blocks a tick"
+    private fun Vec3.said() = "(${x.toInt()}, ${y.toInt()}, ${z.toInt()})"
+
+    private fun purge(zone: Known<ZoneName>) = when (zone.orNull()) {
+        ZoneName.DragonAltar -> ", the altar purge"
+        ZoneName.DragonsDenSpawn -> ", the gate purge"
+        else -> ""
     }
 
-    private fun said(event: DragonEvent): String = when (event) {
-        is DragonEvent.EyePlaced -> "An eye was placed, ${event.eyes}/${event.needed}"
-        is DragonEvent.EyeRemoved -> "An eye was taken back, ${event.eyes}/${event.needed}"
-        is DragonEvent.Summoned -> "The eyes summoned a dragon, due at ${event.spawns.said { it.said() }}"
-        is DragonEvent.Spawned -> "A ${event.type.said { it.name }} Dragon spawned"
-        is DragonEvent.AttackStarted -> "It began ${event.attack.kind.name}, ending at ${event.attack.ends.said { it.said() }}"
-        is DragonEvent.BeatReached -> "${event.attack.name} reached its ${event.beat.hazard.name} beat"
-        is DragonEvent.AttackEnded -> "${event.attack.name} ended"
-        is DragonEvent.HazardIncoming -> "Incoming: ${event.hazard.said()}"
-        is DragonEvent.HazardLanded -> "Landed: ${event.hazard.said()}"
-        is DragonEvent.DebuffApplied -> "Debuff ${event.debuff.kind.name}"
-        is DragonEvent.DebuffEnded -> "Debuff ${event.debuff.name} ended"
-        is DragonEvent.DiveStarted -> "It dove from (${event.from.x.toInt()}, ${event.from.y.toInt()}, ${event.from.z.toInt()})"
-        is DragonEvent.DiveEnded -> "Its dive bottomed at (${event.bottom.x.toInt()}, ${event.bottom.y.toInt()}, ${event.bottom.z.toInt()})" + event.purge?.let { ", the ${it.name.lowercase()} purge" }.orEmpty()
-        is DragonEvent.Despawned -> "The ${event.type.said { it.name }} Dragon died at (${event.deathSite.x.toInt()}, ${event.deathSite.y.toInt()}, ${event.deathSite.z.toInt()})"
-        is DragonEvent.EggRespawning -> "The egg is rebuilding, due at ${event.egg.said { it.said() }}"
-        is DragonEvent.EggSpawned -> "The egg is whole"
-    }
-
-    private fun said(cycle: Cycle): String = when (cycle) {
-        Cycle.Unknown -> "Unknown"
-        is Cycle.Summoning -> "Summoning, ${cycle.eyes}/${cycle.needed} eyes"
-        is Cycle.Arriving -> "Arriving at ${cycle.spawns.said { it.said() }}"
-        is Cycle.Fighting -> "Fighting " + cycle.dragons.joinToString { dragon ->
-            val moving = when (val movement = dragon.movement) {
-                Movement.Flying -> "flying"
-                is Movement.Hovering -> "hovering"
-                is Movement.Recovering -> "recovering"
-                is Movement.Diving -> "diving"
+    private fun said(phase: Known<DragonPhase>): String = when (val now = phase.orNull()) {
+        null -> "Unknown"
+        is DragonPhase.Summoning -> "Summoning, ${now.eyesPlaced}/${now.eyesNeeded} eyes"
+        is DragonPhase.Arriving -> "Arriving at ${now.spawnTick.said { it.said() }}"
+        is DragonPhase.Fighting -> "Fighting " + now.dragons.joinToString { dragon ->
+            val moving = when (dragon.movement.orNull()) {
+                is Flight -> "flying"
+                is Hover -> "hovering"
+                is Recovery -> "recovering"
+                is Dive -> "diving"
+                else -> "unknown"
             }
             "${dragon.type.said { it.name }}, $moving" + (dragon.attack?.let { ", casting ${it.kind.name}" } ?: "")
         }
-        is Cycle.Respawning -> "Respawning, egg at ${cycle.egg.said { it.said() }}"
+        is DragonPhase.Respawning -> "Respawning, egg at ${now.eggSpawnTick.said { it.said() }}"
+        else -> fail("A phase this transcript does not know: $now")
     }
 
     @TestFactory
@@ -70,20 +60,47 @@ class DragonApiTest {
         Path.of("src/test/resources/api/dragon").listDirectoryEntries("*.jsonl").sorted().map { fixture ->
             dynamicTest(fixture.nameWithoutExtension) {
                 val rig = DragonRig()
-                val api = rig.api
+                val boss = rig.api
                 val text = StringBuilder()
-                val events = ArrayList<DragonEvent>()
-                api.on<DragonEvent> { }
-                for (type in DragonEvent::class.sealedSubclasses) api.on(type.java) { events += it }
+                val lines = ArrayList<String>()
+                val attacks = HashMap<AttackId, Attack>()
+                fun say(tick: Tick, line: String) {
+                    lines += "%6d   %s".format(tick.whole, line)
+                }
+                val fight = boss.watch()
+                val events = boss.events
+                events.onEyePlaced { say(it.tick, "An eye was placed, ${it.eyesPlaced}/${it.eyesNeeded}") }
+                events.onEyeRemoved { say(it.tick, "An eye was taken back, ${it.eyesPlaced}/${it.eyesNeeded}") }
+                events.onSummoned { say(it.tick, "The eyes summoned a dragon, due at ${it.spawnTick.said { tick -> tick.said() }}") }
+                events.onSpawned { say(it.tick, "A ${it.dragon.type.said { type -> type.name }} Dragon spawned") }
+                events.onAttackStarted {
+                    attacks[it.attack.id] = it.attack
+                    say(it.tick, "It began ${it.attack.kind.name}, ending at ${it.attack.endTick.said { tick -> tick.said() }}")
+                    for (step in it.attack.steps) say(it.tick, "Incoming: ${step.kind.name} at ${step.tick.said()}")
+                }
+                events.onStepReached { say(it.tick, "${attacks.getValue(it.step.attackId).kind.name} reached its ${it.step.kind.name} beat") }
+                events.onAttackEnded { say(it.tick, "${it.attack.kind.name} ended") }
+                events.onProjectileAppeared { say(it.tick, "Incoming: ${it.projectile.kind.name} thrown at ${it.projectile.velocity.length.toString().take(4)} blocks a tick") }
+                events.onProjectileGone { say(it.tick, "Landed: ${it.projectile.kind.name} thrown at ${it.projectile.velocity.length.toString().take(4)} blocks a tick") }
+                events.onStrike { say(it.tick, "Landed: ${it.step?.kind?.name ?: "an unmatched bolt"} at ${it.tick.said()} ${it.position.said()}") }
+                events.onDebuffApplied { say(it.tick, "Debuff ${it.debuff.kind.name}") }
+                events.onDebuffEnded { say(it.tick, "Debuff ${it.debuff.kind.name} ended") }
+                events.onMovementStarted { event -> (event.movement as? Dive)?.let { say(event.tick, "It dove from ${it.from.said()}") } }
+                events.onMovementEnded { event ->
+                    (event.movement as? Dive)?.let { say(event.tick, "Its dive bottomed at ${it.bottom.said { bottom -> bottom.said() }}" + purge(it.purgeZone)) }
+                }
+                events.onDespawned { say(it.tick, "The ${it.dragon.type.said { type -> type.name }} Dragon died at ${it.deathSite.said()}") }
+                events.onEggRespawning { say(it.tick, "The egg is rebuilding, due at ${it.eggSpawnTick.said { tick -> tick.said() }}") }
+                events.onEggSpawned { say(it.tick, "The egg is whole") }
                 var shown = ""
                 rig.replay { tick ->
-                    for (event in events) text.appendLine("%6d   %s".format(event.tick.whole, said(event)))
-                    events.clear()
-                    val now = said(api.cycle)
+                    for (line in lines) text.appendLine(line)
+                    lines.clear()
+                    val now = said(fight.phase)
                     if (now != shown) text.appendLine("%6d %s".format(tick, now))
                     shown = now
                 }.play(fixture)
-                api.diagnostics.counts.entries.sortedBy { it.key.id }.forEach { (diagnostic, count) -> text.appendLine("${diagnostic.id} = $count") }
+                rig.system.api.diagnostics.unread.entries.filter { it.value > 0 }.sortedBy { it.key.name }.forEach { (unread, count) -> text.appendLine("${unread.name} = $count") }
                 val transcript = text.toString()
                 val expected = fixture.resolveSibling(fixture.nameWithoutExtension + ".txt")
                 if (!expected.exists()) {

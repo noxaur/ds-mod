@@ -1,16 +1,23 @@
+@file:OptIn(ExperimentalGameApi::class)
+
 package io.github.noxaur.dragen.debug.dragon
 
 import io.github.noxaur.dragen.api.Box
-import io.github.noxaur.dragen.api.DragenApi
+import io.github.noxaur.dragen.api.ExperimentalGameApi
+import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.GameClock
 import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
-import io.github.noxaur.dragen.api.TickRate
-import io.github.noxaur.dragen.api.Ticks
-import io.github.noxaur.dragen.api.Vec
-import io.github.noxaur.dragen.api.boss.dragon.Hazard
-import io.github.noxaur.dragen.api.boss.dragon.Cycle
+import io.github.noxaur.dragen.api.TickSpan
+import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.boss.Attack
+import io.github.noxaur.dragen.api.boss.Projectile
+import io.github.noxaur.dragen.api.boss.dragon.Dive
 import io.github.noxaur.dragen.api.boss.dragon.Dragon
-import io.github.noxaur.dragen.api.boss.dragon.Movement
+import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
+import io.github.noxaur.dragen.api.boss.dragon.Flight
+import io.github.noxaur.dragen.api.boss.dragon.Hover
+import io.github.noxaur.dragen.api.boss.dragon.Recovery
 import io.github.noxaur.dragen.core.hud.HudBlock
 import io.github.noxaur.dragen.core.hud.HudBuilder
 import io.github.noxaur.dragen.core.hud.hud
@@ -24,23 +31,26 @@ import io.github.noxaur.dragen.core.world.Point
 import io.github.noxaur.dragen.core.world.Segment
 import io.github.noxaur.dragen.core.world.Waypoint
 import io.github.noxaur.dragen.core.world.WaypointLook
+import kotlin.time.DurationUnit
 
 private const val LOOK_AHEAD = 20.0
 private const val ARROW_TICKS = 10.0
 private const val ARC = 8
 private const val HEAD_RAY = 80.0
 
-private class Time(val now: Tick, val rate: TickRate) {
-    fun span(ticks: Ticks) = "${fixed(ticks.count, 0)}t (${fixed(rate.seconds(ticks), 1)}s)"
+private class Time(val now: Tick, val clock: GameClock) {
+    private val secondsPerTick = clock.realTime(TickSpan(1.0)).toDouble(DurationUnit.SECONDS)
 
-    fun until(at: Tick): String = (at - now).let { if (it.count >= 0) "in ${span(it)}" else "${span(Ticks(-it.count))} ago" }
+    fun span(ticks: TickSpan) = "${fixed(ticks.ticks, 0)}t (${fixed(clock.realTime(ticks).toDouble(DurationUnit.SECONDS), 1)}s)"
+
+    fun until(at: Tick): String = (at - now).let { if (it.ticks >= 0) "in ${span(it)}" else "${span(TickSpan(-it.ticks))} ago" }
 
     fun at(at: Tick) = "tick ${at.whole}, ${until(at)}"
+
+    fun speed(velocity: Vec3) = "${fixed(velocity.length, 3)} b/t (${fixed(velocity.length / secondsPerTick, 2)} b/s)"
 }
 
-private fun Vec.point() = Point(x, y, z)
-
-private fun Vec.speed(time: Time) = "${fixed(length, 3)} b/t (${fixed(length * time.rate.perSecond, 2)} b/s)"
+private fun Vec3.point() = Point(x, y, z)
 
 private fun TextBuilder.known(known: Known<Tick>, time: Time) = if (known is Known.Value) value(time.at(known.value)) else muted("unknown")
 
@@ -49,132 +59,128 @@ private fun TextBuilder.part(label: String, show: TextBuilder.() -> Unit) {
     show()
 }
 
-class DragonView(private val api: () -> DragenApi, private val eye: () -> Vec? = { null }, private val events: () -> List<String>) {
+class DragonView(private val api: () -> GameApi, private val eye: () -> Vec3? = { null }, private val probe: DragonProbe) {
     private val aim = AimTracker()
 
+    private fun dragons(): List<Dragon> = (probe.fight?.phase?.orNull() as? DragonPhase.Fighting)?.dragons.orEmpty()
+
     fun observe() {
-        val api = api()
-        val fight = api.boss.dragon.cycle as? Cycle.Fighting
-        aim.observe(fight?.dragons.orEmpty(), api.clock.now, eye())
+        aim.observe(dragons(), api().clock.tick, eye())
     }
 
     fun block(): HudBlock {
         val api = api()
-        val time = Time(api.clock.now, api.clock.rate)
+        val time = Time(api.clock.tick, api.clock)
         return hud("Dragon API") {
             row("Clock") {
                 value("tick ${time.now.whole}")
-                part("  rate ") { value("${fixed(time.rate.perSecond, 2)}/s, ${fixed(time.rate.millisPerTick, 1)} ms/tick") }
+                part("  tps ") { value(api.clock.tps.said { fixed(it, 1) }) }
+                part("  ") { value("${fixed(api.clock.realTime(TickSpan(1.0)).toDouble(DurationUnit.MILLISECONDS), 1)} ms/tick") }
             }
-            cycle(api.boss.dragon.cycle, time)
-            val counts = api.boss.dragon.diagnostics.counts
-            row("Diagnostics") { if (counts.isEmpty()) muted("none") else value(counts.entries.joinToString(", ") { "${it.key.id}=${it.value}" }) }
-            row("Events") { if (events().isEmpty()) muted("none") }
-            for (line in events()) line { muted("  "); body(line) }
+            phase(probe.fight?.phase ?: Known.Unknown, time)
+            val unread = api.diagnostics.unread.filterValues { it > 0 }
+            row("Diagnostics") { if (unread.isEmpty()) muted("none") else value(unread.entries.joinToString(", ") { "${it.key.name}=${it.value}" }) }
+            row("Events") { if (probe.recent.isEmpty()) muted("none") }
+            for (line in probe.recent) line { muted("  "); body(line) }
         }
     }
 
     fun marks(): List<Mark> {
         val api = api()
-        val fight = api.boss.dragon.cycle as? Cycle.Fighting ?: return emptyList()
-        val now = api.clock.now
+        val fight = probe.fight ?: return emptyList()
+        val now = api.clock.tick
         val marks = ArrayList<Mark>()
-        for (dragon in fight.dragons) {
-            val body = dragon.body
-            val at = body.position
-            marks += Waypoint(at.point(), "#${dragon.id.value} ${dragon.type.said { it.name }}", Role.ACTION, look = WaypointLook.BOX)
-            marks += Segment(at.point(), (at + body.velocity * ARROW_TICKS).point(), Role.GOOD)
-            marks += Segment(at.point(), (at + body.facing * ARROW_TICKS).point(), Role.WARNING)
-            marks += Segment(at.point(), dragon.predict(Ticks(LOOK_AHEAD)).point(), Role.MUTED)
-            for (part in body.parts) marks += cuboid(part.box, Role.VALUE)
-            body.parts.firstOrNull { it.name == "head" }?.let { marks += Segment(it.box.center.point(), (it.box.center + body.facing * HEAD_RAY).point(), Role.BAD) }
-            for (aimed in aim.solutions[dragon.id.value].orEmpty()) marks += aimMarks(aimed)
-            for (hazard in dragon.hazards) marks += hazardMarks(hazard, now, api.clock.rate)
+        for (dragon in dragons()) {
+            val at = dragon.position
+            marks += Waypoint(at.point(), "${dragon.id} ${dragon.type.said { it.name }}", Role.ACTION, look = WaypointLook.BOX)
+            marks += Segment(at.point(), (at + dragon.velocity * ARROW_TICKS).point(), Role.GOOD)
+            marks += Segment(at.point(), (at + dragon.facing * ARROW_TICKS).point(), Role.WARNING)
+            marks += Segment(at.point(), dragon.positionAt(now + TickSpan(LOOK_AHEAD)).point(), Role.MUTED)
+            for (hit in dragon.hitBoxes) marks += cuboid(hit.box, Role.VALUE)
+            dragon.hitBoxes.firstOrNull { it.part.name == "head" }?.let { marks += Segment(it.box.center().point(), (it.box.center() + dragon.facing * HEAD_RAY).point(), Role.BAD) }
+            for (aimed in aim.solutions[dragon.id].orEmpty()) marks += aimMarks(aimed)
         }
+        for (id in probe.projectiles) fight.projectile(id)?.let { marks += projectileMarks(it, now) }
         return marks
     }
 
-    private fun cuboid(box: Box, role: Role): Cuboid {
-        val half = box.width / 2
-        return Cuboid(Point(box.center.x - half, box.center.y - box.height / 2, box.center.z - half), Point(box.center.x + half, box.center.y + box.height / 2, box.center.z + half), role)
-    }
+    private fun cuboid(box: Box, role: Role) = Cuboid(box.min.point(), box.max.point(), role)
 
     private fun aimMarks(aimed: Aimed): List<Mark> {
         val eye = eye() ?: return emptyList()
         val role = if (aimed.shot.reachable) Role.GOOD else Role.BAD
         val arc = (1..ARC).map { Arrow.position(eye, aimed.shot.direction * Arrow.SPEED, aimed.shot.flight * it / ARC).point() }
         return listOf(
-            cuboid(Box(aimed.aimPoint, aimed.at.width, aimed.at.height), role),
+            cuboid(boxAround(aimed.aimPoint, aimed.at.width(), aimed.at.height()), role),
             cuboid(aimed.at, Role.ACTION),
             Waypoint(aimed.aimPoint.point(), "aim ${aimed.part}", role, look = WaypointLook.LABEL),
         ) + (listOf(eye.point()) + arc).zipWithNext { a, b -> Segment(a, b, role) }
     }
 
-    private fun hazardMarks(hazard: Hazard, now: Tick, rate: TickRate): List<Mark> = when (hazard) {
-        is Hazard.Strike -> listOfNotNull(
-            (hazard.at as? Known.Value)?.let { Waypoint(it.value.point(), "${hazard.kind.name} ${hazard.lands.said { land -> Time(now, rate).until(land) }}", Role.BAD, look = WaypointLook.BOX) },
+    private fun projectileMarks(projectile: Projectile, now: Tick): List<Mark> {
+        val here = projectile.positionAt(now)
+        return listOf(
+            Segment(here.point(), projectile.positionAt(now + TickSpan(LOOK_AHEAD)).point(), Role.BAD),
+            Waypoint(here.point(), projectile.kind.name, Role.BAD, look = WaypointLook.BOX),
         )
-        is Hazard.Projectile -> {
-            val here = hazard.at(now)
-            listOf(
-                Segment(hazard.from.point(), here.point(), Role.MUTED),
-                Segment(here.point(), hazard.at(now + Ticks(LOOK_AHEAD)).point(), Role.BAD),
-                Waypoint(here.point(), hazard.kind.name, Role.BAD, look = WaypointLook.BOX),
-            )
-        }
     }
 
-    private fun HudBuilder.cycle(cycle: Cycle, time: Time) {
-        when (cycle) {
-            Cycle.Unknown -> row("Cycle") { muted("Unknown") }
-            is Cycle.Summoning -> row("Cycle") { value("Summoning"); part("  eyes ") { value("${cycle.eyes}/${cycle.needed}") } }
-            is Cycle.Arriving -> {
-                row("Cycle") { value("Arriving") }
-                row("  spawns") { known(cycle.spawns, time) }
-                row("  tower") { value(cycle.tower.said { "${fixed(it.fraction * 100, 1)}%" }) }
+    private fun HudBuilder.phase(phase: Known<DragonPhase>, time: Time) {
+        val now = phase.orNull()
+        when (now) {
+            null -> row("Phase") { muted("Unknown") }
+            is DragonPhase.Summoning -> row("Phase") { value("Summoning"); part("  eyes ") { value("${now.eyesPlaced}/${now.eyesNeeded}") } }
+            is DragonPhase.Arriving -> {
+                row("Phase") { value("Arriving") }
+                row("  spawns") { known(now.spawnTick, time) }
+                row("  tower") { value(now.towerProgress.said { "${fixed(it.fraction * 100, 1)}%" }) }
             }
-            is Cycle.Fighting -> {
-                row("Cycle") { value("Fighting"); part("  dragons ") { value("${cycle.dragons.size}") } }
-                for (dragon in cycle.dragons) dragon(dragon, time)
+            is DragonPhase.Fighting -> {
+                row("Phase") { value("Fighting"); part("  dragons ") { value("${now.dragons.size}") } }
+                for (dragon in now.dragons) dragon(dragon, time)
             }
-            is Cycle.Respawning -> {
-                row("Cycle") { value("Respawning") }
-                row("  egg") { known(cycle.egg, time) }
-                row("  rebuilt") { value(cycle.rebuilt.said { "${fixed(it.fraction * 100, 1)}%" }) }
-                row("  death site") { value(cycle.deathSite.said { it.said() }) }
+            is DragonPhase.Respawning -> {
+                row("Phase") { value("Respawning") }
+                row("  egg") { known(now.eggSpawnTick, time) }
+                row("  rebuilt") { value(now.rebuildProgress.said { "${fixed(it.fraction * 100, 1)}%" }) }
+                row("  death site") { value(now.deathSite.said { it.said() }) }
             }
+            else -> row("Phase") { muted(now.toString()) }
         }
     }
 
     private fun HudBuilder.dragon(dragon: Dragon, time: Time) {
-        val body = dragon.body
         val health = dragon.health
-        val percent = if (health.max > 0) fixed(health.current * 100.0 / health.max, 1) else "?"
-        line { action("Dragon #${dragon.id.value} "); value(dragon.type.said { it.name }) }
+        val percent = if (health.max > 0) fixed(health.fraction.fraction * 100, 1) else "?"
+        line { action("Dragon ${dragon.id} "); value(dragon.type.said { it.name }) }
         row("  health") { value("${grouped(health.current)}/${grouped(health.max)}"); muted(" ($percent%)") }
-        row("  position") { value(body.position.said()) }
-        row("  velocity") { value(body.velocity.said()); muted("  speed "); value(body.velocity.speed(time)) }
-        row("  facing") { value(body.facing.said()) }
-        row("  predict +${fixed(LOOK_AHEAD, 0)}t") { value(dragon.predict(Ticks(LOOK_AHEAD)).said()) }
-        row("  parts") { value("${body.parts.size}") }
+        row("  position") { value(dragon.position.said()) }
+        row("  velocity") { value(dragon.velocity.said()); muted("  speed "); value(time.speed(dragon.velocity)) }
+        row("  facing") { value(dragon.facing.said()) }
+        row("  position +${fixed(LOOK_AHEAD, 0)}t") { value(dragon.positionAt(time.now + TickSpan(LOOK_AHEAD)).said()) }
+        row("  hit boxes") { value("${dragon.hitBoxes.size}") }
         row("  movement") {
-            when (val movement = dragon.movement) {
-                Movement.Flying -> value("Flying")
-                is Movement.Hovering -> { value("Hovering"); muted(" since "); value(time.at(movement.since)) }
-                is Movement.Recovering -> { value("Recovering"); muted(" since "); value(time.at(movement.since)) }
-                is Movement.Diving -> { value("Diving"); muted(" since "); value(time.at(movement.since)) }
+            when (val movement = dragon.movement.orNull()) {
+                null -> muted("unknown")
+                is Flight -> value("Flying")
+                is Hover -> { value("Hovering"); muted(" since "); value(time.at(movement.startTick)) }
+                is Recovery -> { value("Recovering"); muted(" since "); value(time.at(movement.startTick)) }
+                is Dive -> { value("Diving"); muted(" since "); value(time.at(movement.startTick)) }
+                else -> value(movement.toString())
             }
         }
-        attack(dragon, time)
+        attack(dragon.attack, time)
         aim(dragon)
-        if (dragon.hazards.isEmpty()) row("  hazards") { muted("none") } else for (hazard in dragon.hazards) row("  hazard") { hazard(hazard, time) }
-        if (dragon.debuffs.isEmpty()) row("  debuffs") { muted("none") } else for (debuff in dragon.debuffs) {
-            row("  debuff") { value(debuff.kind.name); muted(" since "); value(time.at(debuff.since)); muted(", ends "); value(debuff.ends.said { time.at(it) }) }
+        val flying = probe.projectiles.mapNotNull { probe.fight?.projectile(it) }
+        if (flying.isEmpty()) row("  projectiles") { muted("none") } else for (projectile in flying) row("  projectile") { projectile(projectile, time) }
+        val debuffs = probe.fight?.debuffs.orEmpty()
+        if (debuffs.isEmpty()) row("  debuffs") { muted("none") } else for (debuff in debuffs) {
+            row("  debuff") { value(debuff.kind.name); muted(" since "); value(time.at(debuff.startTick)); muted(", ends "); value(debuff.endTick.said { time.at(it) }) }
         }
     }
 
     private fun HudBuilder.aim(dragon: Dragon) {
-        val shots = aim.solutions[dragon.id.value].orEmpty()
+        val shots = aim.solutions[dragon.id].orEmpty()
         if (shots.isEmpty()) return row("  aim") { muted("no eye or no dragon path yet") }
         for (aimed in shots) row("  aim ${aimed.part}") {
             val shot = aimed.shot
@@ -186,29 +192,20 @@ class DragonView(private val api: () -> DragenApi, private val eye: () -> Vec? =
         }
     }
 
-    private fun HudBuilder.attack(dragon: Dragon, time: Time) {
-        val attack = dragon.attack ?: return row("  attack") { muted("none") }
-        row("  attack") { value(attack.kind.name); muted(" since "); value(time.at(attack.since)) }
-        row("  ends") { known(attack.ends, time) }
-        val next = attack.beats.firstOrNull { attack.since + it.after > time.now }
-        row("  next beat") { if (next == null) muted("none left") else { value(next.hazard.name); muted(" "); value(time.until(attack.since + next.after)) } }
-        for (beat in attack.beats) {
-            val at = attack.since + beat.after
-            line { muted("    +${fixed(beat.after.count, 0)}t "); if (at > time.now) body(beat.hazard.name) else muted(beat.hazard.name + " (past)") }
+    private fun HudBuilder.attack(attack: Attack?, time: Time) {
+        attack ?: return row("  attack") { muted("none") }
+        row("  attack") { value(attack.kind.name); muted(" since "); value(time.at(attack.startTick)) }
+        row("  ends") { known(attack.endTick, time) }
+        val next = attack.nextStep(time.now)
+        row("  next step") { if (next == null) muted("none left") else { value(next.kind.name); muted(" "); value(time.until(next.tick)) } }
+        for (step in attack.steps) {
+            line { muted("    +${fixed((step.tick - attack.startTick).ticks, 0)}t "); if (step.tick > time.now) body(step.kind.name) else muted(step.kind.name + " (past)") }
         }
     }
 
-    private fun TextBuilder.hazard(hazard: Hazard, time: Time) {
-        value(hazard.kind.name)
-        when (hazard) {
-            is Hazard.Strike -> {
-                muted(" lands "); value(hazard.lands.said { time.until(it) })
-                muted(" at "); value(hazard.at.said { it.said() })
-            }
-            is Hazard.Projectile -> {
-                muted(" now "); value(hazard.at(time.now).said())
-                muted(" speed "); value(hazard.velocity.speed(time))
-            }
-        }
+    private fun TextBuilder.projectile(projectile: Projectile, time: Time) {
+        value(projectile.kind.name)
+        muted(" now "); value(projectile.positionAt(time.now).said())
+        muted(" speed "); value(time.speed(projectile.velocity))
     }
 }

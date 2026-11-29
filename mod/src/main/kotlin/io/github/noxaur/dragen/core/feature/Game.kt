@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.core.feature
 
-import io.github.noxaur.dragen.api.DragenApi
-import io.github.noxaur.dragen.api.DragenSystem
+import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -75,9 +75,9 @@ class Game(
     private var wall = 0L
 
     /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
-    val system = DragenSystem { wall }
+    val system = GameSystem { wall }
 
-    val api: DragenApi get() = system.api
+    val api: GameApi get() = system.api
 
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
 

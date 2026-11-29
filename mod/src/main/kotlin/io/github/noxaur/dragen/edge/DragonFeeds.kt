@@ -1,12 +1,12 @@
 package io.github.noxaur.dragen.edge
 
 import io.github.noxaur.dragen.api.Box
-import io.github.noxaur.dragen.api.DragenSystem
-import io.github.noxaur.dragen.api.Vec
+import io.github.noxaur.dragen.api.GameSystem
+import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.world.BlockArea
-import io.github.noxaur.dragen.api.boss.dragon.Part
 import io.github.noxaur.dragen.api.boss.dragon.SeenBossBar
 import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
+import io.github.noxaur.dragen.api.boss.dragon.SeenPart
 import io.github.noxaur.dragen.api.boss.dragon.Watch
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
@@ -22,14 +22,14 @@ import net.minecraft.world.level.chunk.LevelChunk
 import net.minecraft.world.level.chunk.status.ChunkStatus
 
 object DragonFeeds {
-    lateinit var system: DragenSystem
+    lateinit var system: GameSystem
         private set
 
     private var watched = Watch.NOTHING
     private val names = HashMap<BlockState, String>()
     private val types = HashMap<EntityType<*>, String>()
 
-    fun bind(system: DragenSystem) {
+    fun bind(system: GameSystem) {
         this.system = system
         watched = Watch.NOTHING
     }
@@ -114,13 +114,18 @@ object DragonFeeds {
             for (entity in level.entitiesForRendering()) {
                 val type = types.getOrPut(entity.type) { entity.typeId }
                 if (type !in watch.entities) continue
-                val parts = (entity as? EnderDragon)?.subEntities?.map { Part(it.name, Box(Vec(it.x, it.y + it.bbHeight / 2.0, it.z), it.bbWidth.toDouble(), it.bbHeight.toDouble())) }.orEmpty()
-                seen += SeenEntity(entity.id, type, Vec(entity.x, entity.y, entity.z), entity.yRot.toDouble(), entity.xRot.toDouble(), entity.displayName.string, parts)
+                val parts = (entity as? EnderDragon)?.subEntities?.map { SeenPart(it.name, standing(it.x, it.y, it.z, it.bbWidth, it.bbHeight)) }.orEmpty()
+                seen += SeenEntity(entity.id, type, Vec3(entity.x, entity.y, entity.z), entity.yRot.toDouble(), entity.xRot.toDouble(), entity.displayName.string, parts)
             }
             feed.entities(seen)
             feed.bossBars(client.gui.hud.bossOverlay.events.values.map { SeenBossBar(it.name.string, it.progress.toDouble()) })
         }
         feed.tick()
+    }
+
+    private fun standing(x: Double, y: Double, z: Double, width: Float, height: Float): Box {
+        val reach = width / 2.0
+        return Box(Vec3(x - reach, y, z - reach), Vec3(x + reach, y + height, z + reach))
     }
 
     /** @keep Scanning can find the altar, which adds its area to the watch, so a start settles in at most this many passes. */

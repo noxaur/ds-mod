@@ -1,8 +1,13 @@
+@file:OptIn(ExperimentalGameApi::class)
+
 package io.github.noxaur.dragen.debug.dragon
 
+import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Tick
-import io.github.noxaur.dragen.api.Vec
+import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.boss.dragon.Hover
 import io.github.noxaur.dragen.api.boss.dragon.Movement
+import io.github.noxaur.dragen.api.boss.dragon.Recovery
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -39,12 +44,12 @@ private fun wrap(angle: Double): Double {
 
 /** @keep The API keeps the dragon's last three positions and turns at the rate of the last two steps, which one noisy step bends, and it cannot know that a hover ends on the tick its attack does. This keeps a longer path, averages the turn over `window` steps, lets the turn and the climb fade, and follows the hover and the ramp out of it. */
 class Forecast(private val tuning: Tuning = Tuning.TUNED) {
-    private val path = ArrayDeque<Vec>()
+    private val path = ArrayDeque<Vec3>()
     private var cruiseHeading = 0.0
 
-    val last: Vec? get() = path.lastOrNull()
+    val last: Vec3? get() = path.lastOrNull()
 
-    fun observe(position: Vec) {
+    fun observe(position: Vec3) {
         val before = path.lastOrNull()
         path.addLast(position)
         if (path.size > KEPT) path.removeFirst()
@@ -66,13 +71,13 @@ class Forecast(private val tuning: Tuning = Tuning.TUNED) {
     }
 
     /** @keep Index 0 is the dragon where it is, and index n is the tick n ahead. `endsIn` is the whole ticks until a hover's attack ends, null when the end is unknown. */
-    fun positions(movement: Movement, endsIn: Int?, since: Int, count: Int): List<Vec> {
+    fun positions(movement: Movement, endsIn: Int?, since: Int, count: Int): List<Vec3> {
         val here = path.lastOrNull() ?: return emptyList()
-        val out = ArrayList<Vec>(count + 1)
+        val out = ArrayList<Vec3>(count + 1)
         out += here
         val steps = path.size - 1
-        val held = movement is Movement.Hovering
-        val ramped = movement is Movement.Recovering
+        val held = movement is Hover
+        val ramped = movement is Recovery
         val holds = if (held) endsIn?.coerceAtLeast(0) ?: NEVER else 0
         var heading = if (steps >= 1 && flat(steps - 1) > MOVING && !held) heading(steps - 1) else cruiseHeading
         val turn = if (held || ramped && steps < 1) 0.0 else turn()
@@ -91,7 +96,7 @@ class Forecast(private val tuning: Tuning = Tuning.TUNED) {
             x += speed * cos(heading)
             z += speed * sin(heading)
             y += climb * tuning.climbKeep.pow(n)
-            out += Vec(x, y, z)
+            out += Vec3(x, y, z)
         }
         return out
     }
@@ -100,12 +105,11 @@ class Forecast(private val tuning: Tuning = Tuning.TUNED) {
         private const val KEPT = 12
 
         fun basis(movement: Movement, endsIn: Int?, ahead: Int): Basis = when (movement) {
-            Movement.Flying -> Basis.FLYING
-            is Movement.Recovering -> Basis.RECOVERING
-            is Movement.Diving -> Basis.FLYING
-            is Movement.Hovering -> if (endsIn != null && ahead < endsIn) Basis.HELD else Basis.RAMP
+            is Recovery -> Basis.RECOVERING
+            is Hover -> if (endsIn != null && ahead < endsIn) Basis.HELD else Basis.RAMP
+            else -> Basis.FLYING
         }
 
-        fun endsIn(now: Tick, ends: Tick?): Int? = ends?.let { (it - now).count.toInt() }
+        fun endsIn(now: Tick, ends: Tick?): Int? = ends?.let { (it - now).ticks.toInt() }
     }
 }

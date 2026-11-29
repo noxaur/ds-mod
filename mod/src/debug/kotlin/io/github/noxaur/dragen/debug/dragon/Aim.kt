@@ -1,8 +1,7 @@
 package io.github.noxaur.dragen.debug.dragon
 
 import io.github.noxaur.dragen.api.Box
-import io.github.noxaur.dragen.api.Vec
-import kotlin.math.abs
+import io.github.noxaur.dragen.api.Vec3
 import kotlin.math.pow
 
 /** @keep In `2026-11-27T16-19-31` every arrow of the server's Precise Golden Gun left at 3.0 blocks a tick, 2.9718 on average and 3.0006 at most, and then lost 1% of its speed and 0.05 blocks a tick of height each tick, exactly as vanilla's arrow does. */
@@ -19,26 +18,34 @@ object Arrow {
     private fun reach(ticks: Double) = (1 - DRAG.pow(ticks)) / (1 - DRAG)
 
     /** @keep Summing `position += velocity; velocity = velocity * DRAG - GRAVITY` over a whole number of ticks gives this closed form, and it stays smooth for a fraction of a tick. */
-    fun position(from: Vec, velocity: Vec, ticks: Double): Vec {
+    fun position(from: Vec3, velocity: Vec3, ticks: Double): Vec3 {
         val along = reach(ticks)
-        return Vec(from.x + velocity.x * along, from.y + (velocity.y + TERMINAL) * along - TERMINAL * ticks, from.z + velocity.z * along)
+        return Vec3(from.x + velocity.x * along, from.y + (velocity.y + TERMINAL) * along - TERMINAL * ticks, from.z + velocity.z * along)
     }
 
-    fun velocityFor(from: Vec, to: Vec, ticks: Double): Vec {
+    fun velocityFor(from: Vec3, to: Vec3, ticks: Double): Vec3 {
         val along = reach(ticks)
-        return Vec((to.x - from.x) / along, (to.y - from.y + TERMINAL * ticks) / along - TERMINAL, (to.z - from.z) / along)
+        return Vec3((to.x - from.x) / along, (to.y - from.y + TERMINAL * ticks) / along - TERMINAL, (to.z - from.z) / along)
     }
 
-    fun reaches(box: Box, point: Vec): Boolean {
-        val across = box.width / 2 + GROW
-        val up = box.height / 2 + GROW
-        return abs(point.x - box.center.x) <= across && abs(point.z - box.center.z) <= across && abs(point.y - box.center.y) <= up
-    }
+    fun reaches(box: Box, point: Vec3): Boolean =
+        point.x in box.min.x - GROW..box.max.x + GROW && point.y in box.min.y - GROW..box.max.y + GROW && point.z in box.min.z - GROW..box.max.z + GROW
+}
+
+fun Box.center(): Vec3 = (min + max) * 0.5
+
+fun Box.width(): Double = max.x - min.x
+
+fun Box.height(): Double = max.y - min.y
+
+fun boxAround(center: Vec3, width: Double, height: Double): Box {
+    val half = Vec3(width / 2, height / 2, width / 2)
+    return Box(center - half, center + half)
 }
 
 /** @keep `reachable` is false when no flight time lets a 3.0 arrow arrive, and then `miss` is how far short the best flight falls. */
-data class Shot(val direction: Vec, val flight: Double, val miss: Double, val reachable: Boolean, val arrival: Vec) {
-    fun aimPoint(eye: Vec): Vec = eye + direction * (arrival - eye).length
+data class Shot(val direction: Vec3, val flight: Double, val miss: Double, val reachable: Boolean, val arrival: Vec3) {
+    fun aimPoint(eye: Vec3): Vec3 = eye + direction * (arrival - eye).length
 }
 
 object Aim {
@@ -48,7 +55,7 @@ object Aim {
     private const val REFINE = 24
 
     /** @keep The target is asked for a flight time counted in arrow ticks from the launch, and the arrow is taken at the first flight time that a 3.0 arrow can meet, since a later one is a lob that gives the dragon longer to turn. */
-    fun solve(eye: Vec, target: (Double) -> Vec): Shot {
+    fun solve(eye: Vec3, target: (Double) -> Vec3): Shot {
         var best = Double.MAX_VALUE
         var bestAt = FIRST
         var before = 0.0
@@ -66,7 +73,7 @@ object Aim {
         return shot(eye, target, bestAt, false)
     }
 
-    private fun refine(eye: Vec, target: (Double) -> Vec, lo: Double, hi: Double): Double {
+    private fun refine(eye: Vec3, target: (Double) -> Vec3, lo: Double, hi: Double): Double {
         var low = lo
         var high = hi
         repeat(REFINE) {
@@ -76,7 +83,7 @@ object Aim {
         return high
     }
 
-    private fun shot(eye: Vec, target: (Double) -> Vec, flight: Double, reachable: Boolean): Shot {
+    private fun shot(eye: Vec3, target: (Double) -> Vec3, flight: Double, reachable: Boolean): Shot {
         val arrival = target(flight)
         val needed = Arrow.velocityFor(eye, arrival, flight)
         val miss = if (reachable) 0.0 else (needed.length - Arrow.SPEED) * (1 - Arrow.DRAG.pow(flight)) / (1 - Arrow.DRAG)

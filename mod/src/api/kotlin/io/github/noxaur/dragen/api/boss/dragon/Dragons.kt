@@ -1,11 +1,35 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
-import io.github.noxaur.dragen.api.world.BlockArea
-import io.github.noxaur.dragen.api.Clock
+import io.github.noxaur.dragen.api.ExperimentalGameApi
+import io.github.noxaur.dragen.api.GameClock
+import io.github.noxaur.dragen.api.Generation
 import io.github.noxaur.dragen.api.Known
+import io.github.noxaur.dragen.api.Progress
+import io.github.noxaur.dragen.api.Counts
 import io.github.noxaur.dragen.api.Tick
-import io.github.noxaur.dragen.api.Ticks
-import io.github.noxaur.dragen.api.Vec
+import io.github.noxaur.dragen.api.TickSpan
+import io.github.noxaur.dragen.api.Unread
+import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.boss.Attack
+import io.github.noxaur.dragen.api.boss.AttackEvent
+import io.github.noxaur.dragen.api.boss.AttackId
+import io.github.noxaur.dragen.api.boss.AttackKind
+import io.github.noxaur.dragen.api.boss.AttackStep
+import io.github.noxaur.dragen.api.boss.BossId
+import io.github.noxaur.dragen.api.boss.Debuff
+import io.github.noxaur.dragen.api.boss.DebuffEvent
+import io.github.noxaur.dragen.api.boss.DebuffKind
+import io.github.noxaur.dragen.api.boss.Health
+import io.github.noxaur.dragen.api.boss.Projectile
+import io.github.noxaur.dragen.api.boss.ProjectileEvent
+import io.github.noxaur.dragen.api.boss.ProjectileId
+import io.github.noxaur.dragen.api.boss.ProjectileKind
+import io.github.noxaur.dragen.api.boss.StepEvent
+import io.github.noxaur.dragen.api.boss.StepKind
+import io.github.noxaur.dragen.api.boss.Strike
+import io.github.noxaur.dragen.api.ticks
+import io.github.noxaur.dragen.api.world.BlockArea
+import kotlin.math.abs
 
 private val CODES = Regex("§.")
 
@@ -20,37 +44,50 @@ private fun amount(written: String): Long? {
     return digits.toDoubleOrNull()?.let { (it * scale).toLong() }
 }
 
-private data class Throw(val id: Int, var at: Vec, var hazard: Hazard.Projectile?)
+private class Throw(val id: Int, var at: Vec3, var projectile: ProjectileState?)
 
-internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
+internal sealed interface Phase {
+    data object Unknown : Phase
+
+    data class Summoning(val eyes: Int, val needed: Int) : Phase
+
+    data class Arriving(val spawns: Known<Tick>, val tower: Known<Progress>) : Phase
+
+    data object Fighting : Phase
+
+    data class Respawning(val egg: Known<Tick>, val rebuilt: Known<Progress>, val deathSite: Known<Vec3>) : Phase
+}
+
+@OptIn(ExperimentalGameApi::class)
+internal class Dragons(private val clock: GameClock, private val counts: Counts) : DragonFeed() {
+    private val generation = Generation()
+    private val bus = Bus(counts)
+    val events = DragonEvents(bus)
+
     private var last = Tick(0.0)
     private var ticking: Tick? = null
 
     /** @keep What is seen between two folds belongs to the next tick. Edge moves the clock before it feeds the world, so a
      * clock ahead of the last fold is that tick, and a new world's first sightings carry its own time. */
-    private val forming: Tick get() = ticking ?: if (clock.now != last) clock.now else last + ONE
+    private val forming: Tick get() = ticking ?: if (clock.tick != last) clock.tick else last + ONE
 
-    override var cycle: Cycle = Cycle.Unknown
-        private set
+    private var phase: Phase = Phase.Unknown
 
-    private val counts = LinkedHashMap<Diagnostic, Int>()
-    override val diagnostics: Diagnostics get() = Diagnostics(counts.toMap())
+    private fun count(unread: Unread) = counts.count(unread)
 
-    private fun count(diagnostic: Diagnostic) {
-        counts.merge(diagnostic, 1, Int::plus)
-    }
-
-    private val handlers = HashMap<Class<out DragonEvent>, MutableList<(DragonEvent) -> Unit>>()
     private var watchers = 0
-    private val pending = ArrayList<DragonEvent>()
 
     private var altar = Altar()
     private val dragons = LinkedHashMap<Int, Tracked>()
+    private val attacks = LinkedHashMap<AttackId, AttackState>()
+    private val debuffList = ArrayList<Debuff>()
     private val throws = HashMap<Int, Throw>()
     private val bolts = HashSet<Int>()
     private val dead = HashSet<Int>()
     private val disagreed = HashSet<Set<String>>()
     private var next = 0L
+    private var nextAttack = 0L
+    private var nextProjectile = 0L
 
     private var inEnd = false
     private var tabEyes: Pair<Int, Int>? = null
@@ -67,37 +104,40 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
     private var summonedAt: Tick? = null
     private var fullAt: Tick? = null
     private var despawnedAt: Tick? = null
-    private var deathSite: Vec? = null
+    private var deathSite: Vec3? = null
     private var eyesChanged = Tick(0.0)
     private var tabChanged = Tick(0.0)
 
-    override fun find(id: DragonId): Dragon? = dragons.values.firstOrNull { it.id == id }
-
-    override fun watch(): AutoCloseable {
+    fun watch(): DragonFight {
         watchers++
-        var open = true
-        return AutoCloseable {
-            if (open) watchers--
-            open = false
-        }
+        return DragonFight(this)
     }
 
-    override fun <E : DragonEvent> on(type: Class<E>, handler: (E) -> Unit): AutoCloseable {
-        @Suppress("UNCHECKED_CAST")
-        val each = handler as (DragonEvent) -> Unit
-        handlers.getOrPut(type) { ArrayList() } += each
-        return AutoCloseable {
-            val list = handlers[type] ?: return@AutoCloseable
-            list.remove(each)
-            if (list.isEmpty()) handlers.remove(type)
-        }
+    fun unwatch() {
+        watchers--
     }
+
+    fun phase(): Known<DragonPhase> = when (val now = phase) {
+        Phase.Unknown -> Known.Unknown
+        is Phase.Summoning -> Known.Value(DragonPhase.Summoning(now.eyes, now.needed))
+        is Phase.Arriving -> Known.Value(DragonPhase.Arriving(now.spawns, now.tower))
+        Phase.Fighting -> Known.Value(DragonPhase.Fighting(dragons.values.map { it.view.get() }))
+        is Phase.Respawning -> Known.Value(DragonPhase.Respawning(now.egg, now.rebuilt, now.deathSite))
+    }
+
+    fun debuffs(): List<Debuff> = debuffList.toList()
+
+    fun dragon(id: BossId): Dragon? = dragons.values.firstOrNull { it.id == id }?.view?.get()
+
+    fun attack(id: AttackId): Attack? = attacks[id]?.view?.get()
+
+    fun projectile(id: ProjectileId): Projectile? = dragons.values.firstNotNullOfOrNull { dragon -> dragon.projectiles.firstOrNull { it.id == id } }?.view?.get()
 
     private var watching = Watch.NOTHING
 
     override val wanted: Watch
         get() {
-            val wanted = watchers > 0 || handlers.isNotEmpty()
+            val wanted = watchers > 0 || bus.listening
             val area = altar.area
             if (!wanted) watching = Watch.NOTHING
             else if (watching === Watch.NOTHING || watching.areas.firstOrNull() != area) watching = Watch(BLOCKS, listOfNotNull(area), ENTITIES)
@@ -123,18 +163,18 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
         PLACED.matchEntire(text)?.let {
             val (eyes, needed) = it.groupValues[2].toInt() to it.groupValues[3].toInt()
             if (eyes == needed) fullAt = now
-            if (!altar.known) pending += DragonEvent.EyePlaced(now, eyes, needed)
+            if (!altar.known) bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed) }
             return
         }
         if (text == EGG_SPAWNED) {
             altar.eggSpawned()
             return
         }
-        RESPAWNING.matchEntire(text)?.let { chatEgg = now + Ticks((it.groupValues[1].toDoubleOrNull() ?: return) * TICKS_PER_SECOND); return }
+        RESPAWNING.matchEntire(text)?.let { chatEgg = now + TickSpan((it.groupValues[1].toDoubleOrNull() ?: return) * TICKS_PER_SECOND); return }
         val callout = CALLOUT.matchEntire(text) ?: return
         val dragon = dragons.values.firstOrNull { it.type == Known.Value(DragonType(callout.groupValues[1])) } ?: dragons.values.firstOrNull() ?: return
         if (read(dragon, Signal.Line(callout.groupValues[2]))) return
-        count(Diagnostic.UNREAD_CALLOUT)
+        count(Unread.Callout)
         Scope(dragon).begin(AttackKind(callout.groupValues[2]), null, emptyList())
     }
 
@@ -175,16 +215,20 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
         for (dragon in dragons.values) if (dragon.entity !in present && dragon.missingSince == null) dragon.missingSince = now
         val gone = throws.keys - present
         for (id in gone) {
-            val hazard = throws.remove(id)?.hazard ?: continue
-            for (dragon in dragons.values) if (dragon.hazardList.remove(hazard)) pending += DragonEvent.HazardLanded(now, dragon.id, hazard)
+            val projectile = throws.remove(id)?.projectile ?: continue
+            for (dragon in dragons.values) if (dragon.projectiles.remove(projectile)) {
+                projectile.attack?.projectiles?.remove(projectile)
+                val last = projectile.build()
+                bus.later(bus.projectileGone) { ProjectileEvent(now, last) }
+            }
         }
     }
 
     private fun dragon(entity: SeenEntity, now: Tick) {
         val dragon = dragons.getOrPut(entity.id) {
-            Tracked(DragonId(next++), entity.id, Kits.of(DragonType(chatType ?: "")).traits.map { it() }, now).also {
-                val announced = chatSpawnAt?.let { at -> now - at <= MATCH } == true || cycle is Cycle.Arriving
-                if (announced) pending += DragonEvent.Spawned(now, it.id, type(entity.id))
+            Tracked(BossId(next++), entity.id, Kits.of(DragonType(chatType ?: "")).traits.map { it() }, now, generation).also {
+                val announced = chatSpawnAt?.let { at -> now - at <= MATCH } == true || phase is Phase.Arriving
+                if (announced) bus.later(bus.spawned) { DragonEvent(now, it.view.get()) }
             }
         }
         val before = dragon.movement
@@ -197,34 +241,32 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
             reading(dragon, HealthSource.NAMETAG, shown, now)
         }
         val moving = dragon.movement
-        if (moving is Movement.Hovering && before !is Movement.Hovering) read(dragon, Signal.Moved(dragon.body, moving))
-        if (moving is Movement.Diving && before !is Movement.Diving) {
-            dragon.dove = dragon.body.position
-            pending += DragonEvent.DiveStarted(now, dragon.id, dragon.body.position)
-            dragon.attack?.takeIf { it.kind == DragonAttacks.CIRCLING }?.let { Scope(dragon).end() }
-        }
-        if (before is Movement.Diving && moving !is Movement.Diving) {
-            val bottom = dragon.body.position - dragon.body.velocity
-            pending += DragonEvent.DiveEnded(now, dragon.id, bottom, Purge.of(bottom))
+        if (before::class != moving::class) {
+            val bottom = dragon.position - dragon.velocity
+            val over = if (before is Dive) before.landed(now, bottom, Purge.of(bottom)?.zone?.name) else before.ended(now)
+            bus.later(bus.movementEnded) { MovementEvent(now, dragon.id, over) }
+            bus.later(bus.movementStarted) { MovementEvent(now, dragon.id, moving) }
+            if (moving is Hover) read(dragon, Signal.Moved(moving))
+            if (moving is Dive) dragon.attack?.takeIf { it.kind == AttackKind.Circling }?.let { Scope(dragon).end() }
         }
     }
 
-    /** @keep A bolt lands on a beat of the attack that called it, the wind-ups on the dragon and the strike on each player in
-     * the same tick, so its beat names it, and the distance from the dragon only names a bolt no beat is due for. */
-    private fun lightning(at: Vec, now: Tick) {
-        val dragon = dragons.values.minByOrNull { (it.body.position - at).length } ?: return
+    /** @keep A bolt lands on a step of the attack that called it, the wind-ups on the dragon and the strike on each player in
+     * the same tick, so its step names it, and a bolt no step is due for is linked to none. */
+    private fun lightning(at: Vec3, now: Tick) {
+        val dragon = dragons.values.minByOrNull { (it.position - at).length } ?: return
         val due = due(dragon, now) { it in BOLTS }
-        val kind = due?.kind ?: dragon.bolt?.takeIf { it.first == now }?.second
-            ?: if ((dragon.body.position - at).length <= WIND_UP_REACH) DragonHazards.LIGHTNING_WIND_UP else DragonHazards.LIGHTNING
-        dragon.bolt = now to kind
-        due?.let { dragon.hazardList.remove(it) }
-        pending += DragonEvent.HazardLanded(now, dragon.id, Hazard.Strike(kind, Known.Value(now), Known.Value(at)))
+        val match = due ?: dragon.bolt?.takeIf { it.first == now }?.second
+        dragon.bolt = now to match
+        due?.let { dragon.pending.remove(it) }
+        val attack = match?.attack?.id?.let { Known.Value(it) } ?: Known.Unknown
+        bus.later(bus.strike) { Strike(now, at, attack, match?.step) }
     }
 
-    private fun due(dragon: Tracked, now: Tick, kind: (HazardKind) -> Boolean): Hazard.Strike? = dragon.hazardList.filterIsInstance<Hazard.Strike>()
-        .filter { kind(it.kind) && it.at is Known.Unknown }
-        .mapNotNull { strike -> (strike.lands as? Known.Value)?.value?.let { strike to kotlin.math.abs((it - now).count) } }
-        .filter { it.second <= DUE.count }
+    private fun due(dragon: Tracked, now: Tick, kind: (StepKind) -> Boolean): PendingStep? = dragon.pending
+        .filter { kind(it.step.kind) }
+        .map { it to abs((it.step.tick - now).ticks) }
+        .filter { it.second <= DUE.ticks }
         .minByOrNull { it.second }?.first
 
     private fun thrown(entity: SeenEntity, now: Tick) {
@@ -233,13 +275,15 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
             throws[entity.id] = Throw(entity.id, entity.position, null)
             return
         }
-        if (known.hazard == null) {
-            val dragon = dragons.values.minByOrNull { (it.body.position - known.at).length } ?: return
+        if (known.projectile == null) {
+            val dragon = dragons.values.minByOrNull { (it.position - known.at).length } ?: return
             val velocity = entity.position - known.at
-            if (!read(dragon, Signal.Thrown(entity.type, known.at, velocity))) return
-            val projectile = dragon.hazardList.lastOrNull() as? Hazard.Projectile
-            known.hazard = projectile
-            projectile?.let { thrown -> due(dragon, now) { it == thrown.kind } }?.let { dragon.hazardList.remove(it) }
+            if (!read(dragon, Signal.Thrown(entity.type, entity.id, known.at, velocity))) return
+            known.projectile = dragon.projectiles.lastOrNull()
+        }
+        known.projectile?.let {
+            it.position = entity.position
+            it.seen = now
         }
         known.at = entity.position
     }
@@ -250,58 +294,77 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
         return scope.acted
     }
 
-    private inner class Scope(override val dragon: Tracked) : TraitScope {
-        var acted = false
-        override val clock: Clock get() = this@Dragons.clock
+    private fun finish(dragon: Tracked, state: AttackState, now: Tick) {
+        state.ended = now
+        dragon.attack = null
+        val over = state.build()
+        bus.later(bus.attackEnded) { AttackEvent(now, over) }
+    }
 
-        override fun begin(kind: AttackKind, lasts: Ticks?, beats: List<Beat>) {
+    private inner class Scope(private val dragon: Tracked) : TraitScope {
+        var acted = false
+        override val now: Tick get() = clock.tick
+
+        override fun begin(kind: AttackKind, lasts: TickSpan?, beats: List<Beat>) {
             acted = true
             val now = forming
-            dragon.attack?.let { pending += DragonEvent.AttackEnded(now, dragon.id, it.kind) }
-            val attack = Attack(kind, now, lasts?.let { Known.Value(now + it) } ?: Known.Unknown, beats)
-            dragon.attack = attack
-            pending += DragonEvent.AttackStarted(now, dragon.id, attack)
-            for (beat in beats) hazard(Hazard.Strike(beat.hazard, Known.Value(now + beat.after), Known.Unknown))
+            dragon.attack?.let { finish(dragon, it, now) }
+            val id = AttackId(nextAttack++)
+            val steps = beats.mapIndexed { index, beat -> AttackStep(id, index, beat.kind, now + beat.after) }
+            val state = AttackState(id, dragon.id, kind, now, lasts?.let { now + it }, steps, generation)
+            dragon.attack = state
+            attacks[id] = state
+            val started = state.build()
+            bus.later(bus.attackStarted) { AttackEvent(now, started) }
+            for (step in steps) dragon.pending += PendingStep(step, state)
         }
 
         override fun end() {
-            val attack = dragon.attack ?: return
+            val state = dragon.attack ?: return
             acted = true
-            dragon.attack = null
-            pending += DragonEvent.AttackEnded(forming, dragon.id, attack.kind)
+            finish(dragon, state, forming)
         }
 
-        override fun hazard(hazard: Hazard) {
-            acted = true
-            dragon.hazardList += hazard
-            pending += DragonEvent.HazardIncoming(forming, dragon.id, hazard)
-        }
-
-        override fun landed(hazard: Hazard) {
-            acted = true
-            dragon.hazardList.remove(hazard)
-            pending += DragonEvent.HazardLanded(forming, dragon.id, hazard)
-        }
-
-        override fun debuff(kind: DebuffKind, lasts: Ticks?) {
+        override fun projectile(kind: ProjectileKind, step: StepKind, entity: Int, at: Vec3, velocity: Vec3) {
             acted = true
             val now = forming
-            val debuff = Debuff(kind, now, lasts?.let { Known.Value(now + it) } ?: Known.Unknown)
-            dragon.debuffList += debuff
-            pending += DragonEvent.DebuffApplied(now, dragon.id, debuff)
+            val state = ProjectileState(ProjectileId(nextProjectile++), entity, kind, generation)
+            state.position = at + velocity
+            state.velocity = velocity
+            state.seen = now
+            dragon.projectiles += state
+            due(dragon, now) { it == step }?.let {
+                dragon.pending.remove(it)
+                state.attack = it.attack
+                it.attack.projectiles += state
+            }
+            val appeared = state.build()
+            bus.later(bus.projectileAppeared) { ProjectileEvent(now, appeared) }
+        }
+
+        override fun debuff(kind: DebuffKind, lasts: TickSpan?) {
+            acted = true
+            val now = forming
+            debuffList.firstOrNull { it.kind == kind }?.let {
+                debuffList.remove(it)
+                bus.later(bus.debuffEnded) { DebuffEvent(now, it) }
+            }
+            val debuff = Debuff(kind, now, lasts?.let { Known.Value(now + it) } ?: Known.Unknown, dragon.attack?.let { Known.Value(it.build()) } ?: Known.Unknown)
+            debuffList += debuff
+            bus.later(bus.debuffApplied) { DebuffEvent(now, debuff) }
         }
     }
 
     private fun type(entity: Int): Known<DragonType> {
         val settled = dragons[entity]?.let { forming - it.born >= BAR_SETTLES } == true
         val names = (listOfNotNull(chatType) + tabTypes.keys + if (settled) barTypes.map { it.first } else emptyList()).distinct()
-        if (names.size > 1 && dragons.size <= 1 && disagreed.add(names.toSet())) count(Diagnostic.TYPE_DISAGREED)
+        if (names.size > 1 && dragons.size <= 1 && disagreed.add(names.toSet())) count(Unread.TypeDisagreed)
         if (dragons.size > 1 && dragons.keys.first() != entity) return Known.Unknown
         return names.firstOrNull()?.let { Known.Value(DragonType(it)) } ?: Known.Unknown
     }
 
     override fun tick() {
-        val now = clock.now
+        val now = clock.tick
         val before = last
         last = now
         ticking = now
@@ -314,28 +377,14 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
             summonedAt = now
             fullAt = null
         }
+        attacks.values.removeAll { it.ended?.let { at -> at < now } == true && it.projectiles.isEmpty() }
         settleDragons(before, now)
-        val was = cycle
-        cycle = cycle(now, placed + removed > 0)
+        val was = phase
+        phase = standing(now, placed + removed > 0)
         events(was, summoned, placed, removed, now)
         ticking = null
-        if (pending.isEmpty()) return
-        val sent = ArrayList(pending)
-        pending.clear()
-        val listening = handlers.map { (type, list) -> type to list.toList() }
-        for (event in sent) {
-            for ((type, list) in listening) {
-                if (!type.isInstance(event)) continue
-                for (handler in list) {
-                    if (handlers[type]?.contains(handler) != true) continue
-                    try {
-                        handler(event)
-                    } catch (e: Exception) {
-                        count(Diagnostic.HANDLER_FAILED)
-                    }
-                }
-            }
-        }
+        generation.fold()
+        bus.deliver()
     }
 
     private fun settleDragons(before: Tick, now: Tick) {
@@ -346,37 +395,45 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
             health(dragon, now)
             val attack = dragon.attack
             if (attack != null) {
-                for (beat in attack.beats) {
-                    val at = attack.since + beat.after
-                    if (at > before && at <= now) pending += DragonEvent.BeatReached(now, dragon.id, attack.kind, beat)
+                for (step in attack.steps) {
+                    if (step.tick > before && step.tick <= now) bus.later(bus.stepReached) { StepEvent(now, step) }
                 }
-                val ends = (attack.ends as? Known.Value)?.value
+                val ends = attack.planned
                 val over = when {
                     ends != null -> now >= ends
-                    attack.kind == DragonAttacks.CIRCLING -> false
-                    else -> dragon.movement !is Movement.Hovering && now - attack.since > UNNAMED_GRACE
+                    attack.kind == AttackKind.Circling -> false
+                    else -> dragon.movement !is Hover && now - attack.start > UNNAMED_GRACE
                 }
-                if (over) {
-                    dragon.attack = null
-                    pending += DragonEvent.AttackEnded(now, dragon.id, attack.kind)
-                }
+                if (over) finish(dragon, attack, now)
             } else {
-                val hovering = dragon.movement as? Movement.Hovering
-                if (hovering != null && now - hovering.since >= UNNAMED_AFTER) Scope(dragon).begin(UNNAMED, null, emptyList())
+                val hovering = dragon.movement as? Hover
+                if (hovering != null && now - hovering.startTick >= UNNAMED_AFTER) Scope(dragon).begin(UNNAMED, null, emptyList())
             }
-            dragon.hazardList.removeAll { it is Hazard.Strike && (it.lands as? Known.Value)?.value?.let { lands -> now - lands > MATCH } == true }
+            dragon.pending.removeAll { now - it.step.tick > MATCH }
             val killed = dragon.killed
             val announced = chatDespawnAt?.let { at -> now - at <= MATCH } == true && (dragons.size == 1 || killed)
             val missing = dragon.missingSince
             if (!killed && !announced && (missing == null || now - missing <= MATCH)) continue
             each.remove()
+            dragon.attack?.let {
+                it.ended = now
+                it.projectiles.clear()
+            }
+            dragon.projectiles.clear()
             if (killed || announced) {
                 dead += dragon.entity
                 chatDespawnAt = null
                 despawnedAt = now
-                deathSite = dragon.body.position
-                pending += DragonEvent.Despawned(now, dragon.id, dragon.type, dragon.body.position)
+                val site = dragon.position
+                deathSite = site
+                bus.later(bus.despawned) { DespawnedEvent(now, dragon.view.get(), site) }
             }
+        }
+        for (debuff in debuffList.toList()) {
+            val ends = (debuff.endTick as? Known.Value)?.value ?: continue
+            if (now < ends) continue
+            debuffList.remove(debuff)
+            bus.later(bus.debuffEnded) { DebuffEvent(now, debuff) }
         }
     }
 
@@ -404,39 +461,39 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
         }
     }
 
-    private fun cycle(now: Tick, eyesMoved: Boolean): Cycle {
-        if (dragons.isEmpty() && !announced && !altar.known && !inEnd) return Cycle.Unknown
+    private fun standing(now: Tick, eyesMoved: Boolean): Phase {
+        if (dragons.isEmpty() && !announced && !altar.known && !inEnd) return Phase.Unknown
         if (dragons.isNotEmpty() || announced) {
             summonedAt = null
-            return Cycle.Fighting(dragons.values.toList())
+            return Phase.Fighting
         }
         if (altar.known) {
             checkEyes(now, eyesMoved)
-            val site = deathSite ?: altar.beacon?.let { (x, y, z) -> Vec(x + 0.5, y.toDouble(), z + 0.5) }
+            val site = deathSite ?: altar.beacon?.let { (x, y, z) -> Vec3(x + 0.5, y.toDouble(), z + 0.5) }
             return when {
-                !altar.eggComplete && summonedAt == null -> Cycle.Respawning(
+                !altar.eggComplete && summonedAt == null -> Phase.Respawning(
                     despawnedAt?.let { Known.Value(it + EGG_AFTER_DESPAWN) } ?: chatEgg?.let { Known.Value(it) } ?: Known.Unknown,
                     Known.Value(altar.rebuilt),
                     site?.let { Known.Value(it) } ?: Known.Unknown,
                 )
                 summonedAt != null || !altar.towerStanding -> {
                     val spawns = summonedAt?.let { it + SPAWN_AFTER_SUMMON }
-                        ?: now.takeIf { altar.towerCount > 0 }?.let { it + Ticks(altar.towerCount * DRAIN_TICKS) }
-                    Cycle.Arriving(spawns?.let { Known.Value(it) } ?: Known.Unknown, Known.Value(altar.drained))
+                        ?: now.takeIf { altar.towerCount > 0 }?.let { it + TickSpan(altar.towerCount * DRAIN_TICKS) }
+                    Phase.Arriving(spawns?.let { Known.Value(it) } ?: Known.Unknown, Known.Value(altar.drained))
                 }
                 else -> {
                     despawnedAt = null
                     deathSite = null
-                    Cycle.Summoning(altar.eyes, altar.needed)
+                    Phase.Summoning(altar.eyes, altar.needed)
                 }
             }
         }
         val eyes = tabEyes
         return when {
-            tabDragon -> Cycle.Fighting(emptyList())
-            tabEgg -> Cycle.Respawning(chatEgg?.let { Known.Value(it) } ?: Known.Unknown, Known.Unknown, Known.Unknown)
-            eyes != null -> Cycle.Summoning(eyes.first, eyes.second)
-            else -> Cycle.Unknown
+            tabDragon -> Phase.Fighting
+            tabEgg -> Phase.Respawning(chatEgg?.let { Known.Value(it) } ?: Known.Unknown, Known.Unknown, Known.Unknown)
+            eyes != null -> Phase.Summoning(eyes.first, eyes.second)
+            else -> Phase.Unknown
         }
     }
 
@@ -448,18 +505,26 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
         val world = altar.eyes to altar.needed
         if (tab == world || now - eyesChanged < SETTLE || now - tabChanged < SETTLE || told == tab) return
         told = tab
-        count(Diagnostic.EYES_DISAGREED)
+        count(Unread.EyesDisagreed)
     }
 
-    private fun events(was: Cycle, summoned: Boolean, placed: Int, removed: Int, now: Tick) {
-        if (altar.known && !summoned && placed > 0) pending += DragonEvent.EyePlaced(now, altar.eyes, altar.needed)
-        if (altar.known && !summoned && removed == 1) pending += DragonEvent.EyeRemoved(now, altar.eyes, altar.needed)
-        val cycle = cycle
-        if (was is Cycle.Unknown || was::class == cycle::class) return
-        when (cycle) {
-            is Cycle.Arriving -> pending += DragonEvent.Summoned(now, cycle.spawns)
-            is Cycle.Respawning -> pending += DragonEvent.EggRespawning(now, cycle.egg)
-            is Cycle.Summoning -> if (was is Cycle.Respawning) pending += DragonEvent.EggSpawned(now)
+    private fun events(was: Phase, summoned: Boolean, placed: Int, removed: Int, now: Tick) {
+        if (altar.known && !summoned && placed > 0) {
+            val eyes = altar.eyes
+            val needed = altar.needed
+            bus.later(bus.eyePlaced) { EyeEvent(now, eyes, needed) }
+        }
+        if (altar.known && !summoned && removed == 1) {
+            val eyes = altar.eyes
+            val needed = altar.needed
+            bus.later(bus.eyeRemoved) { EyeEvent(now, eyes, needed) }
+        }
+        val phase = phase
+        if (was is Phase.Unknown || was::class == phase::class) return
+        when (phase) {
+            is Phase.Arriving -> bus.later(bus.summoned) { SummonedEvent(now, phase.spawns) }
+            is Phase.Respawning -> bus.later(bus.eggRespawning) { EggRespawningEvent(now, phase.egg) }
+            is Phase.Summoning -> if (was is Phase.Respawning) bus.later(bus.eggSpawned) { EggSpawnedEvent(now) }
             else -> Unit
         }
     }
@@ -469,11 +534,13 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
     override fun worldChanged() {
         altar = Altar()
         dragons.clear()
+        attacks.clear()
+        debuffList.clear()
         dead.clear()
         disagreed.clear()
         throws.clear()
         bolts.clear()
-        pending.clear()
+        bus.drop()
         inEnd = false
         tabEyes = null
         tabDragon = false
@@ -491,7 +558,8 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
         despawnedAt = null
         deathSite = null
         told = null
-        cycle = Cycle.Unknown
+        phase = Phase.Unknown
+        generation.fold()
     }
 
     private companion object {
@@ -516,25 +584,24 @@ internal class Dragons(private val clock: Clock) : DragonApi, DragonFeed {
 
         /** @keep After a dragon spawns the boss bar keeps the previous dragon's name and last health for up to 21 ticks, in 27 of
          * 28 spawns. */
-        val BAR_SETTLES = Ticks(25.0)
+        val BAR_SETTLES = TickSpan(25.0)
 
-        val ONE = Ticks(1.0)
-        val DUE = Ticks(5.0)
+        val ONE = TickSpan(1.0)
+        val DUE = TickSpan(5.0)
 
         /** @keep The dragon stops a tick or two after its callout, so an attack with no known length waits this long for the hover. */
-        val UNNAMED_GRACE = Ticks(10.0)
+        val UNNAMED_GRACE = TickSpan(10.0)
 
         val UNNAMED = AttackKind("Unnamed")
-        val UNNAMED_AFTER = Ticks(5.0)
-        val MATCH = Ticks(40.0)
-        val SETTLE = Ticks(60.0)
-        const val WIND_UP_REACH = 8.0
-        val BOLTS = setOf(DragonHazards.LIGHTNING_WIND_UP, DragonHazards.LIGHTNING)
+        val UNNAMED_AFTER = TickSpan(5.0)
+        val MATCH = TickSpan(40.0)
+        val SETTLE = TickSpan(60.0)
+        val BOLTS = setOf(StepKind.LightningWindUp, StepKind.Lightning)
 
         /** @keep Across 28 fights a dead dragon's body stayed 98 or 99 ticks after the de-spawn line for its death animation, the
          * dragon spawned 168 to 170 ticks after the frames emptied, and the egg was whole 198 or 199 ticks after the de-spawn. */
-        val SPAWN_AFTER_SUMMON = Ticks(169.0)
+        val SPAWN_AFTER_SUMMON = TickSpan(169.0)
         const val DRAIN_TICKS = 2.0
-        val EGG_AFTER_DESPAWN = Ticks(199.0)
+        val EGG_AFTER_DESPAWN = TickSpan(199.0)
     }
 }

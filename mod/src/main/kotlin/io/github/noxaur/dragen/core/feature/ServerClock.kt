@@ -1,11 +1,13 @@
 package io.github.noxaur.dragen.core.feature
 
+import io.github.noxaur.dragen.api.TickSpan
 import io.github.noxaur.dragen.core.game.LeftServer
 import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.WorldChanged
+import kotlin.time.DurationUnit
 
 /** @keep A cooldown is read in real milliseconds and runs on the server's ticks, so this clock counts the server's time in
- * milliseconds, stepping with its time packets and running between them at the rate the API's clock measures. */
+ * milliseconds, stepping with its time packets and running between them at the rate the API's clock measures, read as the real time of one tick. */
 class ServerClock(private val feature: Feature) {
     private var arrived: Long? = null
     private var tick = 0L
@@ -15,7 +17,7 @@ class ServerClock(private val feature: Feature) {
     var updates = 0
         private set
 
-    private val rate get() = feature.api.clock.rate.perSecond
+    private val tickMillis get() = feature.api.clock.realTime(TickSpan(1.0)).toDouble(DurationUnit.MILLISECONDS)
 
     init {
         feature.on<ServerTime> { time, now -> record(now, time.gameTime) }
@@ -40,14 +42,13 @@ class ServerClock(private val feature: Feature) {
     fun millis(now: Long): Long {
         val at = arrived ?: return now + shift
         val since = (now - at).coerceIn(0, STALL_MILLIS)
-        return offset + tick * TICK_MILLIS + (since * rate / TICKS_PER_SECOND).toLong()
+        return offset + tick * TICK_MILLIS + (since * TICK_MILLIS / tickMillis).toLong()
     }
 
-    fun wall(span: Long): Long = (span * TICKS_PER_SECOND / rate).toLong()
+    fun wall(span: Long): Long = (span * tickMillis / TICK_MILLIS).toLong()
 
     private companion object {
         const val TICK_MILLIS = 50L
-        const val TICKS_PER_SECOND = 20.0
         const val STALL_MILLIS = 3_000L
     }
 }

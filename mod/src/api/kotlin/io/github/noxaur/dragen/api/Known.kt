@@ -1,14 +1,19 @@
 package io.github.noxaur.dragen.api
 
-public sealed interface Known<out T> {
-    public data class Value<out T>(public val value: T) : Known<T>
+/** @keep A fact the game may not show is known or unknown, and a reader must handle unknown before it can reach the value. This sealed class is the only one in the API and stays at these two cases. */
+public sealed class Known<out T : Any> {
+    public class Value<out T : Any> internal constructor(public val value: T) : Known<T>() {
+        override fun equals(other: Any?): Boolean = other is Value<*> && value == other.value
 
-    public data object Unknown : Known<Nothing>
+        override fun hashCode(): Int = value.hashCode()
+
+        override fun toString(): String = "Known($value)"
+    }
+
+    public data object Unknown : Known<Nothing>()
+
+    public fun orNull(): T? = (this as? Value)?.value
 }
 
 @JvmInline
-public value class Progress(public val fraction: Double) {
-    init {
-        require(fraction in 0.0..1.0) { "Progress is in [0, 1], not $fraction" }
-    }
-}
+public value class Progress internal constructor(public val fraction: Double)

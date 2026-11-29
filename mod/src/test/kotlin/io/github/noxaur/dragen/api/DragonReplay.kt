@@ -1,10 +1,10 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.DragonApi
+import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
 import io.github.noxaur.dragen.api.boss.dragon.DragonFeed
-import io.github.noxaur.dragen.api.boss.dragon.Part
 import io.github.noxaur.dragen.api.boss.dragon.SeenBossBar
 import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
+import io.github.noxaur.dragen.api.boss.dragon.SeenPart
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -18,8 +18,8 @@ import kotlin.io.path.useLines
 
 class DragonRig {
     private var wall = 0L
-    val system = DragenSystem { wall }
-    val api: DragonApi get() = system.api.boss.dragon
+    val system = GameSystem { wall }
+    val api: DragonBoss get() = system.api.boss.dragon
     val feed: DragonFeed get() = system.dragon
 
     fun tick(gameTime: Long) {
@@ -63,13 +63,14 @@ class DragonReplay(private val rig: DragonRig, private val onTick: (tick: Long) 
     private fun entity(id: Int, json: JsonObject) = SeenEntity(
         id,
         json.getValue("entity").jsonPrimitive.content,
-        Vec(json.d("x"), json.d("y"), json.d("z")),
+        Vec3(json.d("x"), json.d("y"), json.d("z")),
         json.d("yaw"),
         json.d("pitch"),
         names[id].orEmpty(),
         json["parts"]?.jsonArray?.map {
             val part = it.jsonObject
-            Part(part.getValue("name").jsonPrimitive.content, Box(Vec(part.d("x"), part.d("y") + part.d("h") / 2, part.d("z")), part.d("w"), part.d("h")))
+            val reach = part.d("w") / 2
+            SeenPart(part.getValue("name").jsonPrimitive.content, Box(Vec3(part.d("x") - reach, part.d("y"), part.d("z") - reach), Vec3(part.d("x") + reach, part.d("y") + part.d("h"), part.d("z") + reach)))
         }.orEmpty(),
     )
 

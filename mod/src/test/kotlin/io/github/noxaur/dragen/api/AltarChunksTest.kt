@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.api
 
 import io.github.noxaur.dragen.api.world.BlockArea
-import io.github.noxaur.dragen.api.boss.dragon.Cycle
+import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
 import io.github.noxaur.dragen.api.boss.dragon.DragonFeed
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,19 +19,21 @@ class AltarChunksTest {
     fun `an unloaded altar is forgotten and read again when its chunk returns`() {
         val rig = DragonRig()
         val feed = rig.feed
-        rig.api.watch()
+        val fight = rig.api.watch()
         feed.tabList(listOf("Area: The End"))
         feed.altar()
         rig.tick(1)
-        val seen = rig.api.cycle
-        assertIs<Cycle.Respawning>(seen, "an altar with its tower and no egg is rebuilding")
+        val seen = assertIs<DragonPhase.Respawning>(fight.phase.orNull(), "an altar with its tower and no egg is rebuilding")
 
         feed.forget(BlockArea(-16, -64, -16, -1, 319, -1))
         rig.tick(2)
-        assertEquals(Cycle.Unknown, rig.api.cycle, "the altar's chunk unloaded, so the API no longer claims to see it")
+        assertEquals(Known.Unknown, fight.phase, "the altar's chunk unloaded, so the API no longer claims to see it")
 
         feed.altar()
         rig.tick(3)
-        assertEquals(seen, rig.api.cycle, "the chunk came back, so the API reads the same altar again")
+        val again = assertIs<DragonPhase.Respawning>(fight.phase.orNull(), "the chunk came back, so the API reads the altar again")
+        assertEquals(seen.eggSpawnTick, again.eggSpawnTick, "the chunk came back, so the API reads the same altar again")
+        assertEquals(seen.rebuildProgress, again.rebuildProgress, "the chunk came back, so the API reads the same altar again")
+        assertEquals(seen.deathSite, again.deathSite, "the chunk came back, so the API reads the same altar again")
     }
 }

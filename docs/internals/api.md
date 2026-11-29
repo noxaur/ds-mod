@@ -8,7 +8,7 @@ A feature reads what the game shows through the API, which folds each source onc
 
 ## A feature reaches the game from one root
 
-A feature reaches every part of the API from one root, each part under the name a reader would guess: the clock beside the bosses, and the dragon under the bosses. A dragon API that also carried the clock was rejected, because a reader looking for the server's rate would have to know which area held it. Each fact has one path, so two paths can't drift apart.
+A feature reaches every part of the API from one root with four areas, each under the name a reader would guess: the clock, the bosses, the world and the diagnostics. The dragon is under the bosses, and the server's rate is under the clock. A dragon API that also carried the clock was rejected, because a reader looking for the server's rate would have to know which area held it. Each fact has one path, so two paths can't drift apart.
 
 ## The API is its own source set in explicit API mode
 
@@ -20,7 +20,7 @@ The features built on the API decide what they need, so the API exposes every fa
 
 ## A fact is shaped so it is hard to misuse
 
-Before a field is added, the question is whether it makes the API easier or harder to misuse. One that could disagree with another field, such as a current dragon beside the cycle that holds it, is left out. One that saves features work and stays hard to misuse goes in. A live dragon is reached only through the fight that holds it, so nothing can read a dragon after it is gone.
+Before a field is added, the question is whether it makes the API easier or harder to misuse. One that could disagree with another field, such as a current dragon beside the phase that holds it, is left out. One that saves features work and stays hard to misuse goes in. Watching returns the fight, and the phase, the dragons and the debuffs are read only from it, so reading them without watching does not compile, and a closed fight reads as unknown and empty. A live dragon is reached only through that fight, so nothing can read a dragon after it is gone.
 
 ## What the API could not see is said, never left empty
 
@@ -32,23 +32,31 @@ Each fact is read from the world when the world shows it, checked against the ta
 
 ## State says what is, and events say what just happened
 
-The cycle and each dragon are state, and a feature turned on mid-fight reads them, because events are never replayed. An event carries the facts of its moment and the dragon's identity, and the dragon as it is now is asked for by that identity, which can say it is gone. A live dragon in each event was rejected because it outlives its dragon, and a frozen copy because a feature that kept one would show old health. All state settles before a tick's events are sent.
+The phase and each dragon are state, and a feature turned on mid-fight reads them, because events are never replayed. An event carries the facts of its moment and the dragon's identity, and the dragon as it is now is asked for by that identity, which can say it is gone. A live dragon in each event was rejected because it outlives its dragon, and a frozen copy because a feature that kept one would show old health. All state settles before a tick's events are sent.
 
 ## Time is the world's game time, counted in ticks
 
 The server times its attacks in ticks, so the API's clock is the client world's game time, which follows the server when it slows. Real time comes from the rate the server actually runs at, measured from its time packets. The rate the client is told was rejected, because dragsim.co can lag without telling it, and a countdown in real seconds would then run fast. Milliseconds were rejected for the API's times, because they drift from the server's ticks. The game has one clock, and only the code that built it can move it, so no reader can.
 
+## A reader sees one rate, in ticks per second
+
+The clock publishes the server's measured ticks per second and keeps the tick rate it comes from to itself. Two names for one rate was rejected, because a reader could not tell which to trust, and a rate counted in fractions of a tick is easy to invert. A length in real time is asked of the clock for a span of ticks and answered at the measured rate. The rate is unknown until the clock has seen enough time packets to measure it.
+
 ## The clock reads the wall time itself
 
-The clock gives the tick now, the rate and the server's ticks per second, and reads the wall time on its own. A rate asked for at a time the reader passed was rejected, because that time could disagree with the one the clock was fed, so a test hands the clock its own time source instead. Converting to milliseconds stays with the cooldowns that read their lengths in real time, so the API keeps to ticks.
+The clock gives the tick now and the server's ticks per second, and reads the wall time on its own. A rate asked for at a time the reader passed was rejected, because that time could disagree with the one the clock was fed, so a test hands the clock its own time source instead. Converting to milliseconds stays with the cooldowns that read their lengths in real time, so the API keeps to ticks.
 
 ## A dragon's behaviour is composed from traits
 
-What a kind of dragon does is a list of traits, each reading what the API saw and adding attacks, hazards or debuffs. The Golden Dragon is the common traits plus its own, so adding it changes no feature. Rules that matched only chat lines were rejected, because a debuff may show only in the world or the action bar. An attack the API has no trait for still arrives, named by its callout, when the dragon stops to cast it.
+What a kind of dragon does is a list of traits, each reading what the API saw and adding attacks, steps, projectiles or debuffs. The Golden Dragon is the common traits plus its own, so adding it changes no feature. Rules that matched only chat lines were rejected, because a debuff may show only in the world or the action bar. An attack the API has no trait for still arrives, named by its callout, when the dragon stops to cast it.
+
+## An attack is a plan of steps, and what flies is a projectile
+
+An attack carries its steps, the ticks at which something is due, and its projectiles, the things in the world. A bolt that hits is a strike, linked to the step it was due at when the API finds one. Hazards, a second object predicted and then landed, were rejected, because a prediction with fields it could not know copied the step and left a feature choosing which to believe. A projectile has an id of the API's own, because the game reuses an entity's id, and its ending is an event. A chat math question is no type: it shows as an attack, its steps and its debuff.
 
 ## A listener can be taken back
 
-A listener for the API's events keeps the API watching the world, so it returns a handle that removes it. A listener that could not be removed was rejected, because the debug overlay, which listens only while it is on, would leave the API scanning for the rest of the session.
+Each kind of event has its own listener method, and a listener keeps the API watching the world, so it returns a subscription that removes it. A listener that could not be removed was rejected, because the debug overlay, which listens only while it is on, would leave the API scanning for the rest of the session. One generic listener over event types was rejected, because it needs inline functions and class literals that cannot grow.
 
 ## The debug overlay reads on the tick
 
@@ -69,6 +77,14 @@ The server warns of no dive, so the API calls one when the dragon falls at least
 ## Places the server does not name are picked by hand
 
 The tab list and sidebar name an area but not the places inside it, such as the Dragon Altar, so those places are boxes picked in the game with the debug build's Zone Picker and kept as constants in the API. A place found from the world, like the altar's frames, was rejected for these, because most of them have no block the API could find.
+
+## The surface uses shapes that can grow, so nothing is an enum, a data class or a sealed family
+
+A kind is a value over its name with the known ones as constants, so a kind the API does not know yet still arrives and breaks no feature. An enum was rejected, because a new entry breaks every exhaustive branch, and a data class, because its copy and component functions fix its fields in order. Sealed families and interfaces a feature could implement were rejected like an enum, so only known-or-unknown is sealed. Default arguments, inline and top-level functions bake today's body into callers. A test fails on each and names the shape to use.
+
+## The surface is a promise, and it says what may change
+
+The checked-in dump is the contract, and a minor release may only add to it: a member, kind, phase, movement, event, overload or area. Removing, renaming or moving anything, changing a kind's name, making a plain value optional, adding a parameter or a third known-or-unknown case waits for a major release, after a warning for one minor and an error for the next. What is marked experimental, a dragon's movement today, may change in a minor.
 
 ## The public surface is written down in a dump
 

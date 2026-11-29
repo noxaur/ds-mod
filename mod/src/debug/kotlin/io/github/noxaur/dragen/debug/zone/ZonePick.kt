@@ -54,11 +54,11 @@ class ZonePick {
 
         fun constant(name: String, area: BlockArea, place: String?): String {
             val title = name.trim()
-            val words = title.replace("'", "").uppercase().replace(Regex("[^A-Z0-9]+"), "_").trim('_')
-            val id = if (words.firstOrNull()?.isLetter() == true) words else "ZONE_$words".trimEnd('_')
+            val words = title.replace("'", "").split(Regex("[^A-Za-z0-9]+")).filter(String::isNotEmpty).joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+            val id = if (words.firstOrNull()?.isLetter() == true) words else "Zone$words"
             val text = title.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
             val where = place?.let { " // $it" }.orEmpty()
-            return "public val $id: Zone = Zone(\"$text\", BlockArea(${area.minX}, ${area.minY}, ${area.minZ}, ${area.maxX}, ${area.maxY}, ${area.maxZ}))$where"
+            return "public val $id: ZoneName = ZoneName(\"$text\")\nZone(ZoneName.$id, BlockArea(${area.minX}, ${area.minY}, ${area.minZ}, ${area.maxX}, ${area.maxY}, ${area.maxZ}))$where"
         }
     }
 }
