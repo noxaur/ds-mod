@@ -208,6 +208,13 @@ tasks.withType<ProcessResources>().configureEach {
     filesMatching("fabric.mod.json") { expand("version" to version, "backend_url" to backend, "website_url" to website) }
 }
 
+tasks.processResources {
+    from("../catalog") {
+        include("*.json")
+        into("assets/dragen/catalog")
+    }
+}
+
 tasks.jar {
     from(api.output)
     from("../LICENSE", "NOTICE")

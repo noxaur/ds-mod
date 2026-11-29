@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.core.feature
 import io.github.noxaur.dragen.api.GameApi
 import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.core.capture.Feeds
+import io.github.noxaur.dragen.core.catalog.Catalog
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -44,6 +45,7 @@ class Game(
     private val features: List<Feature>,
     val metrics: Metrics = Metrics(),
     private val worker: Executor = BACKGROUND,
+    readCatalog: () -> Catalog = Catalog::bundled,
     private val connected: () -> Boolean = { true },
 ) {
     private val dragSimOnly = features.firstOrNull { it.id == DragSimOnly.ID }
@@ -83,6 +85,9 @@ class Game(
     val api: GameApi get() = system.api
 
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
+
+    var catalog = Catalog.EMPTY
+        private set
 
     var tap: ((time: Long, event: GameEvent) -> Unit)? = null
 
@@ -133,6 +138,19 @@ class Game(
             it.worker = { work -> worker.execute(work) }
             it.handBack = { done -> finished.add(done) }
             it.api = api
+        }
+        worker.execute {
+            val read = try {
+                Result.success(readCatalog())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            finished.add {
+                read.fold({ loaded ->
+                    catalog = loaded
+                    for (skipped in loaded.skipped) metrics.fail("catalog", skipped)
+                }) { metrics.fail("catalog", it as Exception) }
+            }
         }
     }
 
