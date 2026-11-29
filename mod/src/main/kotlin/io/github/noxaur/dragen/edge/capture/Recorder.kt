@@ -56,6 +56,10 @@ object Recorder {
         session?.packet(packet)
     }
 
+    fun onSent(packet: Packet<*>) {
+        session?.sent(packet)
+    }
+
     fun onInput(client: Minecraft, type: String) {
         session?.input(client, RawRecord.of(type))
     }

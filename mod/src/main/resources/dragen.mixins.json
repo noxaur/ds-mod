@@ -7,6 +7,7 @@
     "CameraMixin",
     "ClickCapMixin",
     "CaptureInputMixin",
+    "CaptureSentMixin",
     "CapturePacketsMixin",
     "ChatComponentAccessor",
     "ChestScreenMixin",

@@ -9,6 +9,7 @@ import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.BlockBroken
 import io.github.noxaur.dragen.core.game.BlockCracked
 import io.github.noxaur.dragen.core.game.Breaker
+import io.github.noxaur.dragen.core.game.PingMeasured
 import io.github.noxaur.dragen.core.game.blockKey
 import io.github.noxaur.dragen.core.heart.Breaks
 import io.github.noxaur.dragen.core.text.Role
@@ -40,9 +41,13 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     private val digs by feature.world { HashMap<Long, Dig>() }
     private val learned by feature.session { HashMap<String, Int>() }
 
+    var ping: Long? by feature.session { null }
+        private set
+
     init {
         feature.on<BlockCracked> { crack, now -> cracked(crack, now) }
         feature.on<BlockBroken> { block, now -> if (block.by == Breaker.PLAYER) broke(block, now) }
+        feature.on<PingMeasured> { measured, _ -> ping = measured.millis }
     }
 
     private fun cracked(crack: BlockCracked, now: Long) {
