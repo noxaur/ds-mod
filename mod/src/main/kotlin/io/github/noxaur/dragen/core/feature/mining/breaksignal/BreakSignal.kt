@@ -16,8 +16,8 @@ import kotlin.math.roundToInt
 
 /** @keep The server counts a dig from when the player's start reaches it, and a move to the next block reaches it after
  * the same trip, so the one-way trip cancels and ping takes no part. In a capture of 4-tick digs, a move 200 ms or more
- * after the start lost 1 break in 206, and one within 100 ms ended most digs. The offset's default tick covers a move
- * that reaches the server on the break's own tick. */
+ * after the start lost 1 break in 206, and one within 100 ms ended most digs. The margin is the tick a move needs when it
+ * reaches the server on the break's own tick, and in a second capture moves 100 ms after the signal without it lost 1 in 38. */
 class BreakSignal(config: DragenConfig) : HasFeature {
     override val feature = Feature(
         config, "break-signal", Area.ANYWHERE, Store.GENERAL,
@@ -28,7 +28,6 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     val digging = feature.color("breakSignalDigging", "Digging", "Pick the box's color while the server still digs.", Role.WARNING.argb())
     val broken = feature.color("breakSignalBroken", "Broken", "Pick the box's color once the server has broken the block.", Role.GOOD.argb())
     val sound = feature.switch("breakSignalSound", "Sound", "Also play a sound when the server breaks the block.", default = false)
-    val offset = feature.number("breakSignalOffset", "Offset", "Move the change later, or earlier if negative.", 50f, -200f..300f, step = 10f, unit = "ms")
 
     private val clock = ServerClock(feature)
 
@@ -63,18 +62,17 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     }
 
     /** @keep A dig of up to 10 ticks shows each tick's stage once, as `10 * tick / ticks` rounded down, so the stages name the
-     * count. A longer one repeats stages, and a stage missed between two client ticks breaks the pattern, so both are timed. */
-    private fun ticks(stages: List<Int>): Int? {
-        val count = stages.size
-        if (count >= STAGES) return null
-        return count.takeIf { stages.indices.all { stages[it] == STAGES * it / count } }
+     * count. In a capture the last stage came in the same client tick as the break and was never seen, so 0, 2 and 5 were a
+     * 4-tick dig. A longer dig repeats stages, and a stage missed in the middle breaks the pattern, so both are timed. */
+    private fun ticks(stages: List<Int>): Int? = if (stages.size >= STAGES) null else listOf(stages.size + 1, stages.size).firstOrNull { count ->
+        count <= STAGES && stages.indices.all { stages[it] == STAGES * it / count }
     }
 
     /** @keep A block dug before in this session takes the ticks its last full dig took, which covers the tool, perks and
      * abilities the server applied. Otherwise the wiki's formula needs the player's Mining Speed. */
     fun brokenAt(block: String, started: Long): Long? {
         val ticks = learned[block] ?: formula(block) ?: return null
-        return started + clock.wall(ticks * TICK_MILLIS) + offset.value.toLong()
+        return started + clock.wall(ticks * TICK_MILLIS) + MARGIN_MILLIS
     }
 
     private fun formula(block: String): Int? {
@@ -86,6 +84,7 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     private companion object {
         const val SPEED = "Mining Speed"
         const val TICK_MILLIS = 50L
+        const val MARGIN_MILLIS = 50L
         const val STAGES = 10
         const val FORGET_MILLIS = 15_000L
     }

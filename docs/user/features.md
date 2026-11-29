@@ -219,7 +219,6 @@ It works with no setup. The first time you dig each kind of block, the mod watch
 | Digging | The tint's color while the server is still digging |
 | Broken | The tint's color once the server has broken the block |
 | Sound | Also plays a sound the moment the server breaks the block |
-| Offset | Moves the color change later, or earlier if negative. The default 50 ms is one server tick, since a move that reaches the server in the same tick as the break stops the dig |
 
 ### Forge Craft
 
