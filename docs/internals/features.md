@@ -50,6 +50,10 @@ Minecraft draws a menu packet on the next frame, and a copy read only on the tic
 
 dragsim.co writes 0 for every latency in the tab list, and nothing the client already sends gives a round trip while the player stands still. So the mod sends the game's own ping request once a second, and only while Ping is shown. TPS is the ticks the server's clock advanced over the last ten seconds, because one packet's interval would swing with every network jitter.
 
+## Break Signal learns a dig's length from the server's cracks
+
+The server breaks a block a set number of ticks after the dig's start reaches it, so the signal is the start plus those ticks, and ping cancels out. The count comes from the crack stage the server sends each tick, learned from the player's last full dig of that block. The Mining Speed formula alone was rejected, because the default tab list doesn't show Mining Speed, so the first try showed nothing.
+
 ## The mod says that a line was hidden, not the feature
 
 A player did not ask for a server line to go missing, so the first time a feature that is on by default hides one, the player is told where its switch is. The mod sends that notice itself. Each feature writing it was rejected, because only prose asked for it and a new feature could skip it.

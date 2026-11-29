@@ -212,7 +212,7 @@ The first time, scroll through every tier once so the mod can read them, and it 
 
 While you hold down attack on a block, it is filled with a see-through tint in the Digging color. The tint turns to the Broken color the moment the server has broken the block, which is before your screen shows the break. That is your cue to move to the next block, and with high ping it saves you the wait. It only shows you when to move. It never mines or clicks for you.
 
-The timing comes from the block's strength, your Mining Speed and the server's TPS. Open the Dragon Sim Menu once with your mining tool held, so the mod knows your Mining Speed, or show Mining Speed in your tab list. Blocks the mod doesn't know the strength of, such as Ender Nodes, get no tint.
+It works with no setup. The first time you dig each kind of block, the mod watches the server's cracks on it and learns how many ticks it takes, so the signal is right from the next block on. That count already includes your tool, perks and abilities. If you dig a new kind of block and the mod knows your Mining Speed, from the Dragon Sim Menu or your tab list, it times that first block from the wiki's formula. Otherwise the tint stays in the Digging color until the mod has seen one break.
 
 | Setting | What it does |
 | --- | --- |

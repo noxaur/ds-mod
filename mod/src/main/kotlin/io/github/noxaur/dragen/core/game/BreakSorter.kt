@@ -35,10 +35,10 @@ class BreakSorter {
     }
 
     private fun sort(): List<BlockBroken> {
-        val own = broken.filter { key(it.x, it.y, it.z) in dug }
+        val own = broken.filter { blockKey(it.x, it.y, it.z) in dug }
         return broken.map { block ->
             when {
-                key(block.x, block.y, block.z) in dug -> block.copy(by = Breaker.PLAYER)
+                blockKey(block.x, block.y, block.z) in dug -> block.copy(by = Breaker.PLAYER)
                 own.any { near(block, it.x, it.y, it.z) } || used.values.any { near(block, it.x, it.y, it.z) } -> block.copy(by = Breaker.WITH_PLAYER)
                 else -> block
             }
@@ -46,7 +46,7 @@ class BreakSorter {
     }
 
     private fun mark(spots: HashMap<Long, Spot>, x: Int, y: Int, z: Int) {
-        spots.getOrPut(key(x, y, z)) { Spot(x, y, z, tick) }.tick = tick
+        spots.getOrPut(blockKey(x, y, z)) { Spot(x, y, z, tick) }.tick = tick
     }
 
     private fun forget(spots: HashMap<Long, Spot>) {
@@ -60,5 +60,6 @@ class BreakSorter {
         return dx * dx + dy * dy + dz * dz <= NEAR_SQUARED
     }
 
-    private fun key(x: Int, y: Int, z: Int) = ((x.toLong() and 0x3FFFFFF) shl 38) or ((z.toLong() and 0x3FFFFFF) shl 12) or (y.toLong() and 0xFFF)
 }
+
+fun blockKey(x: Int, y: Int, z: Int) = ((x.toLong() and 0x3FFFFFF) shl 38) or ((z.toLong() and 0x3FFFFFF) shl 12) or (y.toLong() and 0xFFF)

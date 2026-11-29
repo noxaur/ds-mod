@@ -11,6 +11,7 @@ import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.game.ActionBar
 import io.github.noxaur.dragen.core.game.BlockBroken
+import io.github.noxaur.dragen.core.game.BlockCracked
 import io.github.noxaur.dragen.core.game.Breaker
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.ContainerOpened
@@ -147,6 +148,7 @@ class FeatureReplayTest {
         is FrameRate -> "(frame rate) ${event.fps} fps"
         is SlotChanged -> "(slot ${event.slot}) " + (event.item?.let { "${it.count} x ${name(it)}" } ?: "emptied")
         is SlotClicked -> "(you clicked slot ${event.slot})"
+        is BlockCracked -> "(cracked) ${event.block} at ${event.x}, ${event.y}, ${event.z} to stage ${event.stage}"
         is BlockBroken -> "(broken) ${event.block} at ${event.x}, ${event.y}, ${event.z} " + when (event.by) {
             Breaker.PLAYER -> "by you"
             Breaker.WITH_PLAYER -> "with your break"

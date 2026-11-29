@@ -6,12 +6,18 @@ import io.github.noxaur.dragen.core.feature.Feature
 import io.github.noxaur.dragen.core.feature.HasFeature
 import io.github.noxaur.dragen.core.feature.ServerClock
 import io.github.noxaur.dragen.core.game.Area
+import io.github.noxaur.dragen.core.game.BlockBroken
+import io.github.noxaur.dragen.core.game.BlockCracked
+import io.github.noxaur.dragen.core.game.Breaker
+import io.github.noxaur.dragen.core.game.blockKey
 import io.github.noxaur.dragen.core.heart.Breaks
 import io.github.noxaur.dragen.core.text.Role
+import kotlin.math.roundToInt
 
 /** @keep The server counts a dig from when the player's start reaches it, and a move to the next block reaches it after
- * the same trip, so the one-way trip cancels and ping takes no part. The offset's default tick covers a move that
- * reaches the server on the break's own tick, which ends the dig before the break. */
+ * the same trip, so the one-way trip cancels and ping takes no part. In a capture of 4-tick digs, a move 200 ms or more
+ * after the start lost 1 break in 206, and one within 100 ms ended most digs. The offset's default tick covers a move
+ * that reaches the server on the break's own tick. */
 class BreakSignal(config: DragenConfig) : HasFeature {
     override val feature = Feature(
         config, "break-signal", Area.ANYWHERE, Store.GENERAL,
@@ -22,18 +28,65 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     val digging = feature.color("breakSignalDigging", "Digging", "Pick the box's color while the server still digs.", Role.WARNING.argb())
     val broken = feature.color("breakSignalBroken", "Broken", "Pick the box's color once the server has broken the block.", Role.GOOD.argb())
     val sound = feature.switch("breakSignalSound", "Sound", "Also play a sound when the server breaks the block.", default = false)
-    val offset = feature.number("breakSignalOffset", "Offset", "Move the change later, or earlier if negative.", 50f, -200f..300f, step = 10f, unit = " ms")
+    val offset = feature.number("breakSignalOffset", "Offset", "Move the change later, or earlier if negative.", 50f, -200f..300f, step = 10f, unit = "ms")
 
     private val clock = ServerClock(feature)
 
+    private class Dig(val block: String, val at: Long) {
+        val stages = ArrayList<Int>()
+    }
+
+    /** @keep A player who moves on before the break sees it on the next block, so two digs can be open at once. */
+    private val digs by feature.world { HashMap<Long, Dig>() }
+    private val learned by feature.session { HashMap<String, Int>() }
+
+    init {
+        feature.on<BlockCracked> { crack, now -> cracked(crack, now) }
+        feature.on<BlockBroken> { block, now -> if (block.by == Breaker.PLAYER) broke(block, now) }
+    }
+
+    private fun cracked(crack: BlockCracked, now: Long) {
+        val key = blockKey(crack.x, crack.y, crack.z)
+        val dig = digs[key]
+        if (crack.stage == 0 || dig == null) {
+            digs.values.removeIf { now - it.at > FORGET_MILLIS }
+            digs[key] = Dig(crack.block, now).also { it.stages += crack.stage }
+        } else if (crack.stage > dig.stages.last()) {
+            dig.stages += crack.stage
+        }
+    }
+
+    private fun broke(block: BlockBroken, now: Long) {
+        val dig = digs.remove(blockKey(block.x, block.y, block.z)) ?: return
+        if (dig.stages.first() != 0) return
+        learned[dig.block] = ticks(dig.stages) ?: ((now - dig.at).toDouble() / clock.wall(TICK_MILLIS) + 1).roundToInt()
+    }
+
+    /** @keep A dig of up to 10 ticks shows each tick's stage once, as `10 * tick / ticks` rounded down, so the stages name the
+     * count. A longer one repeats stages, and a stage missed between two client ticks breaks the pattern, so both are timed. */
+    private fun ticks(stages: List<Int>): Int? {
+        val count = stages.size
+        if (count >= STAGES) return null
+        return count.takeIf { stages.indices.all { stages[it] == STAGES * it / count } }
+    }
+
+    /** @keep A block dug before in this session takes the ticks its last full dig took, which covers the tool, perks and
+     * abilities the server applied. Otherwise the wiki's formula needs the player's Mining Speed. */
     fun brokenAt(block: String, started: Long): Long? {
+        val ticks = learned[block] ?: formula(block) ?: return null
+        return started + clock.wall(ticks * TICK_MILLIS) + offset.value.toLong()
+    }
+
+    private fun formula(block: String): Int? {
         val strength = Breaks.strength(block) ?: return null
         val speed = feature.player.stats[SPEED]?.value ?: return null
-        return started + clock.wall(Breaks.serverTicks(strength, speed) * TICK_MILLIS) + offset.value.toLong()
+        return Breaks.serverTicks(strength, speed)
     }
 
     private companion object {
         const val SPEED = "Mining Speed"
         const val TICK_MILLIS = 50L
+        const val STAGES = 10
+        const val FORGET_MILLIS = 15_000L
     }
 }

@@ -95,3 +95,9 @@ data class FrameRate(val fps: Int) : FeatureEvent
 data class BlockBroken(val block: String, val x: Int, val y: Int, val z: Int, val tick: Long, val by: Breaker) : FeatureEvent
 
 enum class Breaker { PLAYER, WITH_PLAYER, OTHER }
+
+/** @keep dragsim.co sends the player the crack stage of the block they dig on each server tick of the dig, as 0, 2, 5 and 7 for a 4-tick
+ * dig in a capture, and the block breaks on the tick after the last. */
+@Serializable
+@SerialName("crack")
+data class BlockCracked(val block: String, val x: Int, val y: Int, val z: Int, val stage: Int) : FeatureEvent
