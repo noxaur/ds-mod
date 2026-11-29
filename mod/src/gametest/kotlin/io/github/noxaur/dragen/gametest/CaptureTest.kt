@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.gametest
 import io.github.noxaur.dragen.core.capture.RawRecord
 import io.github.noxaur.dragen.core.capture.eventTypes
 import io.github.noxaur.dragen.core.feature.hud.performancestats.PerformanceStats
+import io.github.noxaur.dragen.core.feature.mining.breaksignal.BreakSignal
 import io.github.noxaur.dragen.debug.DragenDebug
 import io.github.noxaur.dragen.edge.DragenClient
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
@@ -11,6 +12,7 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundTabListPacket
 import net.minecraft.world.item.MapItem
+import net.minecraft.world.phys.BlockHitResult
 import org.lwjgl.glfw.GLFW
 import java.nio.file.Path
 import kotlin.io.path.readLines
@@ -44,6 +46,9 @@ class CaptureTest : FabricClientGameTest {
         "breaking" to "\"progress\":5",
         "levelevent" to "\"block\":\"minecraft:end_stone\"",
         "digging" to "\"destroying\":true",
+        "action" to "\"action\":\"START_DESTROY_BLOCK\"",
+        "look" to "\"yaw\":",
+        "crack" to "\"stage\":3",
         "broken" to "\"block\":\"minecraft:obsidian\"",
         "tablist" to "\"rows\"",
         "tabheader" to "dragsim.co",
@@ -89,7 +94,10 @@ class CaptureTest : FabricClientGameTest {
                 "execute at @a run setblock ~3 ~ ~3 minecraft:stone_button[face=floor]",
             ).forEach(world.server::runCommand)
             context.waitTicks(40)
-            context.runOnClient<Nothing> { DragenClient.feature<PerformanceStats>().feature.enabled = true }
+            context.runOnClient<Nothing> {
+                DragenClient.feature<PerformanceStats>().feature.enabled = true
+                DragenClient.feature<BreakSignal>().feature.enabled = true
+            }
             file = context.computeOnClient<Path, Nothing> { DragenDebug.toggleCapture(it)!! }
             context.enterTheEnd()
             listOf(
@@ -152,7 +160,12 @@ class CaptureTest : FabricClientGameTest {
             world.server.runCommand("gamemode survival @a")
             world.server.runCommand("execute as @a at @s anchored eyes positioned ^ ^ ^2 run setblock ~ ~ ~ minecraft:obsidian")
             context.waitTicks(2)
-            context.input.holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_LEFT, 10)
+            context.input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT)
+            context.waitTicks(3)
+            val dug = context.computeOnClient<BlockHitResult, Nothing> { it.hitResult as BlockHitResult }.blockPos
+            world.server.runOnServer<Nothing> { it.player.level().destroyBlockProgress(-7, dug, 3) }
+            context.waitTicks(7)
+            context.input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT)
             // @keep dragsim.co shows a mined block as bedrock, so the block the player was digging becomes it.
             world.server.runCommand("execute as @a at @s anchored eyes positioned ^ ^ ^2 run setblock ~ ~ ~ minecraft:bedrock")
             world.server.runCommand("execute at @a run setblock ~5 ~ ~ minecraft:bedrock")
@@ -163,6 +176,7 @@ class CaptureTest : FabricClientGameTest {
             context.input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT)
             world.server.runCommand("execute as @a at @s anchored eyes positioned ^ ^ ^2 run setblock ~ ~1 ~ minecraft:bedrock")
             context.waitTicks(2)
+            context.runOnClient<Nothing> { it.player!!.yRot += 10f }
             world.server.runOnServer<Nothing> { it.playerList.broadcastAll(ClientboundTabListPacket(Component.literal("Dragon Sim"), Component.literal("dragsim.co"))) }
             context.waitTicks(40)
             world.server.runCommand("execute in minecraft:the_nether run tp @a 0 100 0")
@@ -173,7 +187,10 @@ class CaptureTest : FabricClientGameTest {
         var said: String? = null
         context.runOnClient<Nothing> { client -> DragenDebug.toggleCapture(client) { said = it } }
         context.waitFor { said != null }
-        context.runOnClient<Nothing> { DragenClient.feature<PerformanceStats>().feature.enabled = false }
+        context.runOnClient<Nothing> {
+            DragenClient.feature<PerformanceStats>().feature.enabled = false
+            DragenClient.feature<BreakSignal>().feature.enabled = false
+        }
         check(said == "Capture saved: $file") { "The capture ended with '$said'" }
 
         val events = file.readLines().map { Json.parseToJsonElement(it).jsonObject }
