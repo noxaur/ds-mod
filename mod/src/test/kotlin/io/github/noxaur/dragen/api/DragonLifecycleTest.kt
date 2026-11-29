@@ -6,6 +6,7 @@ import io.github.noxaur.dragen.api.boss.ProjectileEvent
 import io.github.noxaur.dragen.api.boss.StepEvent
 import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
 import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
+import io.github.noxaur.dragen.api.world.Zone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -80,13 +81,15 @@ class DragonLifecycleTest {
     }
 
     @Test
-    fun `a reader cannot change an attack's steps`() {
+    fun `a reader cannot change a list the API hands out`() {
         rig.api.watch()
         tick(1, dragon())
         feed.chat("[BOSS] Protector Dragon: I call upon the god of thunder")
         tick(2, dragon())
         val steps = started.single().attack.steps as MutableList<AttackStep>
         assertFailsWith<UnsupportedOperationException> { steps.clear() }
+        val zones = rig.system.api.world.zones as MutableList<Zone>
+        assertFailsWith<UnsupportedOperationException> { zones.removeAt(0) }
     }
 
     @Test

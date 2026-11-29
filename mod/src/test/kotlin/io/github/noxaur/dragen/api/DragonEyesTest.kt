@@ -116,6 +116,26 @@ class DragonEyesTest {
         assertEquals(SELF to EyeKind.GoldenEye, summoning().eyes.single().let { it.placer.orNull()?.name to it.kind.orNull() })
     }
 
+    @Test
+    fun `an eye taken while nothing watched is not told when the watch reopens`() {
+        val quiet = DragonRig()
+        val gone = ArrayList<EyeEvent>()
+        val fight = quiet.api.watch()
+        quiet.feed.wanted
+        fun frames(taken: Boolean) = RING.forEachIndexed { i, (x, z) -> quiet.feed.block(x, Y, z, "minecraft:end_portal_frame[eye=${i == 0 && !taken}]") }
+        frames(taken = false)
+        quiet.tick(1)
+        fight.close()
+        quiet.feed.wanted
+        quiet.tick(2)
+        quiet.api.watch()
+        quiet.api.events.onEyeRemoved { gone += it }
+        quiet.feed.wanted
+        frames(taken = true)
+        quiet.tick(3)
+        assertEquals(emptyList(), gone)
+    }
+
     private companion object {
         const val SELF = "Alex"
         const val OTHER = "Steve"

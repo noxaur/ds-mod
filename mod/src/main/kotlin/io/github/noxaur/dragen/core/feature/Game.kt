@@ -189,7 +189,6 @@ class Game(
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
             is ServerTime -> true.also { system.clock.time(event.gameTime) }
             WorldChanged, LeftServer -> true.also {
-                system.clock.clear()
                 worlds++
                 lastTab = null
                 lastSidebar = null
@@ -232,6 +231,7 @@ class Game(
                 if (feature.id !in hidden.value.told) tellHidden(feature)
             }
         }
+        if (event == WorldChanged || event == LeftServer) system.clock.clear()
         return shown
     }
 

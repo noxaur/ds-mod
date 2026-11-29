@@ -22,7 +22,7 @@ class FixtureLeakTest {
     fun `no fixture holds a player name from a capture on this machine`() {
         val captures = Path.of("run/dragen/captures").takeIf { it.exists() }?.listDirectoryEntries("*.jsonl").orEmpty()
         val names = PlayerNames.of(*captures.toTypedArray())
-        val leaks = Files.walk(Path.of("src/test/resources/features")).asSequence().filter { it.isRegularFile() }.flatMap { file ->
+        val leaks = fixtureDirs.asSequence().flatMap { Files.walk(it).asSequence() }.filter { it.isRegularFile() }.flatMap { file ->
             val found = PlayerNames.leaked(names, file.readText())
             found.map { "${file.invariantSeparatorsPathString}: holds the player name $it. Replace it with Player1, Player2 and so on." }
         }.toList()
@@ -31,7 +31,7 @@ class FixtureLeakTest {
 
     @Test
     fun `every name a fixture holds where a player's name stands is an alias`() {
-        val fixtures = Files.walk(Path.of("src/test/resources/features")).asSequence().filter { it.toString().endsWith(".jsonl") }.toList()
+        val fixtures = fixtureDirs.asSequence().flatMap { Files.walk(it).asSequence() }.filter { it.toString().endsWith(".jsonl") }.toList()
         val reformatted = fixtures.flatMap { file ->
             file.readLines().withIndex().filter { (_, line) ->
                 line.substringAfter("\"type\":\"", "").substringBefore('"') != Json.parseToJsonElement(line).jsonObject["type"]?.jsonPrimitive?.content
@@ -46,4 +46,6 @@ class FixtureLeakTest {
         }
         assertEquals(emptyList(), leaks, leaks.joinToString("\n", postfix = "\n"))
     }
+
+    private val fixtureDirs = listOf(Path.of("src/test/resources/features"), Path.of("src/test/resources/api"))
 }

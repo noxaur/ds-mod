@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.api.world
 
 import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.frozen
 import kotlin.math.hypot
 
 public class BlockArea(
@@ -63,5 +64,5 @@ internal object Zones {
     val BRUISER_HIDEOUT = Zone(ZoneName.BruiserHideout, BlockArea(-735, -19, -328, -647, 3, -218))
     val THE_FORGE = Zone(ZoneName.TheForge, BlockArea(-700, 10, -305, -691, 16, -299))
 
-    val all: List<Zone> = listOf(DRAGON_ALTAR, DRACONIC_ALTAR, DRAGONS_DEN_GATE, DRAGONS_DEN_SPAWN, BRUISER_HIDEOUT, THE_FORGE)
+    val all: List<Zone> = listOf(DRAGON_ALTAR, DRACONIC_ALTAR, DRAGONS_DEN_GATE, DRAGONS_DEN_SPAWN, BRUISER_HIDEOUT, THE_FORGE).frozen()
 }

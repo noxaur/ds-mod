@@ -162,10 +162,11 @@ class RedactCaptureTest {
             captureLine(4, chat("[MOD] DragSim: welcome, End")),
             captureLine(5, chat("Warping to End Island on DragSim…")),
             captureLine(6, chat("» End placed a Summoning Eye! (1/8)")),
+            captureLine(7, chat("» [VIP] Island placed a Golden Eye! (2/8)")),
         )
 
         assertEquals(
-            listOf("[MOD] Player3: hello", "Warping to End Island on DragSim…", "» Player2 placed a Summoning Eye! (1/8)"),
+            listOf("[MOD] Player3: hello", "Warping to End Island on DragSim…", "» Player2 placed a Summoning Eye! (1/8)", "» [VIP] Player1 placed a Golden Eye! (2/8)"),
             plains(out).map { it.plain },
         )
         assertTrue("[VIP] Player1" in out[0] && "Player2" in out[0] && "End Island (64)" in out[0], out[0])

@@ -4,6 +4,7 @@ import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.GameClock
 import io.github.noxaur.dragen.api.Generation
 import io.github.noxaur.dragen.api.Known
+import io.github.noxaur.dragen.api.frozen
 import io.github.noxaur.dragen.api.Player
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Counts
@@ -31,7 +32,6 @@ import io.github.noxaur.dragen.api.boss.Strike
 import io.github.noxaur.dragen.api.ticks
 import io.github.noxaur.dragen.api.world.BlockArea
 import kotlin.math.abs
-import java.util.Collections
 
 private val CODES = Regex("§.")
 
@@ -150,8 +150,10 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
         }
 
     /** @keep Once the API stops scanning, what it last saw in the world goes stale, so a dragon that left meanwhile would
-     * still be fought on the next watch. It forgets the world's dragons and what they threw, and the next scan rebuilds them. */
+     * still be fought on the next watch, and an eye taken meanwhile would be told as taken then. It forgets the world's
+     * altar, dragons and what they threw, and the next scan rebuilds them. */
     private fun unseen() {
+        altar = Altar()
         dragons.clear()
         attacks.clear()
         throws.clear()
@@ -328,7 +330,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             val now = forming
             dragon.attack?.let { finish(dragon, it, now) }
             val id = AttackId(nextAttack++)
-            val steps = Collections.unmodifiableList(beats.mapIndexed { index, beat -> AttackStep(id, index, beat.kind, now + beat.after) })
+            val steps = beats.mapIndexed { index, beat -> AttackStep(id, index, beat.kind, now + beat.after) }.frozen()
             val state = AttackState(id, dragon.id, kind, now, lasts?.let { now + it }, steps, generation)
             dragon.attack = state
             attacks[id] = state

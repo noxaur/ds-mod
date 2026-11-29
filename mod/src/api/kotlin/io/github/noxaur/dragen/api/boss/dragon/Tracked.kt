@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.api.boss.dragon
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Generation
 import io.github.noxaur.dragen.api.Known
+import io.github.noxaur.dragen.api.frozen
 import io.github.noxaur.dragen.api.Memo
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickSpan
@@ -43,7 +44,7 @@ internal class AttackState(
     val reached = HashSet<Int>()
 
     fun build(): Attack = Attack(
-        id, boss, kind, start, (ended ?: planned)?.let { Known.Value(it) } ?: Known.Unknown, steps, projectiles.map { it.build() },
+        id, boss, kind, start, (ended ?: planned)?.let { Known.Value(it) } ?: Known.Unknown, steps, projectiles.map { it.build() }.frozen(),
     )
 
     val view = Memo(generation) { build() }
@@ -147,7 +148,7 @@ internal class Tracked(val id: BossId, val entity: Int, val traits: List<Trait>,
 
     fun build(): Dragon = Dragon(
         id, type, health, position, velocity, facing,
-        parts.map { HitBox(DragonPart(it.name), it.box) }, attack?.view?.get(), Course(path.toList(), movement is Hover, velocity, seen, position), movement,
+        parts.map { HitBox(DragonPart(it.name), it.box) }.frozen(), attack?.view?.get(), Course(path.toList(), movement is Hover, velocity, seen, position), movement,
     )
 
     val view = Memo(generation) { build() }
