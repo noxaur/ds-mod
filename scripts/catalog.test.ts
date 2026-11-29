@@ -12,7 +12,7 @@ test("an added entry, field, file or tier passes", () => {
       "Golden Eye": { drops: ["EPIC"], sources: [{ mob: "Zealot" }] },
       "Zombie Talisman": {},
     }),
-    "mobs.json": "{}",
+    "mobs.json": JSON.stringify({ Zealot: { health: 2000 } }),
   };
   assert.deepEqual(breaks(base, head), []);
 });
@@ -33,33 +33,63 @@ test("a renamed field fails as the old name removed", () => {
 
 test("a changed JSON type fails, of a field, of an array's elements and of a file", () => {
   assert.deepEqual(breaks(base, items({ "Summoning Eye": { id: 7, drops: "RARE" }, "Golden Eye": { drops: [{ tier: "EPIC" }] } })), [
-    'items.json: "Summoning Eye".id: string became number',
-    'items.json: "Summoning Eye".drops: array became string',
-    'items.json: "Golden Eye".drops[]: string became object',
+    'items.json: "Summoning Eye".id: number, where the catalog has string',
+    'items.json: "Summoning Eye".drops: string, where the catalog has array',
+    'items.json: "Golden Eye".drops[]: object, where the catalog has string',
   ]);
-  assert.deepEqual(breaks(base, items(["Summoning Eye"])), ["items.json: object became array"]);
+  assert.deepEqual(breaks(base, items(["Summoning Eye"])), ["items.json: an array, where a catalog file is an object of entries"]);
 });
 
-test("a field inside an array's objects keeps its type", () => {
-  const was = items({ "Golden Eye": { sources: [{ mob: "Zealot", chance: 0.01 }] } });
-  assert.deepEqual(breaks(was, items({ "Golden Eye": { sources: [{ mob: "Zealot", chance: "1%" }, { mob: "Bruiser" }] } })), [
-    'items.json: "Golden Eye".sources[].chance: number became string',
+test("a new entry is held to the types the catalog already has", () => {
+  assert.deepEqual(breaks(base, items({ "Summoning Eye": { id: "summoning_eye", drops: ["RARE"] }, "Golden Eye": { drops: ["EPIC"] }, "Zombie Talisman": { drops: 1 } })), [
+    'items.json: "Zombie Talisman".drops: number, where the catalog has array',
   ]);
 });
 
-test("a removed file or one that is no longer JSON fails", () => {
+test("a new field keeps one type across the entries that have it", () => {
+  assert.deepEqual(breaks(base, items({ "Summoning Eye": { id: "summoning_eye", drops: ["RARE"], value: 5 }, "Golden Eye": { drops: ["EPIC"], value: "5" } })), [
+    'items.json: "Golden Eye".value: string, where the catalog has number',
+  ]);
+});
+
+test("a new file must be an object of entries", () => {
+  assert.match(breaks(base, { ...base, "mobs.json": "{" })[0], /^mobs\.json: not JSON, /);
+  assert.deepEqual(breaks(base, { ...base, "mobs.json": JSON.stringify({ Zealot: 2000 }) }), ['mobs.json: "Zealot": a number, where an entry is an object of fields']);
+});
+
+test("a field inside an array's objects or arrays keeps its type and stays", () => {
+  const was = items({ "Golden Eye": { sources: [{ mob: "Zealot", chance: 0.01 }], spots: [[1, 2]] } });
+  assert.deepEqual(breaks(was, items({ "Golden Eye": { sources: [{ mob: "Zealot", chance: "1%" }, { mob: "Bruiser" }], spots: [["1"]] } })), [
+    'items.json: "Golden Eye".sources[].chance: string, where the catalog has number',
+    'items.json: "Golden Eye".spots[][]: string, where the catalog has number',
+  ]);
+  assert.deepEqual(breaks(was, items({ "Golden Eye": { sources: [{}], spots: [[1]] } })), ['items.json: "Golden Eye".sources[].mob: removed', 'items.json: "Golden Eye".sources[].chance: removed']);
+  assert.deepEqual(breaks(was, items({ "Golden Eye": { sources: [], spots: [] } })), []);
+});
+
+test("null is refused, since a field the evidence does not show is left out", () => {
+  assert.deepEqual(breaks(base, items({ "Summoning Eye": { id: "summoning_eye", drops: ["RARE"], rarity: null }, "Golden Eye": { drops: ["EPIC"] } })), [
+    'items.json: "Summoning Eye".rarity: null, where a field the evidence does not show is left out',
+  ]);
+});
+
+test("a removed file fails", () => {
   assert.deepEqual(breaks(base, {}), ["items.json: removed"]);
-  assert.match(breaks(base, { "items.json": "{" })[0], /^items\.json: not JSON, /);
 });
 
-test("a break is allowed only by its exact line with the game change that caused it", () => {
-  const found = ['items.json: "Summoning Eye".id: removed', 'items.json: "Golden Eye".drops: array became string'];
+test("a break is allowed only by an allowance this change adds, with the game change that caused it", () => {
+  const found = ['items.json: "Summoning Eye".id: removed', 'items.json: "Golden Eye".drops: string, where the catalog has array', 'items.json: "Golden Eye".id: removed'];
+  const earlier = { break: 'items.json: "Golden Eye".id: removed', game: "An older change, already merged." };
   assert.deepEqual(
-    unallowed(found, [
-      { break: 'items.json: "Summoning Eye".id: removed', game: "The server dropped item ids from its item data on Dec 1, 2026." },
-      { break: 'items.json: "Golden Eye".drops: array became string', game: " " },
-      { break: 'items.json: "Golden Eye".drops: removed', game: "Another break." },
-    ]),
-    ['items.json: "Golden Eye".drops: array became string'],
+    unallowed(
+      found,
+      [earlier],
+      [
+        earlier,
+        { break: 'items.json: "Summoning Eye".id: removed', game: "The server dropped item ids from its item data on Dec 1, 2026." },
+        { break: 'items.json: "Golden Eye".drops: string, where the catalog has array', game: " " },
+      ],
+    ),
+    ['items.json: "Golden Eye".drops: string, where the catalog has array', 'items.json: "Golden Eye".id: removed'],
   );
 });

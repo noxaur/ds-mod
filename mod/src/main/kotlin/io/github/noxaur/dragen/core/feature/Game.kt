@@ -142,7 +142,12 @@ class Game(
             } catch (e: Exception) {
                 Result.failure(e)
             }
-            finished.add { read.fold({ catalog = it }) { metrics.fail("catalog", it as Exception) } }
+            finished.add {
+                read.fold({ loaded ->
+                    catalog = loaded
+                    for (skipped in loaded.skipped) metrics.fail("catalog", skipped)
+                }) { metrics.fail("catalog", it as Exception) }
+            }
         }
     }
 

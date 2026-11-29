@@ -169,6 +169,8 @@ jobs:
         with:
           install_args: node
       - run: mise run check:catalog
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       - uses: ./.github/actions/time-limit
         with:
           warm: ${{ steps.mise.outputs.cache-hit }}

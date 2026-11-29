@@ -10,13 +10,21 @@ The catalog holds what is known about the game, such as items with their names, 
 
 An item's entry is keyed by its name as a drop line writes it, because that is the one identifier every entry has and the one a drop is looked up by. The server's item id is the more stable name, but the captures show it only for items held in an inventory, so it is a field, filled where a capture showed it and never guessed. A pet is keyed without its level, since a drop names the pet at the level it dropped at.
 
+## Two items with one name share an entry
+
+Because entries are keyed by name, two server items that show the same name share one entry, and its id is then the id of the item the fixtures showed under that name, not every id the name can stand for. No two items in the evidence share a name today. A list of variants was rejected until a fixture shows such a pair, because a field added now would be a guess at its shape.
+
 ## Every entry comes from Dragen's own evidence
 
-Each entry is backed by a committed fixture, and a test fails on an entry that no drop line in the fixtures names. Copying a table from another mod was rejected, because those tables are not Dragen's to copy, and a guessed entry would read as a fact.
+Each entry is backed by a committed fixture, a drop line or an item in an inventory, and a test checks every field it holds against what those fixtures show. Copying a table from another mod was rejected, because those tables are not Dragen's to copy, and a guessed entry would read as a fact.
 
 ## Any release reads any later catalog
 
-The catalog has no version number, so every release must read every catalog after it. A new entry, field or file is always allowed, and a reader skips what it does not know. A field or file is never renamed, removed or given another JSON type, which a check enforces against the branch's base. A version number was rejected, because a release that met a newer one could only refuse it.
+The catalog has no version number, so every release must read every catalog after it. A new entry, field or file is always allowed, and a reader skips what it does not know. A field or file is never renamed, removed or given another JSON type, and a field never takes a new meaning, which only review can see. A check enforces the rest against the branch's base. A version number was rejected, because a release that met a newer one could only refuse it.
+
+## A field has one type, and what is not known is left out
+
+A field has the same JSON type in every entry, so a new entry can't hand an old release a shape it refuses. A value the evidence does not show is left out, never null, since null would be a second type for the field. Recording the types beside the reader was rejected, because the entries already state them, and a second list would drift.
 
 ## Removing an entry is not a break
 
@@ -24,7 +32,11 @@ A reader treats a missing entry as not known, so a catalog without an entry misl
 
 ## A deliberate break names the game change behind it
 
-A shape may change only when the game itself changed in a way that already broke old releases. Such a break is allowed by its exact line from the check, written beside the game change that caused it in a list a person reviews. A marker in the catalog itself was rejected, because the jar would carry it. A skip flag on the commit was rejected, because review would not see it.
+A shape may change only when the game itself changed in a way that already broke old releases. Such a break is allowed by its exact line from the check and the game change that caused it, added to a list a person reviews in the same change as the break. An allowance already on the base allows nothing, so a later break of the same field fails again. A marker in the catalog was rejected, because the jar would carry it, and a flag on the commit because review would not see it.
+
+## The check reads the base CI names and the staged catalog
+
+The check compares the catalog a commit would hold, read from what is staged, with the base. CI names the base: a pull request's base commit, or for a push the commit before it, since a pushed branch is its own merge base. Reading the working copy was rejected, because an unstaged edit could hide a staged break.
 
 ## The jar carries the catalog, built from the one copy
 
@@ -32,7 +44,7 @@ The build copies the catalog into the jar, so the mod knows it offline and with 
 
 ## The catalog loads off the client thread, and a bad one is empty
 
-The game reads the catalog on its background worker and takes the result on the next tick, so loading and checking never cost a frame. Until then, and when the catalog fails to read or to check, the catalog is empty, so every item reads as not known, and the failure is recorded with the mod's other failures. Crashing on a bad catalog was rejected, because a data mistake would stop the game.
+The game reads the catalog on its background worker and takes the result on the next tick, so loading and checking never cost a frame. Until then, or when a file can't be read, the catalog is empty. An entry the reader can't read is skipped alone and reads as not known, and each failure is recorded with the mod's other failures. Dropping the whole catalog for one bad entry was rejected, because one mistake would hide every item, and crashing because it would stop the game.
 
 ## The catalog stays out of the game API for now
 

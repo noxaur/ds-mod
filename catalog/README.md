@@ -15,10 +15,14 @@ One JSON file per kind of thing. Each file is an object whose keys are the entri
 ## Rules
 
 - Only data: names, ids, tiers, numbers, positions. No patterns, formulas or anything that tells the mod what to do.
-- Every entry comes from Dragen's own evidence, a fixture under `mod/src/test/resources/`. Copy nothing from DragSim Utils or any other mod.
+- Every entry comes from Dragen's own evidence, a drop line or an inventory item in a fixture under `mod/src/test/resources/`, and `CatalogTest` checks each field against it. Copy nothing from DragSim Utils or any other mod.
+- A value the evidence does not show is left out. Never write `null`.
+- Two items that show the same name share one entry, and its `id` is the id the fixtures showed under that name.
 - Every Dragen release must read every later catalog, so there is no version number:
   - Adding an entry, a field or a file is always allowed.
+  - A field has the same JSON type in every entry, including new ones.
   - A field or file is never renamed, removed or given another JSON type. Add the new one beside it.
+  - A field never takes a new meaning, even with the same type. The check can't see this, so the reviewer must.
   - Removing an entry is allowed, since a missing entry reads as not known.
-  - A reader ignores fields and files it does not know.
-- `node scripts/catalog.ts` checks the rules against where the branch left `origin/main`, on every commit that touches this folder and in CI. When the game itself changed so that old releases already misread a field, add the check's line and the game change to `scripts/catalog-breaks.json`, where a person reviews it.
+  - A reader ignores fields and files it does not know, and skips an entry it can't read.
+- `node scripts/catalog.ts` checks the staged catalog against the base: where the branch left `origin/main`, or the commit in `BASE`, which CI sets. It runs on every commit that touches this folder and in CI. When the game itself changed so that old releases already misread a field, add the check's line and the game change to `scripts/catalog-breaks.json` in the same change, where a person reviews it. An allowance already on the base allows nothing.

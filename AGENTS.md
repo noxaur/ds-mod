@@ -30,7 +30,7 @@ We can't compromise on these.
 
 ## Catalog
 
-- A catalog change may add entries, fields and files, and never removes, renames or retypes a field or file. `scripts/catalog.ts` enforces it, and `docs/internals/catalog.md` says why.
+- A catalog change may add entries, fields and files, and never removes, renames, retypes or changes the meaning of a field or file. A field has one JSON type in every entry, and an unknown value is left out, never `null`. `scripts/catalog.ts` enforces it, and `docs/internals/catalog.md` says why.
 - Every entry comes from a committed fixture, never from another mod's data.
 
 ## Formal specs

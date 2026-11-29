@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export type Allowed = { break: string; game: string };
@@ -8,86 +7,100 @@ type Fields = Record<string, unknown>;
 
 const kind = (value: unknown) => (value === null ? "null" : Array.isArray(value) ? "array" : typeof value);
 
-function compare(base: unknown, head: unknown, at: string, found: string[]) {
-  if (kind(base) !== kind(head)) {
-    found.push(`${at}: ${kind(base)} became ${kind(head)}`);
-    return;
-  }
-  if (Array.isArray(base) && Array.isArray(head)) {
-    const kinds = new Set(base.map(kind));
-    for (const element of head) {
-      if (kinds.size > 0 && !kinds.has(kind(element))) found.push(`${at}[]: ${[...kinds].join(" or ")} became ${kind(element)}`);
-      else if (kind(element) === "object") {
-        for (const each of base.filter((b) => kind(b) === "object")) compareFields(each as Fields, element as Fields, `${at}[]`, found, false);
-      }
-    }
-    return;
-  }
-  if (kind(base) === "object") compareFields(base as Fields, head as Fields, at, found, true);
+const a = (value: unknown) => (["array", "object"].includes(kind(value)) ? `an ${kind(value)}` : `a ${kind(value)}`);
+
+function walk(value: unknown, at: string, visit: (at: string, value: unknown) => void) {
+  visit(at, value);
+  if (Array.isArray(value)) for (const element of value) walk(element, `${at}[]`, visit);
+  else if (kind(value) === "object") for (const [field, inner] of Object.entries(value as Fields)) walk(inner, `${at}.${field}`, visit);
 }
 
-function compareFields(base: Fields, head: Fields, at: string, found: string[], whole: boolean) {
-  for (const [field, value] of Object.entries(base)) {
-    if (Object.hasOwn(head, field)) compare(value, head[field], `${at}.${field}`, found);
-    else if (whole) found.push(`${at}.${field}: removed`);
+const paths = (entry: unknown) => {
+  const found = new Set<string>();
+  walk(entry, "", (at) => found.add(at));
+  return found;
+};
+
+function entries(file: string, text: string, found: string[]): Fields | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    found.push(`${file}: not JSON, ${(error as Error).message}`);
+    return undefined;
   }
+  if (kind(parsed) !== "object") {
+    found.push(`${file}: ${a(parsed)}, where a catalog file is an object of entries`);
+    return undefined;
+  }
+  const all = parsed as Fields;
+  for (const [name, entry] of Object.entries(all)) {
+    if (kind(entry) !== "object") found.push(`${file}: ${JSON.stringify(name)}: ${a(entry)}, where an entry is an object of fields`);
+  }
+  return Object.fromEntries(Object.entries(all).filter(([, entry]) => kind(entry) === "object"));
 }
 
 export function breaks(base: Record<string, string>, head: Record<string, string>): string[] {
   const found: string[] = [];
-  for (const [file, text] of Object.entries(base)) {
-    if (!Object.hasOwn(head, file)) {
-      found.push(`${file}: removed`);
-      continue;
+  for (const file of Object.keys(base)) if (!Object.hasOwn(head, file)) found.push(`${file}: removed`);
+  for (const [file, text] of Object.entries(head)) {
+    const now = entries(file, text, found);
+    if (now === undefined) continue;
+    const was = Object.hasOwn(base, file) ? (entries(file, base[file], []) ?? {}) : {};
+    const types = new Map<string, string>();
+    for (const entry of Object.values(was)) walk(entry, "", (at, value) => types.set(at, types.get(at) ?? kind(value)));
+    for (const [name, entry] of Object.entries(now)) {
+      walk(entry, "", (at, value) => {
+        const where = `${file}: ${JSON.stringify(name)}${at}`;
+        if (value === null) found.push(`${where}: null, where a field the evidence does not show is left out`);
+        else if (!types.has(at)) types.set(at, kind(value));
+        else if (types.get(at) !== kind(value)) found.push(`${where}: ${kind(value)}, where the catalog has ${types.get(at)}`);
+      });
     }
-    let was: unknown;
-    let now: unknown;
-    try {
-      was = JSON.parse(text);
-      now = JSON.parse(head[file]);
-    } catch (error) {
-      found.push(`${file}: not JSON, ${(error as Error).message}`);
-      continue;
-    }
-    if (kind(was) !== "object" || kind(now) !== "object") {
-      compare(was, now, file, found);
-      continue;
-    }
-    const entries = now as Fields;
-    for (const [name, entry] of Object.entries(was as Fields)) {
-      if (Object.hasOwn(entries, name)) compare(entry, entries[name], `${file}: ${JSON.stringify(name)}`, found);
+    for (const [name, entry] of Object.entries(was)) {
+      if (!Object.hasOwn(now, name)) continue;
+      const kept = paths(now[name]);
+      for (const at of paths(entry)) {
+        const parent = at.slice(0, at.lastIndexOf("."));
+        if (!kept.has(at) && !at.endsWith("[]") && kept.has(parent)) found.push(`${file}: ${JSON.stringify(name)}${at}: removed`);
+      }
     }
   }
   return [...new Set(found)];
 }
 
-export function unallowed(found: string[], allowed: Allowed[]): string[] {
-  const given = new Set(allowed.filter((a) => a.game.trim() !== "").map((a) => a.break));
+export function unallowed(found: string[], before: Allowed[], after: Allowed[]): string[] {
+  const old = new Set(before.map((allowed) => allowed.break));
+  const given = new Set(after.filter((allowed) => allowed.game.trim() !== "" && !old.has(allowed.break)).map((allowed) => allowed.break));
   return found.filter((at) => !given.has(at));
-}
-
-function files(read: (file: string) => string, names: string[]): Record<string, string> {
-  return Object.fromEntries(names.filter((name) => name.endsWith(".json")).map((name) => [name, read(name)]));
 }
 
 function main() {
   const root = join(import.meta.dirname, "..");
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
-  let base: string;
+  let base = process.env.BASE ?? "";
   try {
-    base = git("merge-base", "HEAD", "origin/main").trim();
+    base = base === "" ? git("merge-base", "HEAD", "origin/main").trim() : git("rev-parse", "--verify", `${base}^{commit}`).trim();
   } catch {
-    console.log("catalog/: could not find where this branch left origin/main, so the catalog cannot be checked. Run `git fetch origin main`, or in CI check out the whole history.");
+    console.log(`catalog/: could not find the base ${base || "where this branch left origin/main"}, so the catalog cannot be checked. Run \`git fetch origin main\`, or in CI check out the whole history.`);
     process.exit(1);
   }
-  const listed = git("ls-tree", "--name-only", base, "catalog/").split("\n").filter(Boolean).map((path) => path.slice("catalog/".length));
-  const before = files((name) => git("show", `${base}:catalog/${name}`), listed);
-  const after = files((name) => readFileSync(join(root, "catalog", name), "utf8"), readdirSync(join(root, "catalog")));
-  const allowed = JSON.parse(readFileSync(join(root, "scripts", "catalog-breaks.json"), "utf8")) as Allowed[];
-  const failures = unallowed(breaks(before, after), allowed);
+  const catalog = (listing: string, read: (path: string) => string) =>
+    Object.fromEntries(
+      listing
+        .split("\n")
+        .filter((path) => /^catalog\/[^/]+\.json$/.test(path))
+        .map((path) => [path.slice("catalog/".length), read(path)]),
+    );
+  const breaksFile = "scripts/catalog-breaks.json";
+  const allowances = (text: string) => JSON.parse(text) as Allowed[];
+  const before = catalog(git("ls-tree", "-r", "--name-only", base, "catalog/"), (path) => git("show", `${base}:${path}`));
+  const after = catalog(git("ls-files", "--", "catalog/"), (path) => git("show", `:${path}`));
+  const allowedBefore = git("ls-tree", "--name-only", base, breaksFile).trim() === "" ? [] : allowances(git("show", `${base}:${breaksFile}`));
+  const failures = unallowed(breaks(before, after), allowedBefore, allowances(git("show", `:${breaksFile}`)));
   for (const at of failures) {
     console.log(
-      `catalog/${at}: every Dragen release reads every later catalog, so a file or field that exists is never removed, renamed or given another JSON type. Keep the old one and add the new one beside it. If the game itself changed so that old releases already misread it, add {"break": ${JSON.stringify(at)}, "game": "<what the game changed, and when>"} to scripts/catalog-breaks.json, and a person reviews it.`,
+      `catalog/${at}: every Dragen release reads every later catalog, so a file or field that exists is never removed, renamed or given another JSON type, every entry keeps the types the catalog has, and a field the evidence does not show is left out rather than null. Keep the old field and add the new one beside it. If the game itself changed so that old releases already misread it, add {"break": ${JSON.stringify(at)}, "game": "<what the game changed, and when>"} to ${breaksFile} in this same change, and a person reviews it.`,
     );
   }
   process.exit(failures.length > 0 ? 1 : 0);

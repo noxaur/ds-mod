@@ -63,7 +63,7 @@ Commit the SQL that `generate` writes. When `migrate` says the local database do
 
 ## Checks
 
-`mise run check` runs every project's checks, as CI does. `mise install` points git at `.githooks/`, whose `pre-commit` runs `check:docs` and `check:comments`, and the project checks that the staged change reaches, which `scripts/affected.ts` maps from its paths. Where `flock` exists, every worktree's commit takes one shared lock for the project checks, so parallel commits run them in turn. A failure prints the log and commits nothing. A change to `catalog/` also runs `check:catalog`, which compares it with where the branch left `origin/main` and needs that ref fetched.
+`mise run check` runs every project's checks, as CI does. `mise install` points git at `.githooks/`, whose `pre-commit` runs `check:docs` and `check:comments`, and the project checks that the staged change reaches, which `scripts/affected.ts` maps from its paths. Where `flock` exists, every worktree's commit takes one shared lock for the project checks, so parallel commits run them in turn. A failure prints the log and commits nothing. A change to `catalog/` also runs `check:catalog`, which compares the staged catalog with where the branch left `origin/main`, so that ref must be fetched, or with the commit in `BASE` when it is set.
 
 A pull request's `gametests` jobs run the game tests that its change reaches, against the jars a player installs, split into jobs that run side by side, and `GameTestPick.kt` in `mod/src/debug/` says how a change reaches a test. So run no game test on the user's machine to check a pull request: push it and read the jobs. Each test's time is in the log as `TestClock:`, and a test over 20 seconds fails the run. The beta pipeline runs every game test.
 
