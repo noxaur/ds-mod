@@ -52,10 +52,20 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     }
 
     @Test
-    fun `Reaction Time leads by 4 ticks, 200 ms`() {
-        assertEquals(0, signal.lead)
+    fun `Reaction Time leads by the 10th percentile of the player's reactions once 10 are in, in whole ticks`() {
         signal.reaction.value = true
-        assertEquals(4, signal.lead)
+        repeat(9) { signal.reacted(140) }
+        assertEquals(0, signal.lead)
+        signal.reacted(700)
+        assertEquals(0, signal.lead)
+        signal.reacted(140)
+        assertEquals(2, signal.lead)
+        repeat(10) { signal.reacted(260) }
+        assertEquals(2, signal.lead)
+        repeat(30) { signal.reacted(260) }
+        assertEquals(5, signal.lead)
+        signal.reaction.value = false
+        assertEquals(0, signal.lead)
     }
 
     @Test

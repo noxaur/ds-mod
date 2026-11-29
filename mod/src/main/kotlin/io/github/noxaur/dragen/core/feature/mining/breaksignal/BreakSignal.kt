@@ -29,7 +29,7 @@ class BreakSignal(config: DragenConfig) : HasFeature {
 
     val digging = feature.color("breakSignalDigging", "Digging", "Pick the box's color while the server still digs.", Role.WARNING.argb(FILL_ALPHA))
     val broken = feature.color("breakSignalBroken", "Broken", "Pick the box's color once the server has broken the block.", Role.GOOD.argb(FILL_ALPHA))
-    val reaction = feature.switch("breakSignalReaction", "Reaction Time", "Turn the tint 200 ms early, so a move on sight lands in time.", default = false)
+    val reaction = feature.switch("breakSignalReaction", "Reaction Time", "Turn the tint early by the time you take to react to it.", default = false)
     val sound = feature.switch("breakSignalSound", "Sound", "Also play a sound when the server breaks the block.", default = false)
 
     private val clock = ServerClock(feature)
@@ -85,7 +85,22 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         return (ticks - 2).coerceAtLeast(0) + room()
     }
 
-    val lead: Int get() = if (reaction.value) REACTION_TICKS else 0
+    /** @keep A fixed 200 ms lead was too much: in three captures the player moved 0 to 5 ticks after the tint turned, 2 at the
+     * median. So the lead is the player's own reaction, from the tint turning to the next block's start, measured while the
+     * switch is off too. It takes the 10th percentile in whole ticks, rounded down, since a move a tick early mostly loses
+     * the block, and none until 10 moves are in. A move over 600 ms after the tint was not a reaction to it. */
+    private val reactions by feature.session { ArrayDeque<Long>() }
+
+    val lead: Int get() {
+        if (!reaction.value || reactions.size < MIN_REACTIONS) return 0
+        return (reactions.sorted()[reactions.size / 10] / TICK_MILLIS).toInt()
+    }
+
+    fun reacted(millis: Long) {
+        if (millis !in 0..MAX_REACTION_MILLIS) return
+        reactions.addLast(millis)
+        if (reactions.size > REACTIONS) reactions.removeFirst()
+    }
 
     fun answered(millis: Long) {
         lags.addLast(millis)
@@ -113,6 +128,8 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         const val LAGS = 40
         const val MIN_LAGS = 10
         const val SLACK_MILLIS = 40L
-        const val REACTION_TICKS = 4
+        const val REACTIONS = 40
+        const val MIN_REACTIONS = 10
+        const val MAX_REACTION_MILLIS = 600L
     }
 }

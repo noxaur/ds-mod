@@ -218,7 +218,7 @@ It works with no setup. The first time you dig each kind of block, the mod watch
 | --- | --- |
 | Digging | The tint's color while the server is still digging |
 | Broken | The tint's color once the server has broken the block |
-| Reaction Time | Turns the tint 200 ms early, so a move the moment you see it still lands in time. A move that early loses some blocks |
+| Reaction Time | Turns the tint early by your own reaction time, so a move the moment you see it still lands in time. The mod learns that time from your first 10 moves after the tint turns, and keeps learning while the switch is off |
 | Sound | Also plays a sound the moment the server breaks the block |
 
 ### Forge Craft

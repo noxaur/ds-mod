@@ -53,6 +53,7 @@ object BreakSignals {
     private var sentAt = 0L
     private var dug: Block? = null
     private var done = false
+    private var shownAt = 0L
     private var digging: World.FrameBox? = null
     private var broken: World.FrameBox? = null
     private val now = Cracking()
@@ -66,6 +67,7 @@ object BreakSignals {
         sentAt = System.currentTimeMillis()
         started = ticks + 1
         done = false
+        shownAt = 0L
     }
 
     fun register() {
@@ -82,6 +84,7 @@ object BreakSignals {
             val pos = target
             if (pos != null && !done && (due >= 0 && ticks - started >= due || level.getBlockState(pos).block !== dug)) {
                 done = true
+                if (ticks > started && level.getBlockState(pos).block === dug) shownAt = System.currentTimeMillis()
                 if (settings.sound.value) client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1f))
             }
         }
@@ -90,6 +93,8 @@ object BreakSignals {
 
     private fun aim(level: ClientLevel, at: BlockPos) {
         if (at == target) return
+        if (shownAt > 0L) settings.reacted(System.currentTimeMillis() - shownAt)
+        shownAt = 0L
         val pos = at.immutable()
         val state = level.getBlockState(pos)
         val block = state.block.id
@@ -146,6 +151,7 @@ object BreakSignals {
 
     private fun clear() {
         target = null
+        shownAt = 0L
         bounds = null
         digging = null
         broken = null
