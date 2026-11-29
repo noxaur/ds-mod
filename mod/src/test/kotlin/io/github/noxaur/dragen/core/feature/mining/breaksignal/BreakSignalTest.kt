@@ -36,41 +36,41 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     }
 
     @Test
-    fun `a move is safe from the dig's second to last stage, so 5 of a 4-tick dig and 6 of a 5-tick one`() {
+    fun `a move is safe from the end of the tick N - 2 after the last start, so 2 for a 4-tick dig and 3 for a 5-tick one`() {
         speed("3,000")
-        assertEquals(6, signal.safeStage(obsidian))
+        assertEquals(3, signal.ticksToSafe(obsidian))
         dig(obsidian, 1, 0, 2, 5)
-        assertEquals(5, signal.safeStage(obsidian))
+        assertEquals(2, signal.ticksToSafe(obsidian))
     }
 
     @Test
-    fun `a dig of 2 ticks or fewer is safe from its first crack, and a 20-tick one from stage 9`() {
+    fun `a dig of 2 ticks or fewer is safe from the start, and a 20-tick one after 18`() {
         dig(obsidian, 1, 0, 5)
-        assertEquals(0, signal.safeStage(obsidian))
+        assertEquals(0, signal.ticksToSafe(obsidian))
         dig(obsidian, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, tickMillis = 95)
-        assertEquals(9, signal.safeStage(obsidian))
+        assertEquals(18, signal.ticksToSafe(obsidian))
     }
 
     @Test
     fun `nothing is predicted without Mining Speed or a dig of that block`() {
-        assertNull(signal.safeStage(obsidian))
+        assertNull(signal.ticksToSafe(obsidian))
         speed("3,000")
-        assertNull(signal.safeStage("minecraft:sandstone"))
+        assertNull(signal.ticksToSafe("minecraft:sandstone"))
     }
 
     @Test
     fun `the stages 0, 2, 5 and 7 make 4 ticks whatever Mining Speed says, and 0, 2, 4 and 6 without the last make 5`() {
         speed("1,000")
         dig(obsidian, 1, 0, 2, 5, 7)
-        assertEquals(5, signal.safeStage(obsidian))
+        assertEquals(2, signal.ticksToSafe(obsidian))
         dig("minecraft:crying_obsidian", 2, 0, 2, 4, 6)
-        assertEquals(6, signal.safeStage("minecraft:crying_obsidian"))
+        assertEquals(3, signal.ticksToSafe("minecraft:crying_obsidian"))
     }
 
     @Test
     fun `a dig with a missed stage is timed from its first crack to the break, plus the tick the capture showed it lags`() {
         dig(obsidian, 1, 0, 4, 7)
-        assertEquals(5, signal.safeStage(obsidian))
+        assertEquals(2, signal.ticksToSafe(obsidian))
     }
 
     @Test
@@ -79,8 +79,8 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
         post(BlockCracked(obsidian, 2, 0, 0, 0))
         post(BlockCracked(obsidian, 1, 0, 0, 2), BlockCracked(obsidian, 1, 0, 0, 5))
         post(BlockBroken(obsidian, 2, 0, 0, 0, Breaker.OTHER))
-        assertNull(signal.safeStage(obsidian))
+        assertNull(signal.ticksToSafe(obsidian))
         post(BlockBroken(obsidian, 1, 0, 0, 0, Breaker.PLAYER))
-        assertEquals(5, signal.safeStage(obsidian))
+        assertEquals(2, signal.ticksToSafe(obsidian))
     }
 }

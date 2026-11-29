@@ -9,7 +9,10 @@ import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.SystemMessage
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
+import io.github.noxaur.dragen.edge.capture.Recorder
 import net.minecraft.network.chat.Component
+import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.util.Util
 import net.minecraft.world.entity.EntityEvent
@@ -41,6 +44,11 @@ object Packets {
 
     fun systemChatHandled() {
         shown = true
+    }
+
+    fun sent(packet: Packet<*>) {
+        Recorder.onSent(packet)
+        if (packet is ServerboundPlayerActionPacket) BreakSignals.sent(packet)
     }
 
     fun time(gameTime: Long) {

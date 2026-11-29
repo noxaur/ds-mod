@@ -15,11 +15,11 @@ import io.github.noxaur.dragen.core.heart.Breaks
 import io.github.noxaur.dragen.core.text.Role
 import kotlin.math.roundToInt
 
-/** @keep The server digs one block at a time and sends the player each tick's crack stage of it, so its dig of a block can
- * start ticks after the player's, while it finishes the block before. The crack stream is the server's own clock: in three
- * captures, a move from a 4-tick dig sent 2 or more client ticks after its first crack arrived lost 0 blocks in 123,
- * against 5 in 67 at 1 tick and 11 in 76 at the same tick. That second tick is when the dig's second to last stage
- * arrives, one tick before the break. */
+/** @keep The server starts a dig when the player's start reaches it and breaks the block N ticks later, and a move to the
+ * next block reaches it after the same trip, so ping cancels. The client sends a fresh start for the same block whenever
+ * its held item changes, and dragsim.co rewrites the drill on every break, so the clock restarts at the last start the
+ * client sent. In a capture with send times, a move 3 or more client ticks after the last start of a 4-tick dig lost 0
+ * blocks in 23, and one 1 or 2 ticks after lost 15 in 20. */
 class BreakSignal(config: DragenConfig) : HasFeature {
     override val feature = Feature(
         config, "break-signal", Area.ANYWHERE, Store.GENERAL,
@@ -76,9 +76,9 @@ class BreakSignal(config: DragenConfig) : HasFeature {
 
     /** @keep A block dug before in this session takes the ticks its last full dig took, which covers the tool, perks and
      * abilities the server applied. Otherwise the wiki's formula needs the player's Mining Speed. */
-    fun safeStage(block: String): Int? {
+    fun ticksToSafe(block: String): Int? {
         val ticks = learned[block] ?: formula(block) ?: return null
-        return if (ticks < 2) 0 else STAGES * (ticks - 2) / ticks
+        return (ticks - 2).coerceAtLeast(0)
     }
 
     private fun formula(block: String): Int? {

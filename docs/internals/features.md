@@ -50,9 +50,9 @@ Minecraft draws a menu packet on the next frame, and a copy read only on the tic
 
 dragsim.co writes 0 for every latency in the tab list, and nothing the client already sends gives a round trip while the player stands still. So the mod sends the game's own ping request once a second, and only while Ping is shown. TPS is the ticks the server's clock advanced over the last ten seconds, because one packet's interval would swing with every network jitter.
 
-## Break Signal follows the server's cracks, not a clock
+## Break Signal counts from the last start the client sent
 
-The server digs one block at a time and sends each tick's crack stage, so its dig can start ticks after the player's. A clock from the player's start lost about 1 move in 10, and the server's second to last stage lost none in three captures. The dig's length is learned from the player's last full dig of the block. The Mining Speed formula alone was rejected, because the default tab list doesn't show Mining Speed.
+The server breaks a block N ticks after the player's start reaches it, and a move reaches it after the same trip, so ping cancels. The client sends a fresh start whenever its held item changes, and dragsim.co rewrites the drill on every break, so the count restarts at the last start sent. A clock from the first start lost 1 move in 10, and the last start lost none.
 
 ## The mod says that a line was hidden, not the feature
 
