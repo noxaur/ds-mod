@@ -12,7 +12,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.sounds.SoundEvents
-import net.minecraft.util.Util
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
@@ -43,14 +42,15 @@ object BreakSignals {
     }
 
     private var target: BlockPos? = null
-    private var due = Long.MAX_VALUE
+    private var safe = -1
+    private var dug: Block? = null
+    private var done = false
     private var digging: World.FrameBox? = null
     private var broken: World.FrameBox? = null
-    private var rang = false
     private val now = Cracking()
     private val last = Cracking()
 
-    /** @keep The game sends the start of a dig during the tick, so its end reads the new target within a millisecond of it. */
+    /** @keep The game handles the server's packets at the start of a tick, so its end sees the tick's crack stage. */
     fun register() {
         Ticks.end { client ->
             val level = client.level
@@ -64,6 +64,11 @@ object BreakSignals {
             val self = client.player?.id ?: return@end
             crack(level, self, now)
             crack(level, self, last)
+            val pos = target
+            if (pos != null && !done && (safe >= 0 && now.stage >= safe || level.getBlockState(pos).block !== dug)) {
+                done = true
+                if (settings.sound.value) client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1f))
+            }
         }
         LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register { _, _ -> if (target != null) frame() }
     }
@@ -76,8 +81,9 @@ object BreakSignals {
         val shape = state.getShape(level, pos)
         val bounds = if (shape.isEmpty) AABB(pos) else shape.bounds().move(pos)
         target = pos
-        due = settings.brokenAt(block, Util.getMillis()) ?: Long.MAX_VALUE
-        rang = false
+        safe = settings.safeStage(block) ?: -1
+        dug = state.block
+        done = false
         digging = World.FrameBox(bounds, settings.digging.value, BoxStyle.FILLED, 0f, false, null)
         broken = World.FrameBox(bounds, settings.broken.value, BoxStyle.FILLED, 0f, false, null)
         if (now.pos != null) {
@@ -103,14 +109,7 @@ object BreakSignals {
     private fun frame() {
         val client = Minecraft.getInstance()
         if (client.gui.screen() != null || client.gui.hud.isHidden) return
-        game.metrics.time("breaksignal.frame", Metrics.FRAME) {
-            val done = Util.getMillis() >= due
-            if (done && !rang) {
-                rang = true
-                if (settings.sound.value) client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1f))
-            }
-            (if (done) broken else digging)?.let(World::draw)
-        }
+        game.metrics.time("breaksignal.frame", Metrics.FRAME) { (if (done) broken else digging)?.let(World::draw) }
     }
 
     private fun clear() {
