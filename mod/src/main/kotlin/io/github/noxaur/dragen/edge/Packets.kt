@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos
 import io.github.noxaur.dragen.edge.capture.Recorder
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.util.Util
@@ -49,6 +50,11 @@ object Packets {
     fun sent(packet: Packet<*>) {
         Recorder.onSent(packet)
         if (packet is ServerboundPlayerActionPacket) BreakSignals.sent(packet)
+    }
+
+    fun breaking(packet: ClientboundBlockDestructionPacket) {
+        Recorder.onPacket(packet)
+        BreakSignals.cracked(packet)
     }
 
     fun time(gameTime: Long) {

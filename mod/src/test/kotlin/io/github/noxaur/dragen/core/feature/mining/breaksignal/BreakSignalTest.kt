@@ -39,7 +39,7 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     fun `a move is safe from the end of the tick N - 2 after the last start, so 2 for a 4-tick dig and 3 for a 5-tick one`() {
         speed("3,000")
         assertEquals(4, signal.ticksToSafe(obsidian))
-        dig(obsidian, 1, 0, 2, 5)
+        dig(obsidian, 1, 0, 2, 5, 7)
         assertEquals(3, signal.ticksToSafe(obsidian))
     }
 
@@ -59,25 +59,26 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     }
 
     @Test
-    fun `the stages 0, 2, 5 and 7 make 4 ticks whatever Mining Speed says, and 0, 2, 4 and 6 without the last make 5`() {
+    fun `the stages 0, 2, 5 and 7 make 4 ticks whatever Mining Speed says, and 0, 2, 4, 6 and 8 make 5`() {
         speed("1,000")
         dig(obsidian, 1, 0, 2, 5, 7)
         assertEquals(3, signal.ticksToSafe(obsidian))
-        dig("minecraft:crying_obsidian", 2, 0, 2, 4, 6)
+        dig("minecraft:crying_obsidian", 2, 0, 2, 4, 6, 8)
         assertEquals(4, signal.ticksToSafe("minecraft:crying_obsidian"))
     }
 
     @Test
-    fun `a dig with a missed stage is timed from its first crack to the break, plus the tick the capture showed it lags`() {
-        dig(obsidian, 1, 0, 4, 7)
-        assertEquals(3, signal.ticksToSafe(obsidian))
+    fun `a block that breaks before its dig's last stage teaches nothing`() {
+        dig(obsidian, 1, 0, 2)
+        dig(obsidian, 2, 0, 2, 5)
+        assertNull(signal.ticksToSafe(obsidian))
     }
 
     @Test
     fun `moving on before the break keeps both digs, and a break by someone else teaches nothing`() {
         post(BlockCracked(obsidian, 1, 0, 0, 0))
         post(BlockCracked(obsidian, 2, 0, 0, 0))
-        post(BlockCracked(obsidian, 1, 0, 0, 2), BlockCracked(obsidian, 1, 0, 0, 5))
+        post(BlockCracked(obsidian, 1, 0, 0, 2), BlockCracked(obsidian, 1, 0, 0, 5), BlockCracked(obsidian, 1, 0, 0, 7))
         post(BlockBroken(obsidian, 2, 0, 0, 0, Breaker.OTHER))
         assertNull(signal.ticksToSafe(obsidian))
         post(BlockBroken(obsidian, 1, 0, 0, 0, Breaker.PLAYER))
@@ -85,14 +86,13 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     }
 
     @Test
-    fun `a tick of room is kept until 10 digs answer, then a steady connection adds none and one that spreads like a 290 ms server's adds one`() {
-        dig(obsidian, 1, 0, 2, 5)
-        repeat(9) { signal.answered(3) }
+    fun `a tick of room is kept until 10 digs answer, then a spread of 34 ms adds none and one of 54 ms like a 290 ms server's adds one`() {
+        dig(obsidian, 1, 0, 2, 5, 7)
+        repeat(9) { signal.answered(150) }
         assertEquals(3, signal.ticksToSafe(obsidian))
-        repeat(30) { signal.answered(3) }
-        signal.answered(4)
+        listOf(140L, 140, 140, 140, 145, 145, 145, 150, 150, 179).forEach { repeat(4) { _ -> signal.answered(it) } }
         assertEquals(2, signal.ticksToSafe(obsidian))
-        listOf(6, 6, 6, 6, 6, 6, 7, 7, 7, 5).forEach { repeat(4) { _ -> signal.answered(it) } }
+        listOf(290L, 290, 290, 290, 296, 296, 296, 300, 300, 350).forEach { repeat(4) { _ -> signal.answered(it) } }
         assertEquals(3, signal.ticksToSafe(obsidian))
     }
 }

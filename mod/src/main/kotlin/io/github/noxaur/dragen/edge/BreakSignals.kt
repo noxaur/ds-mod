@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.level.block.Block
@@ -47,6 +48,7 @@ object BreakSignals {
     private var ticks = 0L
     private var started = Long.MIN_VALUE
     private var waiting = false
+    private var sentAt = 0L
     private var dug: Block? = null
     private var done = false
     private var digging: World.FrameBox? = null
@@ -59,6 +61,7 @@ object BreakSignals {
         if (action.action != ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK || !settings.feature.runs || !Minecraft.getInstance().isSameThread) return
         if (action.pos != target) aim(Minecraft.getInstance().level ?: return, action.pos)
         waiting = now.stage < 0
+        sentAt = System.currentTimeMillis()
         started = ticks + 1
         done = false
     }
@@ -74,13 +77,6 @@ object BreakSignals {
             }
             val hit = client.hitResult
             if (client.gameMode?.isDestroying != true || hit !is BlockHitResult || hit.type != HitResult.Type.BLOCK) clear() else aim(level, hit.blockPos)
-            val self = client.player?.id ?: return@end
-            crack(level, self, now)
-            crack(level, self, last)
-            if (waiting && now.stage >= 0) {
-                waiting = false
-                settings.answered((ticks - started).toInt())
-            }
             val pos = target
             if (pos != null && !done && (safe >= 0 && ticks - started >= safe || level.getBlockState(pos).block !== dug)) {
                 done = true
@@ -114,14 +110,20 @@ object BreakSignals {
         now.stage = -1
     }
 
-    /** @keep The client keeps each crack stage the server sent, under the id of whoever digs, and the player's own dig leaves none on dragsim.co. */
-    private fun crack(level: ClientLevel, self: Int, cracking: Cracking) {
-        val pos = cracking.pos ?: return
-        var stage = -1
-        level.destructionProgress().get(pos.asLong())?.forEach { if (it.id != self && it.progress > stage) stage = it.progress }
+    /** @keep A tick-end poll of the client's crack stages missed one whenever two packets landed in one tick, so 0, 2, 5 and 7
+     * read as 0 and 5 or 0 and 2, and the learned dig length swung from 2 to 6 ticks. Each packet carries every stage. */
+    fun cracked(packet: ClientboundBlockDestructionPacket) {
+        if (!settings.feature.runs) return
+        val cracking = listOf(now, last).firstOrNull { it.pos == packet.pos } ?: return
+        val stage = packet.progress.takeIf { it in 0 until STAGES } ?: -1
         if (stage == cracking.stage) return
         cracking.stage = stage
-        if (stage >= 0 && game.wants(BlockCracked::class.java)) game.post(System.currentTimeMillis(), BlockCracked(cracking.block, pos.x, pos.y, pos.z, stage))
+        if (stage < 0) return
+        if (cracking === now && waiting) {
+            waiting = false
+            settings.answered(System.currentTimeMillis() - sentAt)
+        }
+        if (game.wants(BlockCracked::class.java)) game.post(System.currentTimeMillis(), BlockCracked(cracking.block, packet.pos.x, packet.pos.y, packet.pos.z, stage))
     }
 
     private fun frame() {
@@ -137,4 +139,6 @@ object BreakSignals {
     }
 
     private val Block.id: String get() = ids.getOrPut(this) { BuiltInRegistries.BLOCK.getKey(this).toString() }
+
+    private const val STAGES = 10
 }

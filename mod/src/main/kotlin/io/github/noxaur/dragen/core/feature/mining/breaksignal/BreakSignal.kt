@@ -40,11 +40,12 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     private val digs by feature.world { HashMap<Long, Dig>() }
     private val learned by feature.session { HashMap<String, Int>() }
 
-    /** @keep A start that lags on its way up lets the move after it catch up and end the dig. On a server at 290 ms, the 5
-     * moves 3 ticks after a start that the server lost had their first crack back in 331 ms or more, and the kept ones in
-     * 304 or less, while the pings barely varied. So the room comes from the digs' own round trips, the 90th percentile
-     * over the median in ticks, which was 0 on a server at 120 ms and 1 at 290 ms. Until 10 digs have answered, it keeps a tick. */
-    private val lags by feature.session { ArrayDeque<Int>() }
+    /** @keep A start that lags on its way up lets the move after it catch up and end the dig. In five captures, a move 3 ticks
+     * after the start of a 4-tick dig kept every block whose first crack came back up to 34 ms later than the median, and
+     * lost the ones 42 ms or more later, while the pings barely varied. So the room is the digs' own round trips, the 90th
+     * percentile over the median past 40 ms, in ticks: at most 34 ms on servers at 120 to 160 ms, and 54 at 290 ms.
+     * Whole ticks would read a 3.5-tick trip as a tick of spread. Until 10 digs have answered, it keeps a tick. */
+    private val lags by feature.session { ArrayDeque<Long>() }
 
     init {
         feature.on<BlockCracked> { crack, now -> cracked(crack, now) }
@@ -65,15 +66,15 @@ class BreakSignal(config: DragenConfig) : HasFeature {
     private fun broke(block: BlockBroken, now: Long) {
         val dig = digs.remove(blockKey(block.x, block.y, block.z)) ?: return
         if (dig.stages.first() != 0) return
-        learned[dig.block] = ticks(dig.stages) ?: ((now - dig.at).toDouble() / clock.wall(TICK_MILLIS) + 1).roundToInt()
+        learned[dig.block] = ticks(dig.stages)
+            ?: if (dig.stages.last() == STAGES - 1) ((now - dig.at).toDouble() / clock.wall(TICK_MILLIS) + 1).roundToInt() else return
     }
 
-    /** @keep A dig of up to 10 ticks shows each tick's stage once, as `10 * tick / ticks` rounded down, so the stages name the
-     * count. In a capture the last stage came in the same client tick as the break and was never seen, so 0, 2 and 5 were a
-     * 4-tick dig. A longer dig repeats stages, and a stage missed in the middle breaks the pattern, so both are timed. */
-    private fun ticks(stages: List<Int>): Int? = if (stages.size >= STAGES) null else listOf(stages.size + 1, stages.size).firstOrNull { count ->
-        count <= STAGES && stages.indices.all { stages[it] == STAGES * it / count }
-    }
+    /** @keep A dig of under 10 ticks sends each tick's stage once, as `10 * tick / ticks` rounded down, so 0, 2, 5 and 7 are a
+     * 4-tick dig: 279 of 279 full digs in six captures. A longer one skips repeats, so it is timed once it reaches stage 9.
+     * A block that breaks before its last stage, as when a perk breaks the one beside it, says nothing about the dig. */
+    private fun ticks(stages: List<Int>): Int? =
+        stages.size.takeIf { count -> count < STAGES && stages.indices.all { stages[it] == STAGES * it / count } }
 
     /** @keep A block dug before in this session takes the ticks its last full dig took, which covers the tool, perks and
      * abilities the server applied. Otherwise the wiki's formula needs the player's Mining Speed. */
@@ -82,15 +83,16 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         return (ticks - 2).coerceAtLeast(0) + room()
     }
 
-    fun answered(ticks: Int) {
-        lags.addLast(ticks)
+    fun answered(millis: Long) {
+        lags.addLast(millis)
         if (lags.size > LAGS) lags.removeFirst()
     }
 
     private fun room(): Int {
         if (lags.size < MIN_LAGS) return 1
         val sorted = lags.sorted()
-        return sorted[sorted.size * 9 / 10] - sorted[sorted.size / 2]
+        val late = sorted[sorted.size * 9 / 10] - sorted[sorted.size / 2] - SLACK_MILLIS
+        return ((late + TICK_MILLIS - 1) / TICK_MILLIS).toInt().coerceAtLeast(0)
     }
 
     private fun formula(block: String): Int? {
@@ -106,5 +108,6 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         const val FORGET_MILLIS = 15_000L
         const val LAGS = 40
         const val MIN_LAGS = 10
+        const val SLACK_MILLIS = 40L
     }
 }
