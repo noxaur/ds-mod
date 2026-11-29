@@ -218,6 +218,7 @@ It works with no setup. The first time you dig each kind of block, the mod watch
 | --- | --- |
 | Digging | The tint's color while the server is still digging |
 | Broken | The tint's color once the server has broken the block |
+| Reaction Time | Fills the block 200 ms early, so a move the moment you see it full still lands in time. A move that early loses some blocks |
 | Sound | Also plays a sound the moment the server breaks the block |
 
 ### Forge Craft

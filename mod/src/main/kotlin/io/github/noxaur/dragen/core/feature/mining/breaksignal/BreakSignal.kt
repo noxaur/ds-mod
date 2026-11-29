@@ -12,6 +12,7 @@ import io.github.noxaur.dragen.core.game.Breaker
 import io.github.noxaur.dragen.core.game.blockKey
 import io.github.noxaur.dragen.core.heart.Breaks
 import io.github.noxaur.dragen.core.text.Role
+import io.github.noxaur.dragen.core.world.FILL_ALPHA
 import kotlin.math.roundToInt
 
 /** @keep The server starts a dig when the player's start reaches it and breaks the block N ticks later, and a move to the
@@ -26,8 +27,9 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         default = false,
     )
 
-    val digging = feature.color("breakSignalDigging", "Digging", "Pick the box's color while the server still digs.", Role.WARNING.argb())
-    val broken = feature.color("breakSignalBroken", "Broken", "Pick the box's color once the server has broken the block.", Role.GOOD.argb())
+    val digging = feature.color("breakSignalDigging", "Digging", "Pick the box's color while the server still digs.", Role.WARNING.argb(FILL_ALPHA))
+    val broken = feature.color("breakSignalBroken", "Broken", "Pick the box's color once the server has broken the block.", Role.GOOD.argb(FILL_ALPHA))
+    val reaction = feature.switch("breakSignalReaction", "Reaction Time", "Fill the block 200 ms early, so a move on sight lands in time.", default = false)
     val sound = feature.switch("breakSignalSound", "Sound", "Also play a sound when the server breaks the block.", default = false)
 
     private val clock = ServerClock(feature)
@@ -83,6 +85,8 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         return (ticks - 2).coerceAtLeast(0) + room()
     }
 
+    val lead: Int get() = if (reaction.value) REACTION_TICKS else 0
+
     fun answered(millis: Long) {
         lags.addLast(millis)
         if (lags.size > LAGS) lags.removeFirst()
@@ -109,5 +113,6 @@ class BreakSignal(config: DragenConfig) : HasFeature {
         const val LAGS = 40
         const val MIN_LAGS = 10
         const val SLACK_MILLIS = 40L
+        const val REACTION_TICKS = 4
     }
 }

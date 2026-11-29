@@ -87,13 +87,13 @@ object World {
         }
     }
 
-    class FrameBox(box: AABB, color: Int, style: BoxStyle, width: Float, internal val onTop: Boolean, label: String?) {
-        constructor(box: AABB, role: Role, style: BoxStyle, width: Float, onTop: Boolean, label: String?) : this(box, role.argb(), style, width, onTop, label)
+    class FrameBox(box: AABB, val color: Int, style: BoxStyle, width: Float, internal val onTop: Boolean, label: String?) {
+        constructor(box: AABB, role: Role, style: BoxStyle, width: Float, onTop: Boolean, label: String?) : this(box, role.argb(FILL_ALPHA), style, width, onTop, label)
 
         // @keep A box drawn behind the world lies on the block's faces, and would flicker against them.
         val box: AABB = if (onTop) box else box.inflate(0.002)
         private val solid = Colors.rgb(color) or (Colors.OPAQUE shl 24)
-        private val fill = Colors.rgb(color) or (FILL_ALPHA shl 24)
+        private val fill = color
         internal val style: GizmoStyle = when (style) {
             BoxStyle.OUTLINE -> GizmoStyle.stroke(solid, width)
             BoxStyle.FILLED -> GizmoStyle.fill(fill)

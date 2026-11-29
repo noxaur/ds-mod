@@ -45,6 +45,8 @@ object BreakSignals {
 
     private var target: BlockPos? = null
     private var safe = -1
+    private var bounds: AABB? = null
+    private val due: Int get() = if (safe < 0) -1 else (safe - settings.lead).coerceAtLeast(0)
     private var ticks = 0L
     private var started = Long.MIN_VALUE
     private var waiting = false
@@ -78,7 +80,7 @@ object BreakSignals {
             val hit = client.hitResult
             if (client.gameMode?.isDestroying != true || hit !is BlockHitResult || hit.type != HitResult.Type.BLOCK) clear() else aim(level, hit.blockPos)
             val pos = target
-            if (pos != null && !done && (safe >= 0 && ticks - started >= safe || level.getBlockState(pos).block !== dug)) {
+            if (pos != null && !done && (due >= 0 && ticks - started >= due || level.getBlockState(pos).block !== dug)) {
                 done = true
                 if (settings.sound.value) client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1f))
             }
@@ -98,8 +100,9 @@ object BreakSignals {
         started = Long.MIN_VALUE / 2
         dug = state.block
         done = false
-        digging = World.FrameBox(bounds, settings.digging.value, BoxStyle.FILLED, 0f, false, null)
-        broken = World.FrameBox(bounds, settings.broken.value, BoxStyle.FILLED, 0f, false, null)
+        this.bounds = bounds
+        digging = null
+        broken = null
         if (now.pos != null) {
             last.pos = now.pos
             last.block = now.block
@@ -132,8 +135,9 @@ object BreakSignals {
         val client = Minecraft.getInstance()
         if (client.gui.screen() != null || client.gui.hud.isHidden) return
         game.metrics.time("breaksignal.frame", Metrics.FRAME) {
-            val digging = digging ?: return@time
-            val broken = broken ?: return@time
+            val bounds = bounds ?: return@time
+            val digging = fill(digging, bounds, settings.digging.value).also { digging = it }
+            val broken = fill(broken, bounds, settings.broken.value).also { broken = it }
             val filled = if (done) 1.0 else filled(client.deltaTracker.getGameTimeDeltaPartialTick(false))
             when {
                 filled <= 0.0 -> World.draw(digging)
@@ -148,14 +152,18 @@ object BreakSignals {
         }
     }
 
+    private fun fill(cached: World.FrameBox?, bounds: AABB, color: Int) =
+        cached?.takeIf { it.color == color } ?: World.FrameBox(bounds, color, BoxStyle.FILLED, 0f, false, null)
+
     private fun filled(partialTick: Float): Double = when {
-        safe < 0 || started < 0 -> 0.0
-        safe == 0 -> 1.0
-        else -> ((ticks - started + partialTick.toDouble()) / safe).coerceIn(0.0, 1.0)
+        due < 0 || started < 0 -> 0.0
+        due == 0 -> 1.0
+        else -> ((ticks - started + partialTick.toDouble()) / due).coerceIn(0.0, 1.0)
     }
 
     private fun clear() {
         target = null
+        bounds = null
         digging = null
         broken = null
     }

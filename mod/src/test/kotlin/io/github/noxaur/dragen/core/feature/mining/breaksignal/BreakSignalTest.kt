@@ -52,6 +52,13 @@ class BreakSignalTest : Harness(alone = BreakSignal::class) {
     }
 
     @Test
+    fun `Reaction Time leads by 4 ticks, 200 ms`() {
+        assertEquals(0, signal.lead)
+        signal.reaction.value = true
+        assertEquals(4, signal.lead)
+    }
+
+    @Test
     fun `nothing is predicted without Mining Speed or a dig of that block`() {
         assertNull(signal.ticksToSafe(obsidian))
         speed("3,000")
