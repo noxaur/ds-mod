@@ -158,7 +158,7 @@ object DragenClient : ClientModInitializer {
         Hits.bind(game)
         BlockBreaks.bind(game)
         HotdShortcut.bind(tree.feature())
-        Pings.bind(tree.feature(), tree.feature())
+        Pings.bind(tree.feature())
         SkyBlockMenuClicks.bind(tree.feature())
         SlotGuards.bind(tree.feature())
         MenuKeyClicks.bind(tree.feature<WardrobeKeys>().keys)
