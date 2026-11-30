@@ -22,17 +22,15 @@ abstract class ArchiveFramesMixin {
     private ProtocolInfo<?> protocolInfo;
 
     @Unique
-    private int dragen$seq = -1;
+    private boolean dragen$archived;
 
     @Inject(method = "decode", at = @At("HEAD"))
     private void dragen$copy(ChannelHandlerContext context, ByteBuf in, List<Object> out, CallbackInfo ci) {
-        dragen$seq = PacketArchive.INSTANCE.frame(context.channel(), protocolInfo.id(), in);
+        dragen$archived = PacketArchive.INSTANCE.frame(context.channel(), protocolInfo.id(), in);
     }
 
     @Inject(method = "decode", at = @At("RETURN"))
     private void dragen$decoded(ChannelHandlerContext context, ByteBuf in, List<Object> out, CallbackInfo ci) {
-        if (dragen$seq < 0) return;
-        PacketArchive.INSTANCE.decoded(dragen$seq, out.get(out.size() - 1));
-        dragen$seq = -1;
+        if (dragen$archived) PacketArchive.INSTANCE.decoded(out.get(out.size() - 1));
     }
 }

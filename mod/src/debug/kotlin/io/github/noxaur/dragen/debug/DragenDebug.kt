@@ -72,7 +72,7 @@ object DragenDebug : ClientModInitializer {
                     }
                     .then(
                         ClientCommands.literal("off").executes { context ->
-                            val file = PacketArchive.off()
+                            val file = PacketArchive.off()?.file
                             context.source.sendFeedback(Component.literal("The packet archive is off until the game restarts." + file?.let { " Kept $it" }.orEmpty()))
                             1
                         },

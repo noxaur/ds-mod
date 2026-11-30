@@ -296,6 +296,9 @@ tasks.register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("runProdClie
     mods.setFrom(debugJar, gametestJar, configurations.productionRuntimeMods)
     jvmArgs.add("-Dfabric.client.gametest")
     jvmArgs.add(tasks.jar.flatMap { it.archiveFile }.map { "-Ddragen.jar=${it.asFile.path}" })
+    // @keep Rebuilding an archive's registries binds tags in Minecraft's global registries, so a game test runs the reader in a JVM of its own.
+    dependsOn(debug.classesTaskName)
+    jvmArgs.add(debug.runtimeClasspath.elements.map { files -> "-Ddragen.reader=" + files.joinToString(File.pathSeparator) { it.asFile.path } })
     runDir = layout.buildDirectory.dir("run/prodClientGameTest")
     useXVFB = providers.environmentVariable("CI").isPresent
 }
@@ -318,7 +321,25 @@ tasks.register<JavaExec>("readArchive") {
     mainClass = "io.github.noxaur.dragen.debug.archive.ReadArchiveKt"
 }
 
+val archiveReaderTest = "io.github.noxaur.dragen.debug.archive.ReadArchiveTest"
+// @keep Rebuilding an archive's registries binds tags in Minecraft's global registries, so the reader's tests share no JVM with the others.
+val archiveTest = tasks.register<Test>("archiveTest") {
+    group = "verification"
+    description = "Runs the packet archive reader's tests in a JVM of their own."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    timeout = Duration.ofMinutes(3)
+    filter { includeTestsMatching(archiveReaderTest) }
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+tasks.check { dependsOn(archiveTest) }
+
 tasks.test {
+    filter { excludeTestsMatching(archiveReaderTest) }
     useJUnitPlatform()
     maxParallelForks = 2
     timeout = Duration.ofMinutes(3)

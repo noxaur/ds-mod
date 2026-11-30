@@ -10,7 +10,14 @@ With the debug build, type `/dscapture` in game to start a capture, and type it 
 
 ## Read a packet archive
 
-The debug build keeps every packet the server sends while the user plays, so data no capture watched for is still there. Joining a server starts a new archive in `dragen/archives/` in the game folder, named for the time it started, one file per connection. `/dsarchive` prints the open file and its size, `/dsarchive off` closes it and records nothing more until the game restarts, and `/dsarchive on` records again from the next join. Archives past 2 GiB in all are deleted, oldest first. An archive never leaves the machine: commit, upload or cut no fixture from it.
+The debug build keeps every packet the server sends while the user plays, so data no capture watched for is still there. Joining a server starts a new archive in `dragen/archives/` in the game folder, named for the time it started, one session per connection. `/dsarchive` prints the open file, its size and any problem, `/dsarchive off` closes it and records nothing more until the game restarts, and `/dsarchive on` records again from the next join. An archive never leaves the machine: commit, upload or cut no fixture from it.
+
+What is kept:
+
+- A session is cut into parts of 256 MiB of records, `<time>.packets.gz`, then `<time>_p0002.packets.gz` and so on, each starting with the configuration frames it needs, so each part reads alone. A part's first `carried` frames repeat the configuration from the part before.
+- Archives past 2 GiB in all are deleted, oldest first, when a part opens. The game says so in chat when that deletes a part of the session in play.
+- When writing fails, as when the disk is full, the game says so in chat at once. The file keeps what came before, and nothing more is recorded until the next join. `/dsarchive` shows the problem after the disconnect too.
+- When the queue to the disk is full, play packets are dropped and a gap record counts them. Configuration packets are always kept.
 
 `readArchive` decodes an archive into one JSON line per packet:
 
@@ -21,19 +28,20 @@ cd mod
 ```
 
 ```json
-{"seq":4180,"ms":61834,"tick":1212,"ordinal":3,"phase":"play","type":"minecraft:set_entity_data","entity":"minecraft:zombie","packet":{"id":2311,"packedItems":[{"index":2,"value":"Eye Keeper"}]}}
+{"seq":4180,"ms":61834,"phase":"play","type":"minecraft:set_entity_data","entity":"minecraft:zombie","packet":{"id":2311,"packedItems":[{"index":2,"value":"Eye Keeper"}]},"tick":1212,"ordinal":3}
 ```
 
-- `seq` is the frame's place in the connection and `ms` its arrival in milliseconds after the archive opened.
+- `seq` is the frame's place in the connection and `ms` its arrival in milliseconds after the session opened.
 - `tick` is the client tick that handled the packet, counted from the first packet handled, and `ordinal` its place among that tick's packets. A packet the game handled on the network thread has neither.
-- `entity` is the type of the entity the packet is about, from the packet that added it.
-- `--type` takes packet types with or without `minecraft:`, comma separated. `--ticks` and `--seconds` take a range, `--entity` an entity type, and `--grep` text that the line must hold, in any case.
+- `entity` is the type of the entity the packet is about, from the packet that added it in the same part.
+- `--type` takes packet types with or without `minecraft:`, comma separated. `--ticks` and `--seconds` take a range, `--entity` an entity type, and `--grep` text that the packet must hold, in any case. `--bytes` prints byte arrays as hex, which otherwise show only their length.
+- A line cuts a list past 2,000 items and a value nested past 12 levels, and says so where it cuts. `--grep` searches the whole packet, past those cuts, but not inside byte arrays unless `--bytes` is given.
 
-The reader prints a summary to stderr, with any gap where the queue was full and whether the archive was cut short, as when the game crashed. A frame that does not decode prints as `undecoded`, with the error and its size.
+What a search covers: it exits 0 only when nothing in its range could be missing. When a gap, a frame that did not decode, or a damaged or cut-short end falls in the range, it names each on stderr and exits 3, so an empty answer with exit 0 means the packet is not in the archive. `--partial` accepts such a range and exits 0. Frames after a configuration with a gap in it, or without its end, print as `undecoded` with the reason, never decoded with older registries. A part read alone does not know entities added in an earlier part, so `--entity` misses them there.
 
 ### After a Minecraft version bump
 
-The reader runs the game's codecs, so it reads only archives that the same Minecraft version recorded, and refuses any other, naming both versions. To read an older archive, check out a commit whose `mod/gradle.properties` has the archive's `minecraft_version` in a separate worktree, for example from `git log -S'minecraft_version=26.2' -- mod/gradle.properties`, and run `readArchive` there.
+The reader runs the game's codecs, so it reads only archives that the same Minecraft version recorded, and refuses any other, naming both versions, with exit 2. To read an older archive, check out a commit whose `mod/gradle.properties` has the archive's `minecraft_version` in a separate worktree, for example from `git log -S'minecraft_version=26.2' -- mod/gradle.properties`, and run `readArchive` there.
 
 ## Record from a brief
 

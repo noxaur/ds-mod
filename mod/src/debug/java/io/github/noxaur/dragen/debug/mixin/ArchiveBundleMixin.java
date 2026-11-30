@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ArchiveBundleMixin {
     @WrapOperation(method = "handleBundlePacket", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V"))
     private void dragen$child(Packet<?> child, PacketListener listener, Operation<Void> original) {
-        PacketArchive.INSTANCE.handled(child);
+        PacketArchive.INSTANCE.handling(child);
+        PacketArchive.INSTANCE.handled();
         original.call(child, listener);
     }
 }

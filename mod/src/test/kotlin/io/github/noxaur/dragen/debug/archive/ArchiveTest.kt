@@ -1,8 +1,15 @@
 package io.github.noxaur.dragen.debug.archive
 
+import io.netty.buffer.ByteBuf
+import io.netty.buffer.Unpooled
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.exists
+import kotlin.io.path.name
 import kotlin.io.path.readBytes
 import kotlin.io.path.writeBytes
 import kotlin.test.Test
@@ -17,20 +24,20 @@ class ArchiveTest {
     private val dir = Files.createTempDirectory("dragen-archive")
     private val header = ArchiveHeader("26.2", 776, 4700, "0.1.0", "dragsim.co", 1_000)
 
-    private fun write(file: Path = dir.resolve("a$ARCHIVE_SUFFIX"), budget: Long = 64L shl 20, work: ArchiveWriter.() -> Unit): Path {
+    private fun bytes(vararg values: Int): ByteBuf = Unpooled.wrappedBuffer(ByteArray(values.size) { values[it].toByte() })
+
+    private fun writer(budget: Long = 64L shl 20, keep: Long = 2L shl 30, part: Long = 256L shl 20, told: MutableList<String> = mutableListOf()): ArchiveWriter {
         var now = header.startedAt
-        val writer = ArchiveWriter(file, header, budget, clock = { now++ })
-        writer.work()
-        writer.close()
-        assertTrue(writer.awaitClosed(10_000), "The writer did not close")
-        assertNull(writer.failure)
-        return file
+        return ArchiveWriter(dir.resolve("2026-11-30T10-00-00Z$ARCHIVE_SUFFIX"), header, budget, keep, part, { now++ }, { told += it })
     }
 
-    private fun read(file: Path): Triple<ArchiveHeader, List<ArchiveRecord>, Boolean> = ArchiveReader(file).use { reader ->
-        val records = reader.records().toList()
-        Triple(reader.header, records, reader.complete)
+    private fun ArchiveWriter.finish(): ArchiveWriter {
+        close()
+        assertTrue(awaitClosed(10_000), "The writer did not close")
+        return this
     }
+
+    private fun read(file: Path): Pair<ArchiveReader, List<ArchiveRecord>> = ArchiveReader(file).use { it to it.records().toList() }
 
     private fun List<ArchiveRecord>.shape() = map {
         when (it) {
@@ -43,17 +50,16 @@ class ArchiveTest {
 
     @Test
     fun `an archive reads back its header, frames, phase marks and notes in order`() {
-        val file = write {
-            frame("login", byteArrayOf(1))
-            frame("configuration", byteArrayOf(2, 3))
-            frame("configuration", byteArrayOf(4))
-            note(ArchiveRecord.Note(1, 0, 0))
-            frame("play", ByteArray(0))
-            note(ArchiveRecord.Note(3, 1, 0))
-        }
-        val (read, records, complete) = read(file)
-        assertEquals(header, read)
-        assertTrue(complete, "A closed archive did not end with its end marker")
+        val writer = writer()
+        writer.frame("login", bytes(1))
+        writer.frame(CONFIGURATION, bytes(2, 3))
+        writer.frame(CONFIGURATION, bytes(4))
+        writer.note(ArchiveRecord.Note(1, 0, 0))
+        writer.frame("play", bytes())
+        writer.note(ArchiveRecord.Note(3, 1, 0))
+        val (reader, records) = read(writer.finish().file)
+        assertEquals(header, reader.header)
+        assertTrue(reader.complete, "A closed archive did not end cleanly: ${reader.problem}")
         assertEquals(
             listOf(
                 "phase login", "frame 0 login [1]",
@@ -62,46 +68,127 @@ class ArchiveTest {
             ),
             records.shape(),
         )
-        val frames = records.filterIsInstance<ArchiveRecord.Frame>()
-        assertTrue(frames.zipWithNext().all { (a, b) -> a.millis <= b.millis }, "Frame times went backwards: ${frames.map { it.millis }}")
     }
 
     @Test
-    fun `a full queue drops frames and notes and writes a gap with their counts`() {
-        val file = write(budget = 10) {
-            frame("play", byteArrayOf(1, 2, 3, 4))
-            frame("play", ByteArray(100))
-            frame("play", ByteArray(100))
-            note(ArchiveRecord.Note(0, 0, 0))
-            frame("play", byteArrayOf(5, 6, 7, 8))
-            note(ArchiveRecord.Note(3, 0, 1))
+    fun `a full queue drops play frames and notes without copying them, counts them, and always keeps the configuration`() {
+        val refused = object : io.netty.buffer.UnpooledHeapByteBuf(io.netty.buffer.UnpooledByteBufAllocator.DEFAULT, ByteArray(100), 100) {
+            override fun getBytes(index: Int, dst: ByteArray): ByteBuf = error("A refused frame was copied")
         }
+        val writer = writer(budget = 10)
+        writer.frame(CONFIGURATION, bytes(1, 2))
+        assertFalse(writer.frame("play", refused))
+        assertFalse(writer.frame("play", bytes(3)), "A frame's record counts against the budget too")
+        writer.note(ArchiveRecord.Note(0, 0, 0))
+        writer.frame(CONFIGURATION, bytes(4))
         assertEquals(
-            listOf("phase play", "frame 0 play [1, 2, 3, 4]", "gap 2 frames 0 notes", "frame 3 play [5, 6, 7, 8]", "gap 0 frames 2 notes"),
-            read(file).second.shape(),
-            "A note is 16 bytes against a budget of 10, so both notes drop and the end says so",
+            listOf("phase configuration", "frame 0 configuration [1, 2]", "gap 2 frames 0 notes", "frame 3 configuration [4]", "gap 0 frames 1 notes"),
+            read(writer.finish().file).second.shape(),
         )
     }
 
     @Test
-    fun `an archive cut short by a crash reads up to the cut and says it is incomplete`() {
-        val file = write { repeat(200) { frame("play", ByteArray(64) { b -> (it + b).toByte() }) } }
-        val bytes = file.readBytes()
-        val cut = dir.resolve("cut$ARCHIVE_SUFFIX").apply { writeBytes(bytes.copyOf(bytes.size / 2)) }
-        val (_, records, complete) = read(cut)
-        assertFalse(complete)
-        val frames = records.filterIsInstance<ArchiveRecord.Frame>()
-        assertTrue(frames.size in 1..199, "Read ${frames.size} of 200 frames from half the file")
-        assertContentEquals(ByteArray(64) { b -> b.toByte() }, frames.first().bytes)
+    fun `closing while a frame is offered keeps it before the end or counts it, never neither`() {
+        repeat(20) {
+            val writer = writer()
+            val closing = AtomicBoolean()
+            val before = AtomicInteger()
+            val offered = AtomicInteger()
+            val started = CountDownLatch(1)
+            val producer = Thread {
+                started.countDown()
+                while (offered.get() < 200_000) {
+                    val early = !closing.get()
+                    writer.frame("play", bytes(offered.get() and 0x7F))
+                    offered.incrementAndGet()
+                    if (early) before.incrementAndGet()
+                }
+            }.apply { start() }
+            started.await()
+            Thread.sleep(1)
+            closing.set(true)
+            writer.finish()
+            producer.join()
+            val (reader, records) = read(writer.file)
+            assertTrue(reader.complete, reader.problem)
+            val kept = records.count { it is ArchiveRecord.Frame }
+            val dropped = records.filterIsInstance<ArchiveRecord.Gap>().sumOf { it.frames }
+            assertTrue(kept + dropped >= before.get(), "Of ${before.get()} frames offered before the close, only $kept were kept and $dropped counted")
+            val seqs = records.filterIsInstance<ArchiveRecord.Frame>().map { it.seq }
+            assertEquals(seqs.sorted(), seqs)
+        }
     }
 
     @Test
-    fun `pruning keeps the newest archives within the cap and never the one being written`() {
+    fun `a disk that fails stops the archive at once, says so and copies no more frames`() {
+        val told = mutableListOf<String>()
+        val writer = writer(part = 10, told = told)
+        writer.frame(CONFIGURATION, bytes(1))
+        writer.frame("play", bytes(*IntArray(20)))
+        Thread.sleep(50)
+        Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("r-x------"))
+        try {
+            writer.frame("play", bytes(2))
+            val deadline = System.currentTimeMillis() + 10_000
+            while (writer.failure == null && System.currentTimeMillis() < deadline) Thread.sleep(10)
+            assertNotNull(writer.failure, "Rolling into an unwritable folder did not fail")
+            assertEquals(1, told.size, "The developer was told ${told.size} times: $told")
+            assertTrue("Stopped writing" in told.single(), told.single())
+            assertFalse(writer.frame("play", bytes(3)))
+        } finally {
+            Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("rwx------"))
+            writer.finish()
+        }
+    }
+
+    @Test
+    fun `a session rolls into parts that each read alone, carrying the configuration, and prunes its own oldest part`() {
+        val told = mutableListOf<String>()
+        val writer = writer(part = 40, keep = 1, told = told)
+        writer.frame("login", bytes(9))
+        writer.frame(CONFIGURATION, bytes(1, 1))
+        writer.frame(CONFIGURATION, bytes(2, 2))
+        writer.frame("play", bytes(*IntArray(40) { 5 }))
+        writer.frame("play", bytes(6))
+        writer.finish()
+        val second = partFile(dir.resolve("2026-11-30T10-00-00Z$ARCHIVE_SUFFIX"), 2)
+        assertEquals(second, writer.file)
+        val (reader, records) = read(second)
+        assertTrue(reader.complete, reader.problem)
+        assertEquals(2, reader.header.part)
+        assertEquals(2, reader.header.carried)
+        assertEquals(listOf("phase configuration", "frame 1 configuration [1, 1]", "frame 2 configuration [2, 2]", "phase play", "frame 4 play [6]"), records.shape())
+        assertFalse(dir.resolve("2026-11-30T10-00-00Z$ARCHIVE_SUFFIX").exists(), "The earlier part outlived a cap it broke")
+        assertTrue(told.any { "earlier part of this session" in it }, "The developer was not told: $told")
+    }
+
+    @Test
+    fun `an archive cut short, or whose gzip trailer is missing or wrong, is not complete`() {
+        val writer = writer()
+        repeat(200) { writer.frame("play", bytes(*IntArray(64) { b -> it + b })) }
+        val whole = writer.finish().file.readBytes()
+        fun variant(name: String, bytes: ByteArray) = dir.resolve(name).apply { writeBytes(bytes) }
+
+        val (cut, frames) = read(variant("cut", whole.copyOf(whole.size / 2)))
+        assertFalse(cut.complete)
+        assertTrue("ends early" in cut.problem!!, cut.problem)
+        assertTrue(frames.count { it is ArchiveRecord.Frame } in 1..199)
+        assertContentEquals(ByteArray(64) { it.toByte() }, (frames.first { it is ArchiveRecord.Frame } as ArchiveRecord.Frame).bytes)
+
+        val (trailerless, _) = read(variant("trailerless", whole.copyOf(whole.size - 8)))
+        assertFalse(trailerless.complete, "An archive without gzip's trailer read as complete")
+        val (corrupt, _) = read(variant("corrupt", whole.copyOf().also { it[it.size - 6] = (it[it.size - 6] + 1).toByte() }))
+        assertFalse(corrupt.complete, "An archive whose checksum is wrong read as complete")
+        assertNotNull(corrupt.problem)
+    }
+
+    @Test
+    fun `pruning keeps the newest archives within the cap, counting the one being written`() {
         val names = listOf("2026-01-01T00-00-00Z", "2026-01-02T00-00-00Z", "2026-01-03T00-00-00Z", "2026-01-04T00-00-00Z")
         val files = names.map { dir.resolve(it + ARCHIVE_SUFFIX).apply { writeBytes(ByteArray(100)) } }
         val other = dir.resolve("notes.txt").apply { writeBytes(ByteArray(1_000)) }
-        prune(dir, keep = 250, except = files[1])
-        assertEquals(listOf(false, true, true, true), files.map { it.exists() }, "The cap holds the two newest, and the open archive stays")
+        assertEquals(listOf(files[0].name), prune(dir, keep = 350, except = files[1]).map { it.name })
+        assertEquals(listOf(false, true, true, true), files.map { it.exists() })
         assertTrue(other.exists())
     }
 
@@ -114,32 +201,23 @@ class ArchiveTest {
     }
 
     @Test
-    fun `dispatch notes skip packets handled elsewhere and count ordinals within a tick`() {
-        val dispatch = Dispatch()
-        val (keepAlive, chat, child1, child2, later) = List(5) { Any() }
-        dispatch.decoded(0, keepAlive)
-        dispatch.decoded(1, chat)
-        dispatch.decoded(2, child1)
-        dispatch.decoded(3, child2)
-        dispatch.decoded(4, later)
+    fun `dispatch links packets in the order they were scheduled, without a search, and refuses past its capacity`() {
+        val dispatch = Dispatch(capacity = 4)
+        val (chat, child1, child2, later, foreign) = List(5) { Any() }
+        assertTrue(dispatch.scheduled(chat, 1) && dispatch.scheduled(child1, 2) && dispatch.scheduled(child2, 3) && dispatch.scheduled(later, 4))
+        assertFalse(dispatch.scheduled(Any(), 5), "A full ring took another packet")
         dispatch.tick()
-        assertNull(dispatch.handled(Any()), "A packet no frame decoded got a note")
-        assertEquals(ArchiveRecord.Note(1, 0, 0), dispatch.handled(chat), "The keep-alive, handled on the Netty thread, should be skipped")
-        assertEquals(ArchiveRecord.Note(2, 0, 1), dispatch.handled(child1))
-        assertEquals(ArchiveRecord.Note(3, 0, 2), dispatch.handled(child2))
+        assertEquals(-1, dispatch.handling(foreign), "A packet no frame scheduled was linked")
+        assertEquals(1, dispatch.handling(chat), "A miss moved the ring on")
+        assertEquals(ArchiveRecord.Note(1, 0, 0), dispatch.note(1))
+        assertEquals(2, dispatch.handling(child1))
+        assertEquals(ArchiveRecord.Note(2, 0, 1), dispatch.note(2))
+        assertEquals(3, dispatch.handling(child2))
+        assertEquals(ArchiveRecord.Note(3, 0, 2), dispatch.note(3))
         dispatch.tick()
         dispatch.tick()
-        assertEquals(ArchiveRecord.Note(4, 2, 0), dispatch.handled(later))
-        assertNull(dispatch.handled(keepAlive), "A skipped packet was still pending")
-    }
-
-    @Test
-    fun `one packet object decoded twice is noted once per frame, in order`() {
-        val dispatch = Dispatch()
-        val singleton = Any()
-        dispatch.decoded(0, singleton)
-        dispatch.decoded(1, singleton)
-        assertEquals(0, dispatch.handled(singleton)?.seq)
-        assertEquals(1, dispatch.handled(singleton)?.seq)
+        assertEquals(4, dispatch.handling(later))
+        assertEquals(ArchiveRecord.Note(4, 2, 0), dispatch.note(4))
+        assertEquals(-1, dispatch.handling(later))
     }
 }

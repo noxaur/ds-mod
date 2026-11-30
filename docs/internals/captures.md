@@ -80,4 +80,16 @@ A frame arrives on the network thread, but the client handles it on its own thre
 
 ## A full archive queue drops frames and says so
 
-The network thread only copies a frame and queues it, and one writer thread compresses with the gzip the platform ships and writes. The queue holds at most 64 MiB, and past that frames and notes are dropped and a gap record counts them. Blocking the network thread was rejected, because a stall there freezes the game, and an unbounded queue because a slow disk would fill memory. Archives past 2 GiB in all are deleted, oldest first, when a new one opens.
+The network thread only checks a frame against the queue's budget, copies it and queues it, and one writer thread compresses with the gzip the platform ships and writes. Past 64 MiB of frames and their records, play frames and notes are dropped uncopied and a gap record counts them, while configuration frames are always kept, since every later frame needs them to decode. Blocking the network thread was rejected, because a stall there freezes the game, and an unbounded queue because a slow disk would fill memory.
+
+## A session rolls into parts that each read alone
+
+A session is cut into parts of 256 MiB of records, and each part starts with the configuration frames it needs, so the reader opens any part alone. Archives past 2 GiB in all are deleted, oldest first, whenever a part opens, and the developer is told in game when that deletes a part of their own session. Stopping at a cap was rejected, because the rest of a session on the live server would be lost, and reading a session's parts together because a deleted part would leave the rest unreadable.
+
+## A failed archive stops and says so at once
+
+A write that fails stops the archive, and the developer is told in game the moment it happens, with the file that keeps what came before, and the frames that follow are no longer copied. Keeping the session on after a failure was rejected, because it spent the network thread's time on frames no file would hold, and telling only when asked because a developer would learn of it after the session was over.
+
+## A search fails when it could have missed a packet
+
+A packet search that comes up empty must mean the packet is not there. So the reader fails, and says why, when its range holds a gap, a frame it could not decode or the archive's damaged end, unless the agent accepts a partial answer. A frame that follows a configuration the archive lacks in part is never decoded with the registries from before it, since their numeric ids could be wrong while the output looked right.
