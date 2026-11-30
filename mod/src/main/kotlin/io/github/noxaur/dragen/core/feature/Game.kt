@@ -46,13 +46,17 @@ class Game(
     val metrics: Metrics = Metrics(),
     private val worker: Executor = BACKGROUND,
     readCatalog: () -> Catalog = Catalog::bundled,
+    private val reached: (() -> Boolean)? = null,
     private val connected: () -> Boolean = { true },
 ) {
     private val dragSimOnly = features.firstOrNull { it.id == DragSimOnly.ID }
 
     val active: Boolean get() = connected() || dragSimOnly?.enabled != true
 
-    val onDragSim: Boolean get() = connected()
+    /** @keep Whether what the player sees may be reported as dragsim.co's. The edge gives the real server apart from
+     * `connected`, which the debug build forces open for testing features, so that switch never sends another server's
+     * game data to the review queue. */
+    val onDragSim: Boolean get() = reached?.invoke() ?: connected()
 
     class Readout(val feature: Feature) {
         internal val metric = "${feature.id}.hud"

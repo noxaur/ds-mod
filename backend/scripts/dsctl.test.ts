@@ -203,6 +203,17 @@ test("a control character a player sent reaches the terminal as an escape", asyn
   expect(line).toContain("mod 1.0.0\\u0007");
 });
 
+test("--json keeps a key with a format character outside the BMP exactly, as valid JSON", async () => {
+  const { lines, call } = backend();
+  const key = "Zealot\u{E0001}Hat‮";
+  await call("ann", "POST", "/v1/contrib/candidates", { modVersion: "1.0.0", candidates: [candidate(key)] });
+  const [json = ""] = await lines("candidates", "--json");
+  expect(json).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+  expect(json).toContain("\\udb40\\udc01");
+  const [parsed]: unknown[] = JSON.parse(json);
+  expect(parsed).toMatchObject({ key, entry: { [key]: { drops: ["RARE"] } } });
+});
+
 test("resolve takes a proposal out of the queue, resolved lists it, and reopen brings its reports back", async () => {
   const { lines, call, failure } = backend();
   await call("ann", "POST", "/v1/contrib/candidates", { modVersion: "1.0.0", candidates: [candidate("Zealot Hat")] });

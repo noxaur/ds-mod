@@ -22,10 +22,10 @@ Each line is one proposal, most players first:
 - The players are distinct accounts that sent it in the last 90 days. One account counts once however often it sends a proposal. A modified client can send anything, so a count is a reason to look first, not proof.
 - `add` is the fields as the catalog file writes them. A list holds values to add, so `{"drops":["RARE"]}` on an existing entry adds `RARE` to its `drops`.
 - The sentence after it is `dsctl`'s, from the catalog in this checkout, never the player's. `NOT MERGEABLE` and the catalog check's reason follow when merging would give a field another type than the file has.
-- The line holds only what the mod read: the tier, the item and a magic find. `(trimmed)` after it means the server's line had more, which the mod left out. In `--json`, each sample's `evidence.line.spans` keeps the colors, and the item's color hints at its rarity.
+- The line holds only what the mod read: the tier, the item and a magic find. `(trimmed)` after it means the server's line had more, which the mod left out. A drop whose item has no brackets is sent only when the server colored the item alone at the end of the line, so such a line is never trimmed. In `--json`, each sample's `evidence.line.spans` keeps the colors, and the item's color hints at its rarity.
 - The area and place appear only when the mod already knew them as the server's own, so a drop in a new place has none.
 - `inventory showed` is from the reporting player's own inventory. Only five samples are kept per proposal, so no `inventory` does not mean nobody held one. It is also missing when the item was renamed by a reforge or stars.
-- Anything a player could have sent that would move the cursor or recolor the terminal is printed as an escape, such as `\u001b`.
+- Anything a player could have sent that would move the cursor or recolor the terminal is printed as an escape, such as `\u001b`. A character past U+FFFF is printed as its two halves, such as `\udb40\udc01`, so `--json` still parses to the exact key to merge.
 
 ## Add an entry
 

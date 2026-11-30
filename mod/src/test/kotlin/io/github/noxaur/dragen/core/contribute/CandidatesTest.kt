@@ -43,9 +43,18 @@ class CandidatesTest {
         ),
     )
 
+    /** @keep A bracketed drop with no magic find, ending in what the test puts after the item. */
+    private fun bracketed(item: String, after: String = ")", font: String? = null) = SystemMessage(
+        text(ServerSpan("RARE DROP! ", 0xFFAA00, bold = true), ServerSpan("(", 0xAAAAAA), ServerSpan(item, 0xAA00AA, font = font), ServerSpan(after, 0xAAAAAA)),
+    )
+
+    /** @keep A bare drop as the zealot-tracker fixture colours it, with the runs the test puts after the item. */
+    private fun bare(item: String, vararg after: ServerSpan) = SystemMessage(text(ServerSpan("EPIC DROP! ", 0xAA00AA, bold = true), ServerSpan(item, 0xFFAA00), *after))
+
     private class Run(
         catalog: () -> Catalog = Catalog::bundled,
         var dragSim: Boolean = true,
+        var reached: Boolean? = null,
         report: Boolean = true,
         dragSimOnly: Boolean = true,
         var tab: Set<String> = emptySet(),
@@ -54,7 +63,7 @@ class CandidatesTest {
         val config = DragenConfig()
         val reportGameData = ReportGameData(config).also { it.feature.enabled = report }
         private val only = DragSimOnly(config).also { it.feature.enabled = dragSimOnly }
-        val game = Game(listOf(reportGameData.feature, only.feature), worker = worker, readCatalog = catalog, connected = { dragSim })
+        val game = Game(listOf(reportGameData.feature, only.feature), worker = worker, readCatalog = catalog, reached = { reached ?: dragSim }, connected = { dragSim })
         val candidates = Candidates(game, { tab }, reportGameData.feature.session { HashMap() }).also { reportGameData.candidates = it }
         var now = 0L
 
@@ -123,7 +132,7 @@ class CandidatesTest {
     @Test
     fun `a pet is proposed under its catalog name, and the line keeps its level`() {
         val run = loaded()
-        run.hear(SystemMessage(text("RNGESUS DROP! [Lvl 7] Zealot Pet")))
+        run.hear(SystemMessage(text(ServerSpan("RNGESUS DROP! ", 0xFF55FF, bold = true), ServerSpan("[Lvl 7] ", 0xAAAAAA), ServerSpan("Zealot Pet", 0xFFAA00))))
         val json = run.sent().single().toJson()
         assertEquals("Zealot Pet", (json["key"] as JsonPrimitive).content)
         assertEquals("""{"tier":"RNGESUS","item":"[Lvl 7] Zealot Pet"}""", (json["evidence"] as JsonObject)["read"].toString())
@@ -141,6 +150,37 @@ class CandidatesTest {
                 """"read":{"tier":"RARE","item":"Zealot Hat"}},"context":{}}""",
             json.toString(),
         )
+    }
+
+    @Test
+    fun `a bracketed item with a suffix the mod does not know goes trimmed, without the suffix`() {
+        val run = loaded()
+        run.hear(bracketed("Zealot Hat", ") for Alice"))
+        assertEquals(
+            """{"catalog":"items","key":"Zealot Hat","proposed":{"drops":["RARE"]},""" +
+                """"evidence":{"source":"drop","line":{"text":"RARE DROP! (Zealot Hat)","spans":[{"text":"RARE DROP! ","color":"#FFAA00","bold":true},""" +
+                """{"text":"(","color":"#AAAAAA"},{"text":"Zealot Hat","color":"#AA00AA"},{"text":")","color":"#AAAAAA"}],"trimmed":true},""" +
+                """"read":{"tier":"RARE","item":"Zealot Hat"}},"context":{}}""",
+            run.sent().single().toJson().toString(),
+        )
+    }
+
+    @Test
+    fun `a bare item with text after it, in its own run or the item's, is not sent`() {
+        val run = loaded()
+        for (colour in listOf(0xFFFFFF, 0xFFAA00)) run.hear(bare("Golden Eye", ServerSpan(" for Alice", colour)))
+        run.hear(SystemMessage(text("EPIC DROP! Zealot Hat for Alice")))
+        assertEquals(emptyList(), run.sent())
+    }
+
+    @Test
+    fun `a candidate over a bound the backend enforces is not queued, and the rest of the batch still goes`() {
+        val run = loaded()
+        val font = "minecraft:" + "a".repeat(200)
+        run.hear(bracketed("Zealot Hat", font = font), bracketed("Odd Hat", font = "Not A Font"))
+        run.hear(dropLine("RARE", "x".repeat(129)))
+        run.hear(dropLine("RARE", "Plain Hat"))
+        assertEquals(listOf("Plain Hat"), run.sent().map { it.proposal.key })
     }
 
     @Test
@@ -236,6 +276,17 @@ class CandidatesTest {
     }
 
     @Test
+    fun `the debug build's every-server switch never makes another server count as dragsim co`() {
+        for (dragSimOnly in listOf(true, false)) {
+            val elsewhere = Run(reached = false, dragSimOnly = dragSimOnly).also { it.tick() }
+            assertTrue(elsewhere.game.active)
+            elsewhere.hold("Zealot Hat", zealotHat)
+            elsewhere.hear(dropLine("RARE", "Zealot Hat"))
+            assertEquals(emptyList(), elsewhere.sent(), "Run Dragen only on dragsim.co: $dragSimOnly")
+        }
+    }
+
+    @Test
     fun `the client thread only decides, and the line is redacted on the worker`() {
         val queued = ArrayList<Runnable>()
         val run = onQueuedWorker(queued)
@@ -261,6 +312,7 @@ class CandidatesTest {
         run.tick()
         val first = run.sent()
         assertEquals(Batch.MAX_BATCH, first.size)
+        run.candidates.batch.finished(first)
 
         run.hear(*items.map { dropLine("RARE", it) }.toTypedArray())
         queued.forEach(Runnable::run)

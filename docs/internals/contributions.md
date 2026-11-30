@@ -42,9 +42,17 @@ A collector only finds what one catalog file lacks and says which parts of its l
 
 Only the parts of the line the collector read go: for a drop, the tier, the item and a magic find, with their colors. Anything else on the line is left out and the candidate says it was trimmed. Redacting the whole line was rejected, because the redactor removes only names it was told, and a name after the item matched none. What is read goes only if nothing in it reads as typed and the redactor would change none of it.
 
+## An item is read only where the server bounds it
+
+A name rides along if it is read as part of the item, so an item is read only where the server ends it. A bracketed item ends at its closing bracket, whatever follows. A bare item runs to the line's end, so it goes only as the captures show the server writing it: one colored run of its own that ends the line, after a pet's level, and anything else keeps the drop back. Trimming a bare item at a known suffix was rejected, because nothing marks where an unknown one starts.
+
 ## Context and inventory go only in the server's own shapes
 
 An area or place goes only when the mod already knows it as one of the server's, because the sidebar names any island, which could name its owner. An inventory's item id, rarity and type go only in the shapes the server writes them, read only on dragsim.co and forgotten when the player leaves, so another server's item never stands in. Candidates are read only on dragsim.co, and never before the catalog is read, since an empty one would propose every item.
+
+## Only dragsim.co feeds the review queue
+
+The debug build runs features on every server for testing, but that switch never counts as dragsim.co for candidates, so a developer elsewhere sends nothing to the review queue. A backend on the player's own machine does count, so a game test or a local run exercises the flow with no switch in the release jar. Unread lines and item sightings follow DragSim Only as the features do, since nothing holds them to dragsim.co.
 
 ## A candidate's item data comes from what the sightings read
 
@@ -52,7 +60,11 @@ The catalog's other item fields show only in an inventory, so when the player's 
 
 ## A batch never holds more than one request carries
 
-The backend refuses an oversized report for good, which would lose all of it, so a batch takes no more than one request may carry, whoever fills it. A proposal counts as sent only once it is in the batch, so a line refused once is proposed again when it comes clean, and redacting it again is the only cost.
+The backend refuses an oversized report for good, which would lose all of it, so a batch takes no more than one request may carry, whoever fills it. A request on its way keeps its room until it is answered, so one that fails fits back whole and goes again. Letting new reports take that room was rejected, because a failure would then drop the reports it no longer fit. A proposal counts as sent only once it is in the batch, so a line refused once is proposed again when it comes clean, and redacting it again is the only cost.
+
+## A candidate is held to the contract before it is queued
+
+The backend refuses a whole request for good when one candidate breaks a bound, so the mod checks each candidate against every bound before queuing it. The bounds are written once in the mod, in the contract's own shape, and a test compares them with the generated contract whole, so neither changes unseen. Checking only the bounds that failed once was rejected, because the next one would fail the same way. Only candidates bound a span's font, so the item sightings' contract stays as older mods send it.
 
 ## The review queue forgets, and remembers what a reviewer decided
 
