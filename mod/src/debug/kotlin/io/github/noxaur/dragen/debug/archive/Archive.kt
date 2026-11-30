@@ -28,6 +28,7 @@ private const val PHASE: Byte = 2
 private const val NOTE: Byte = 3
 private const val GAP: Byte = 4
 private const val END: Byte = 5
+private const val ROLLED: Byte = 6
 private const val FLUSH_MILLIS = 1_000L
 private const val IDLE_NANOS = 2_000_000L
 const val ARCHIVE_SUFFIX = ".packets.gz"
@@ -66,6 +67,9 @@ sealed interface ArchiveRecord {
     data class Note(val seq: Int, val tick: Int, val ordinal: Int) : ArchiveRecord
 
     data class Gap(val frames: Int, val notes: Int) : ArchiveRecord
+
+    /** @keep The part ended here and the session went on in the next, which holds the notes of frames here that the client had not handled yet. */
+    data object Rolled : ArchiveRecord
 }
 
 private sealed interface Queued {
@@ -122,7 +126,8 @@ class ArchiveOutput(file: Path, header: ArchiveHeader) : AutoCloseable {
 
     fun flush() = out.flush()
 
-    fun end() {
+    fun end(rolled: Boolean = false) {
+        if (rolled) out.writeByte(ROLLED.toInt())
         out.writeByte(END.toInt())
         out.close()
     }
@@ -130,8 +135,13 @@ class ArchiveOutput(file: Path, header: ArchiveHeader) : AutoCloseable {
     override fun close() = out.close()
 }
 
+private fun partSuffix(part: Int) = "_p%04d".format(part) + ARCHIVE_SUFFIX
+
 fun partFile(first: Path, part: Int): Path =
-    if (part == 1) first else first.resolveSibling(first.name.removeSuffix(ARCHIVE_SUFFIX) + "_p%04d".format(part) + ARCHIVE_SUFFIX)
+    if (part == 1) first else first.resolveSibling(first.name.removeSuffix(ARCHIVE_SUFFIX) + partSuffix(part))
+
+fun firstPart(file: Path, part: Int): Path =
+    if (part == 1) file else file.resolveSibling(file.name.removeSuffix(partSuffix(part)) + ARCHIVE_SUFFIX)
 
 /** @keep Frames come from the connection's one Netty thread and notes from the client thread, and only the writer thread compresses and writes. */
 class ArchiveWriter(
@@ -259,7 +269,7 @@ class ArchiveWriter(
         val path = partFile(first, part)
         Files.createDirectories(path.parent)
         val session = first.name.removeSuffix(ARCHIVE_SUFFIX)
-        prune(path.parent, keep, except = path).filter { it.name.startsWith(session) }.forEach {
+        prune(path.parent, keep - partBytes, except = path).filter { it.name.startsWith(session) }.forEach {
             tell("Deleted ${it.name}, an earlier part of this session, to keep the archives under ${keep shr 20} MiB.")
         }
         val output = ArchiveOutput(path, header.copy(part = part, carried = carried.size))
@@ -300,7 +310,7 @@ class ArchiveWriter(
     private fun roll() {
         val out = out ?: return
         this.out = null
-        out.end()
+        out.end(rolled = true)
         open()
     }
 
@@ -352,6 +362,7 @@ class ArchiveReader(private val file: Path) : AutoCloseable {
                     PHASE -> ArchiveRecord.Phase(input.readUTF(), input.readLong()).also { phase = it.phase }
                     NOTE -> ArchiveRecord.Note(input.readInt(), input.readInt(), input.readInt())
                     GAP -> ArchiveRecord.Gap(input.readInt(), input.readInt())
+                    ROLLED -> ArchiveRecord.Rolled
                     END -> null.also { end() }
                     else -> null.also { problem = "it holds a record of unknown kind $tag, so it is damaged" }
                 }
@@ -385,8 +396,10 @@ fun prune(dir: Path, keep: Long, except: Path): List<Path> {
     }
 }
 
-/** @keep The client handles scheduled packets in the order the Netty thread scheduled them, one at a time from the head. */
-class Dispatch(capacity: Int = 1 shl 16) {
+/** @keep The client handles scheduled packets in the order the Netty thread scheduled them, one at a time from the head. A link the client never
+ * matched, as when it handled the packet before the link was published, is passed over by the next packet that matches within REACH links of the head,
+ * and each link passed over is a lost note. */
+class Dispatch(capacity: Int = 1 shl 16, private val lost: () -> Unit = {}) {
     private val mask = capacity - 1
     private val hashes = IntArray(capacity)
     private val seqs = IntArray(capacity)
@@ -418,11 +431,19 @@ class Dispatch(capacity: Int = 1 shl 16) {
 
     fun handling(packet: Any): Int {
         val at = head
-        if (at == tail) return -1
-        val slot = (at and mask.toLong()).toInt()
-        if (hashes[slot] != System.identityHashCode(packet)) return -1
-        head = at + 1
-        return seqs[slot]
+        val end = minOf(tail, at + REACH)
+        val hash = System.identityHashCode(packet)
+        var probe = at
+        while (probe < end) {
+            val slot = (probe and mask.toLong()).toInt()
+            if (hashes[slot] == hash) {
+                repeat((probe - at).toInt()) { lost() }
+                head = probe + 1
+                return seqs[slot]
+            }
+            probe++
+        }
+        return -1
     }
 
     fun tick() {
@@ -436,5 +457,9 @@ class Dispatch(capacity: Int = 1 shl 16) {
             ordinal = 0
         }
         return ArchiveRecord.Note(seq, tick - first, ordinal++)
+    }
+
+    private companion object {
+        const val REACH = 8
     }
 }

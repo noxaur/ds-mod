@@ -15,7 +15,7 @@ The debug build keeps every packet the server sends while the user plays, so dat
 What is kept:
 
 - A session is cut into parts of 256 MiB of records, `<time>.packets.gz`, then `<time>_p0002.packets.gz` and so on, each starting with the configuration frames it needs, so each part reads alone. A part's first `carried` frames repeat the configuration from the part before.
-- Archives past 2 GiB in all are deleted, oldest first, when a part opens. The game says so in chat when that deletes a part of the session in play.
+- When a part opens, archives are deleted, oldest first, until they and the new part at its full 256 MiB fit in 2 GiB. The game says so in chat when that deletes a part of the session in play.
 - When writing fails, as when the disk is full, the game says so in chat at once. The file keeps what came before, and nothing more is recorded until the next join. `/dsarchive` shows the problem after the disconnect too.
 - When the queue to the disk is full, play packets are dropped and a gap record counts them. Configuration packets are always kept.
 
@@ -33,11 +33,16 @@ cd mod
 
 - `seq` is the frame's place in the connection and `ms` its arrival in milliseconds after the session opened.
 - `tick` is the client tick that handled the packet, counted from the first packet handled, and `ordinal` its place among that tick's packets. A packet the game handled on the network thread has neither.
-- `entity` is the type of the entity the packet is about, from the packet that added it in the same part.
+- `entity` is the type of the entity the packet is about, from the packet that added it. With `--entity`, a part after the first also reads the session's earlier parts beside it, for the entities alive when the part opened.
 - `--type` takes packet types with or without `minecraft:`, comma separated. `--ticks` and `--seconds` take a range, `--entity` an entity type, and `--grep` text that the packet must hold, in any case. `--bytes` prints byte arrays as hex, which otherwise show only their length.
 - A line cuts a list past 2,000 items and a value nested past 12 levels, and says so where it cuts. `--grep` searches the whole packet, past those cuts, but not inside byte arrays unless `--bytes` is given.
 
-What a search covers: it exits 0 only when nothing in its range could be missing. When a gap, a frame that did not decode, or a damaged or cut-short end falls in the range, it names each on stderr and exits 3, so an empty answer with exit 0 means the packet is not in the archive. `--partial` accepts such a range and exits 0. Frames after a configuration with a gap in it, or without its end, print as `undecoded` with the reason, never decoded with older registries. A part read alone does not know entities added in an earlier part, so `--entity` misses them there.
+What a search covers: it exits 0 only when nothing in its range could be missing. When a gap, a frame that did not decode, or a damaged or cut-short end falls in the range, it names each on stderr and exits 3, so an empty answer with exit 0 means the packet is not in the archive. `--partial` accepts such a range and exits 0. Frames after a configuration with a gap in it, or without its end, print as `undecoded` with the reason, never decoded with older registries. It also exits 3 when:
+
+- `--ticks` reaches the end of a part that rolled before the client handled its last frames, or ticks whose packets arrived in the part before. Search the neighbouring part for those.
+- `--entity` meets a packet in its range about an entity whose spawn a gap, an undecodable frame or a deleted earlier part hid.
+
+The reader reads a part twice side by side, so its memory does not grow with the part's size.
 
 ### After a Minecraft version bump
 
