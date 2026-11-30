@@ -6,6 +6,7 @@ import io.github.noxaur.dragen.core.feature.hud.performancestats.StatsLayout
 import io.github.noxaur.dragen.core.feature.hud.performancestats.StatsLook
 import io.github.noxaur.dragen.core.text.Role
 import io.github.noxaur.dragen.core.text.Text
+import io.github.noxaur.dragen.core.text.fixed
 import io.github.noxaur.dragen.edge.DragenClient
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
@@ -25,9 +26,18 @@ class PerformanceStatsTest : FabricClientGameTest {
                 context.waitFor { SHOWN.matches(line()) }
                 context.takeScreenshot("performance-stats")
 
+                fun tps() = shown().lastOrNull()?.plain?.let(RATE::matchEntire)?.groupValues?.get(1)?.toDouble()
+
                 context.runOnClient<Nothing> { performanceStats.layout.value = StatsLayout.COLUMN }
+                context.waitFor { shown().map { it.plain.substringBefore(':') } == Stat.entries.map { it.toString() } }
+                // @keep A cold start can already read low, so the slowdown counts once the reading falls a whole tick below where tick rate 5 found it, in the colour its value earns.
+                val before = checkNotNull(tps()) { "TPS is not shown before the slowdown: ${line()}" }
                 world.server.runCommand("tick rate 5")
-                context.waitFor { shown().lastOrNull()?.spans?.any { it.rgb == Role.WARNING.rgb || it.rgb == Role.BAD.rgb } == true }
+                context.waitFor {
+                    val now = tps() ?: return@waitFor false
+                    val role = if (now < TPS_BAD) Role.BAD else if (now < TPS_WARNING) Role.WARNING else return@waitFor false
+                    now <= before - 1.0 && shown().last().spans.any { it.text.trim() == fixed(now, 1) && it.rgb == role.rgb }
+                }
                 check(shown().map { it.plain.substringBefore(':') } == Stat.entries.map { it.toString() }) { "The column does not list FPS, Ping and TPS: ${line()}" }
                 context.takeScreenshot("performance-stats-slow")
                 world.server.runCommand("tick rate 20")
@@ -55,7 +65,7 @@ class PerformanceStatsTest : FabricClientGameTest {
                 var seen = ""
                 val agreed = (1..WAIT_TICKS).any {
                     context.waitTick()
-                    val tps = shown().lastOrNull()?.plain?.let(RATE::matchEntire)?.groupValues?.get(1)?.toDouble()
+                    val tps = tps()
                     val server = serverRate()
                     seen = "the HUD shows ${line()} and the server ran ${server?.let { "%.2f".format(it) } ?: "too briefly to measure"} ticks a second"
                     tps != null && server != null && abs(tps - server) <= TPS_TOLERANCE
@@ -88,5 +98,9 @@ class PerformanceStatsTest : FabricClientGameTest {
 
         const val WAIT_TICKS = 200
         val RATE = Regex("""TPS: (\d+\.\d)""")
+
+        /** @keep The thresholds Performance Stats colours TPS by, kept private there. */
+        const val TPS_WARNING = 18.0
+        const val TPS_BAD = 12.0
     }
 }
