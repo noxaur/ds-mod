@@ -41,7 +41,7 @@ class PerformanceStatsTest : FabricClientGameTest {
                 check(shown().map { it.plain.substringBefore(':') } == Stat.entries.map { it.toString() }) { "The column does not list FPS, Ping and TPS: ${line()}" }
                 context.takeScreenshot("performance-stats-slow")
                 world.server.runCommand("tick rate 20")
-
+                world.server.runCommand("gamemode creative @a")
                 // @keep Vanilla logs every answer to a ping request, so an empty log means none was asked.
                 context.runOnClient<Nothing> {
                     performanceStats.look.value = StatsLook.CLEAR
