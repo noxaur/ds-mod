@@ -58,11 +58,14 @@ export interface Printed {
   readonly problems: readonly string[];
 }
 
-// @keep What a player sent reaches the reviewer's terminal, so nothing it holds can move the cursor, recolor or reorder text.
+/** @keep What a player sent reaches the reviewer's terminal, so nothing it holds can move the cursor, recolor or reorder
+ * text. A character past U+FFFF is written as its surrogate pair, the only form a JSON escape takes, so `--json` still
+ * reads back as what the player sent. */
 const visible = (line: string) =>
-  line.replaceAll(
-    /[\p{Cc}\p{Cf}\u2028\u2029]/gu,
-    (char) => `\\u${(char.codePointAt(0) ?? 0).toString(16).padStart(4, "0")}`,
+  line.replaceAll(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, (char) =>
+    Array.from({ length: char.length }, (_, unit) => `\\u${char.charCodeAt(unit).toString(16).padStart(4, "0")}`).join(
+      "",
+    ),
   );
 
 const printed = (out: readonly string[], problems: readonly string[] = []): Printed => ({
