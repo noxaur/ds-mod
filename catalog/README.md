@@ -21,7 +21,7 @@ One JSON file per kind of thing. Each file is an object whose keys are the entri
 - Two items that show the same name share one entry, and its `id` is the id the evidence showed under that name.
 - Every Dragen release must read every later catalog, so there is no version number:
   - Adding an entry, a field or a file is always allowed.
-  - A field has the same JSON type in every entry, including new ones.
+  - A field has the same JSON type in every entry, including new ones, and keeps it after its last entry is removed. `scripts/catalog-types.json` records each field's type, and the check writes it, so stage it with the change.
   - A field or file is never renamed, removed or given another JSON type. Add the new one beside it.
   - A field never takes a new meaning, even with the same type. The check can't see this, so the reviewer must.
   - Removing an entry is allowed, since a missing entry reads as not known.

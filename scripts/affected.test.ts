@@ -18,6 +18,7 @@ test("runs the projects that read a file outside their folder", () => {
 test("a catalog change runs the mod, which bundles it, and the compatibility check", () => {
   assert.deepEqual(affected(["catalog/items.json"]), ["check:mod", "check:catalog"]);
   assert.deepEqual(affected(["scripts/catalog-breaks.json"]), ["check:catalog"]);
+  assert.deepEqual(affected(["scripts/catalog-types.json"]), ["check:catalog"]);
   assert.deepEqual(affected(["catalog/README.md"]), ["check:mod", "check:catalog"]);
 });
 

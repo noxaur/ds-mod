@@ -24,7 +24,11 @@ The catalog has no version number, so every release must read every catalog afte
 
 ## A field has one type, and what is not known is left out
 
-A field has the same JSON type in every entry, so a new entry can't hand an old release a shape it refuses. A value the evidence does not show is left out, never null, since null would be a second type for the field. Recording the types beside the reader was rejected, because the entries already state them, and a second list would drift.
+A field has the same JSON type in every entry, so a new entry can't hand an old release a shape it refuses. A value the evidence does not show is left out, never null, since null would be a second type for the field.
+
+## A field keeps its type after its last entry goes
+
+A release that read a field as a number misreads it as a string, even after every entry with the field was removed in between. So the check keeps a record of each file's field types beside it, writes it when the catalog gains a type, and keeps a type whose entries are gone. Taking the types from the entries alone was rejected, because removing the last one forgot the type, and reading them from the repository's past because a shallow clone would forget it too. The record stays out of the catalog, so the jar doesn't carry it.
 
 ## Removing an entry is not a break
 

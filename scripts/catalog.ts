@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export type Allowed = { break: string; game: string };
+
+export type Types = Record<string, Record<string, string>>;
 
 type Fields = Record<string, unknown>;
 
@@ -52,15 +55,33 @@ export function invalid(head: Record<string, string>): string[] {
   return found;
 }
 
-export function breaks(base: Record<string, string>, head: Record<string, string>): string[] {
+const typesOf = (all: Fields, into = new Map<string, string>()) => {
+  for (const entry of Object.values(all)) walk(entry, "", (at, value) => value === null || into.has(at) || into.set(at, kind(value)));
+  return into;
+};
+
+const known = (file: string, base: Record<string, string>, recorded: Types) =>
+  typesOf(Object.hasOwn(base, file) ? (entries(file, base[file], []) ?? {}) : {}, new Map(Object.entries(recorded[file] ?? {})));
+
+export function types(base: Record<string, string>, head: Record<string, string>, recorded: Types): Types {
+  const files = [...new Set([...Object.keys(recorded), ...Object.keys(base), ...Object.keys(head)])].sort();
+  return Object.fromEntries(
+    files.map((file) => {
+      const now = Object.hasOwn(head, file) ? typesOf(entries(file, head[file], []) ?? {}) : new Map<string, string>();
+      const all = new Map([...known(file, base, recorded), ...now]);
+      return [file, Object.fromEntries([...all].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))];
+    }),
+  );
+}
+
+export function breaks(base: Record<string, string>, head: Record<string, string>, recorded: Types = {}): string[] {
   const found: string[] = [];
   for (const file of Object.keys(base)) if (!Object.hasOwn(head, file)) found.push(`${file}: removed`);
   for (const [file, text] of Object.entries(head)) {
     const now = entries(file, text, []);
     if (now === undefined) continue;
     const was = Object.hasOwn(base, file) ? (entries(file, base[file], []) ?? {}) : {};
-    const types = new Map<string, string>();
-    for (const entry of Object.values(was)) walk(entry, "", (at, value) => types.set(at, types.get(at) ?? kind(value)));
+    const types = known(file, base, recorded);
     for (const [name, entry] of Object.entries(now)) {
       walk(entry, "", (at, value) => {
         const where = `${file}: ${JSON.stringify(name)}${at}`;
@@ -105,21 +126,31 @@ function main() {
         .map((path) => [path.slice("catalog/".length), read(path)]),
     );
   const breaksFile = "scripts/catalog-breaks.json";
+  const typesFile = "scripts/catalog-types.json";
   const allowances = (text: string) => JSON.parse(text) as Allowed[];
+  const onBase = (path: string) => (git("ls-tree", "--name-only", base, path).trim() === "" ? undefined : git("show", `${base}:${path}`));
+  const staged = (path: string) => (git("ls-files", "--", path).trim() === "" ? undefined : git("show", `:${path}`));
   const before = catalog(git("ls-tree", "-r", "--name-only", base, "catalog/"), (path) => git("show", `${base}:${path}`));
   const after = catalog(git("ls-files", "--", "catalog/"), (path) => git("show", `:${path}`));
-  const allowedBefore = git("ls-tree", "--name-only", base, breaksFile).trim() === "" ? [] : allowances(git("show", `${base}:${breaksFile}`));
+  const allowedBefore = allowances(onBase(breaksFile) ?? "[]");
+  const recorded = JSON.parse(onBase(typesFile) ?? "{}") as Types;
   const malformed = invalid(after);
   for (const at of malformed) {
     console.log(`catalog/${at}: a Dragen release could not read this. Each catalog file is a JSON object whose keys are the entries and whose values are objects of fields, and a value the evidence does not show is left out rather than null.`);
   }
-  const failures = unallowed(breaks(before, after), allowedBefore, allowances(git("show", `:${breaksFile}`)));
+  const failures = unallowed(breaks(before, after, recorded), allowedBefore, allowances(git("show", `:${breaksFile}`)));
   for (const at of failures) {
     console.log(
-      `catalog/${at}: every Dragen release reads every later catalog, so a file or field that exists is never removed, renamed or given another JSON type, and every entry keeps the types the catalog has. Keep the old field and add the new one beside it. If the game itself changed so that old releases already misread it, add {"break": ${JSON.stringify(at)}, "game": "<what the game changed, and when>"} to ${breaksFile} in this same change, and a person reviews it.`,
+      `catalog/${at}: every Dragen release reads every later catalog, so a file or field that ever existed is never removed, renamed or given another JSON type, and every entry keeps the types the catalog has had, which ${typesFile} records. Keep the old field and add the new one beside it. If the game itself changed so that old releases already misread it, add {"break": ${JSON.stringify(at)}, "game": "<what the game changed, and when>"} to ${breaksFile} in this same change, and a person reviews it.`,
     );
   }
-  process.exit(malformed.length + failures.length > 0 ? 1 : 0);
+  const record = `${JSON.stringify(types(before, after, recorded), null, 2)}\n`;
+  const stale = staged(typesFile) !== record;
+  if (stale) {
+    writeFileSync(join(root, typesFile), record);
+    console.log(`${typesFile}: it must hold the type of every field the catalog has ever had, so a field keeps its type after its last entry goes. This check has written it. Stage it with the change.`);
+  }
+  process.exit(malformed.length + failures.length > 0 || stale ? 1 : 0);
 }
 
 if (import.meta.main) main();

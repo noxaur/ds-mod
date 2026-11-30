@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { breaks, invalid, unallowed } from "./catalog.ts";
+import { breaks, invalid, types, unallowed } from "./catalog.ts";
 
 const items = (value: unknown) => ({ "items.json": JSON.stringify(value) });
 const base = items({ "Summoning Eye": { id: "summoning_eye", drops: ["RARE"] }, "Golden Eye": { drops: ["EPIC"] } });
@@ -19,6 +19,22 @@ test("an added entry, field, file or tier passes", () => {
 
 test("a removed entry passes, since a missing entry already reads as not known", () => {
   assert.deepEqual(breaks(base, items({ "Summoning Eye": { id: "summoning_eye", drops: ["RARE"] } })), []);
+});
+
+test("a field keeps its type after its last entry goes, through the record of types the check keeps", () => {
+  const first = items({ "Summoning Eye": { id: "summoning_eye", value: 5 }, "Golden Eye": { id: "golden_eye" } });
+  const second = items({ "Golden Eye": { id: "golden_eye" } });
+  const third = items({ "Golden Eye": { id: "golden_eye", value: "5" } });
+  const kept = types(first, second, types({}, first, {}));
+  assert.deepEqual(breaks(first, second, types({}, first, {})), []);
+  assert.deepEqual(kept, { "items.json": { "": "object", ".id": "string", ".value": "number" } });
+  assert.deepEqual(breaks(second, third, kept), ['items.json: "Golden Eye".value: string, where the catalog has number']);
+});
+
+test("the record of types only grows, takes a file's first types from its entries, and follows an allowed change", () => {
+  assert.deepEqual(types(base, base, {}), { "items.json": { "": "object", ".drops": "array", ".drops[]": "string", ".id": "string" } });
+  assert.deepEqual(types(base, {}, types(base, base, {})), types(base, base, {}));
+  assert.deepEqual(types(base, items({ "Golden Eye": { drops: "EPIC" } }), types(base, base, {}))["items.json"][".drops"], "string");
 });
 
 test("a removed field fails", () => {
