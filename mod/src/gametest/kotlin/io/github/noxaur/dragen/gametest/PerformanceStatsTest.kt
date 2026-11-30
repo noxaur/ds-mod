@@ -21,10 +21,14 @@ class PerformanceStatsTest : FabricClientGameTest {
                 }
                 fun line() = shown().joinToString(" / ") { it.plain }
 
+                fun served() = world.server.computeOnServer<Pair<Long, Long>, Nothing> { it.overworld().gameTime to System.nanoTime() }
+                val start = served()
                 try {
                     context.waitFor { FULL_SPEED.matches(line()) }
                 } catch (e: AssertionError) {
-                    throw AssertionError("The HUD never showed every value at full speed, it shows ${line()}", e)
+                    val end = served()
+                    val rate = (end.first - start.first) * 1e9 / (end.second - start.second)
+                    throw AssertionError("The HUD never showed every value at full speed, it shows ${line()}, and the server ran %.1f ticks a second".format(rate), e)
                 }
                 context.takeScreenshot("performance-stats")
 
