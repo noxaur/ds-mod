@@ -21,7 +21,11 @@ class PerformanceStatsTest : FabricClientGameTest {
                 }
                 fun line() = shown().joinToString(" / ") { it.plain }
 
-                context.waitFor { FULL_SPEED.matches(line()) }
+                try {
+                    context.waitFor { FULL_SPEED.matches(line()) }
+                } catch (e: AssertionError) {
+                    throw AssertionError("The HUD never showed every value at full speed, it shows ${line()}", e)
+                }
                 context.takeScreenshot("performance-stats")
 
                 context.runOnClient<Nothing> { performanceStats.layout.value = StatsLayout.COLUMN }

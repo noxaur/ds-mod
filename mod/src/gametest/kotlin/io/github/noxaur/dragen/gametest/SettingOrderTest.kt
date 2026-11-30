@@ -35,7 +35,7 @@ class SettingOrderTest : FabricClientGameTest {
         val list = spot("equipmentPieces")
         context.takeScreenshot("own-settings-order-closed")
         click(list.x + 20, list.y + list.height / 2)
-        spot("inventoryRows")
+        spot("performanceValues")
         spot("equipmentPieces")
         context.shotInBothThemes("own-settings-order")
         val (helmet, chestplate, leggings, boots, pet) = EquipmentPiece.entries
