@@ -1,5 +1,9 @@
 package io.github.noxaur.dragen.core.feature
 
+import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.GameSystem
+import io.github.noxaur.dragen.core.capture.Feeds
+import io.github.noxaur.dragen.core.catalog.Catalog
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -18,6 +22,7 @@ import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.core.game.Sidebar
 import io.github.noxaur.dragen.core.game.SidebarState
 import io.github.noxaur.dragen.core.game.SlotChanged
+import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.TabList
 import io.github.noxaur.dragen.core.game.TabState
 import io.github.noxaur.dragen.core.game.LeftServer
@@ -40,11 +45,16 @@ class Game(
     private val features: List<Feature>,
     val metrics: Metrics = Metrics(),
     private val worker: Executor = BACKGROUND,
+    readCatalog: () -> Catalog = Catalog::bundled,
+    private val reached: (() -> Boolean)? = null,
     private val connected: () -> Boolean = { true },
 ) {
     private val dragSimOnly = features.firstOrNull { it.id == DragSimOnly.ID }
 
     val active: Boolean get() = connected() || dragSimOnly?.enabled != true
+
+    /** @keep Read apart from `connected`, which the debug build forces open for testing features, so that switch never sends another server's game data to the review queue. */
+    val onDragSim: Boolean get() = reached?.invoke() ?: connected()
 
     class Readout(val feature: Feature) {
         internal val metric = "${feature.id}.hud"
@@ -69,13 +79,30 @@ class Game(
 
     val readouts = features.map(::Readout)
 
+    private var wall = 0L
+
+    /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
+    val system = GameSystem { wall }
+
+    val feeds = Feeds(system) { wall }
+
+    val api: GameApi get() = system.api
+
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
+
+    var catalog = Catalog.EMPTY
+        private set
+
+    var catalogLoaded = false
+        private set
 
     var tap: ((time: Long, event: GameEvent) -> Unit)? = null
 
     private val tab = TabState()
 
     val tabPlayers get() = tab.players
+
+    val area: String? get() = tab.info("Area")
 
     val places = Saved(Places.serializer(), Places())
     private var lastTab: TabList? = null
@@ -119,11 +146,26 @@ class Game(
             it.worlds = { worlds }
             it.worker = { work -> worker.execute(work) }
             it.handBack = { done -> finished.add(done) }
+            it.api = api
+        }
+        worker.execute {
+            val read = try {
+                Result.success(readCatalog())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            finished.add {
+                read.fold({ loaded ->
+                    catalog = loaded
+                    catalogLoaded = true
+                    for (skipped in loaded.skipped) metrics.fail("catalog", skipped)
+                }) { metrics.fail("catalog", it as Exception) }
+            }
         }
     }
 
     fun wants(type: Class<out GameEvent>) =
-        tap != null || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
+        tap != null || type == ServerTime::class.java || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
 
     fun reaches(type: Class<out GameEvent>) = active && features.any { it.enabled && type in it.handlers && it.area.holds(tab, sidebar) }
 
@@ -143,11 +185,13 @@ class Game(
         private set
 
     fun post(time: Long, event: GameEvent): Boolean {
+        wall = time
         sync(time)
         return deliver(time, event)
     }
 
     fun post(time: Long, events: List<GameEvent>) {
+        wall = time
         sync(time)
         for (event in events) deliver(time, event)
     }
@@ -174,6 +218,7 @@ class Game(
             }
             is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
+            is ServerTime -> true.also { feeds.time(event.gameTime) }
             WorldChanged, LeftServer -> true.also {
                 worlds++
                 lastTab = null
@@ -217,6 +262,7 @@ class Game(
                 if (feature.id !in hidden.value.told) tellHidden(feature)
             }
         }
+        if (event == WorldChanged || event == LeftServer) feeds.clear()
         return shown
     }
 
@@ -250,6 +296,7 @@ class Game(
     }
 
     fun tick(time: Long) {
+        wall = time
         while (true) finished.poll()?.invoke() ?: break
         sync(time)
         for (readout in readouts) {

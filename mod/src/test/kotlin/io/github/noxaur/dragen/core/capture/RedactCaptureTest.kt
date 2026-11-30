@@ -13,6 +13,7 @@ import java.util.zip.GZIPInputStream
 import kotlin.io.path.writeLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -162,10 +163,11 @@ class RedactCaptureTest {
             captureLine(4, chat("[MOD] DragSim: welcome, End")),
             captureLine(5, chat("Warping to End Island on DragSim…")),
             captureLine(6, chat("» End placed a Summoning Eye! (1/8)")),
+            captureLine(7, chat("» [VIP] Island placed a Golden Eye! (2/8)")),
         )
 
         assertEquals(
-            listOf("[MOD] Player3: hello", "Warping to End Island on DragSim…", "» Player2 placed a Summoning Eye! (1/8)"),
+            listOf("[MOD] Player3: hello", "Warping to End Island on DragSim…", "» Player2 placed a Summoning Eye! (1/8)", "» [VIP] Player1 placed a Golden Eye! (2/8)"),
             plains(out).map { it.plain },
         )
         assertTrue("[VIP] Player1" in out[0] && "Player2" in out[0] && "End Island (64)" in out[0], out[0])
@@ -287,5 +289,71 @@ class RedactCaptureTest {
         val out = redact("""{"t":1,"type":"skulls","data":{"entries":{"a":{"profile":{"name":"","id":[1]}},"b":{"profile":{"name":"Al","id":[2]}}}}}""", """{"t":2,"type":"status","data":{"note":"Al is at 1"}}""")
 
         assertTrue("Al is at 1" in out[1], out[1])
+    }
+
+    @Test
+    fun `each record of the feed journal is redacted by its own rule`() {
+        fun feed(type: String, data: String) = """{"t":1,"tick":0,"type":"feed.$type","data":$data}"""
+        val out = redact(
+            tab("The End", "[MVP+] Alice [IRON]", "Info", "Area: The End"),
+            feed("chat", """{"text":"[MVP+] Alice: my password is hunter2"}"""),
+            feed("self", """{"name":"Steve"}"""),
+            feed("tablist", """{"rows":["The End","[MVP+] Alice [IRON]","Info","Area: The End"]}"""),
+            feed("sidebar", """{"lines":["DRAGON SIM","Name: Carol"]}"""),
+            feed("bossbars", """{"bars":[{"name":"Alice's Dragon","progress":0.5}]}"""),
+            feed("entities", """{"seen":[{"id":1,"type":"minecraft:player","x":0.0,"y":0.0,"z":0.0,"yaw":0.0,"pitch":0.0,"name":"[VIP] Dave","parts":[]}]}"""),
+            feed("block", """{"x":1,"y":2,"z":3,"state":"minecraft:end_portal_frame[eye=true]"}"""),
+        )
+        val all = out.joinToString("\n")
+
+        assertFalse(listOf("Alice", "hunter2", "Steve", "Carol", "Dave").any { it in all }, all)
+        assertTrue(""""text":"[MVP+] Player1: hello"""" in out[1], out[1])
+        assertTrue("minecraft:end_portal_frame[eye=true]" in out[7], "a block keeps its state")
+    }
+
+    @Test
+    fun `a journal record keeps its color codes and loses every name and typed word beside or inside them`() {
+        fun feed(type: String, data: String) = """{"t":1,"tick":0,"type":"feed.$type","data":$data}"""
+        val out = redact(
+            tab("The End", "[MVP+] Alice [IRON]", "Info", "Area: The End"),
+            feed("chat", """{"text":"Welcome §aAlice!"}"""),
+            feed("chat", """{"text":"§7[VIP] Al§aice§f: my §chunter2"}"""),
+            feed("self", """{"name":"§aSteve"}"""),
+            feed("tablist", """{"rows":["The End","§a[MVP+] §bDave §7[IRON]","Info","Area: The End"]}"""),
+            feed("sidebar", """{"lines":["DRAGON SIM","§fName: §aCarol"]}"""),
+            feed("bossbars", """{"bars":[{"name":"§cAl§eice's Dragon","progress":0.5}]}"""),
+            feed("entities", """{"seen":[{"id":1,"type":"minecraft:player","x":0.0,"y":0.0,"z":0.0,"yaw":0.0,"pitch":0.0,"name":"[VIP] §aErin","parts":[]}]}"""),
+        )
+        val shown = out.drop(1).joinToString("\n").replace(Regex("§."), "")
+
+        assertFalse(listOf("Alice", "hunter2", "Steve", "Dave", "Carol", "Erin").any { it in shown }, shown)
+        assertTrue(""""text":"Welcome §aPlayer1!"""" in out[1], out[1])
+        assertTrue(""""text":"§7[VIP] Player1§a§f: hello§c"""" in out[2], out[2])
+        assertTrue(""""§a[MVP+] §bPlayer""" in out[4], out[4])
+        assertTrue(""""§fName: §aPlayer""" in out[5], out[5])
+        assertTrue(""""name":"§cPlayer1§e's Dragon"""" in out[6], out[6])
+        assertTrue(""""name":"[VIP] §aPlayer""" in out[7], out[7])
+    }
+
+    @Test
+    fun `the leak check finds a name behind or inside a color code`() {
+        assertEquals(setOf("Alice"), PlayerNames.leaked(setOf("Alice"), """{"text":"Welcome §aAl§lice!"}"""))
+    }
+
+    @Test
+    fun `a journal record with no redaction rule is refused, not passed through`() {
+        val refused = assertFailsWith<IllegalStateException> { redact("""{"t":1,"tick":0,"type":"feed.whisper","data":{"text":"Alice: hi"}}""") }
+        assertTrue("kind of JournalRecord" in refused.message.orEmpty(), refused.message)
+    }
+
+    @Test
+    fun `a journal record with a field its kind does not have is refused, not passed through`() {
+        for (line in listOf(
+            """{"t":1,"tick":0,"type":"feed.tick","data":{"text":"private message"}}""",
+            """{"t":1,"tick":0,"type":"feed.block","data":{"x":1,"y":2,"z":"private message","state":"minecraft:stone"}}""",
+            """{"t":1,"tick":0,"type":"feed.entities","data":{"seen":[{"id":1,"type":"minecraft:ender_dragon","x":0.0,"y":0.0,"z":0.0,"yaw":0.0,"pitch":0.0,"name":"","parts":[],"note":"private message"}]}}""",
+        )) {
+            assertFailsWith<IllegalStateException>(line) { redact(line) }
+        }
     }
 }

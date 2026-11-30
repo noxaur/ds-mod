@@ -14,6 +14,7 @@ import io.github.noxaur.dragen.core.game.ServerSpan
 import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.SetCharge
 import io.github.noxaur.dragen.core.game.SlotChanged
+import io.github.noxaur.dragen.core.game.WorldChanged
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -228,6 +229,16 @@ class AbilityCooldownsTest : Harness(alone = AbilityCooldowns::class) {
         pass(500)
         post(ServerTime(tick + rate))
         assertEquals(listOf("Giant's Slam: 9.0s"), rows())
+    }
+
+    @Test
+    fun `a world change keeps a lagging cooldown where it was`() {
+        rate = 10
+        castGiantsSlam()
+        pass(500)
+        post(WorldChanged)
+        repeat(2) { serverSecond(10) }
+        assertEquals(16_500, readout().slots.getValue(36).cooldown?.end?.minus(time), "Of its 10 server seconds 0.25 passed before the change, at the measured half speed, then 1 at real speed until the next time packet, then 0.5")
     }
 
     @Test

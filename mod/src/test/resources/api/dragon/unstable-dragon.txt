@@ -1,0 +1,61 @@
+    77 Unknown
+    80 Respawning, egg at unknown
+762351   An eye was placed, 1/8
+762354   An eye was placed, 2/8
+762373   An eye was placed, 3/8
+762375   An eye was placed, 4/8
+762399   An eye was placed, 5/8
+762402   An eye was placed, 6/8
+762422   An eye was placed, 7/8
+762423   An eye was placed, 8/8
+762424   The eyes summoned a dragon, due at 762593
+   221 Arriving at 762593
+762595   A Unstable Dragon spawned
+   391 Fighting Unstable, flying
+762794   It began Fireball, ending at 762954
+762794   Incoming: Fireball at 762874
+762794   Incoming: Fireball at 762894
+762794   Incoming: Fireball at 762914
+762794   Incoming: Fireball at 762934
+762794   Incoming: Fireball at 762954
+   591 Fighting Unstable, flying, casting Fireball
+   593 Fighting Unstable, hovering, casting Fireball
+762874   Fireball reached its Fireball beat
+762877   Incoming: Fireball thrown at 1.34 blocks a tick
+762878   Landed: Fireball thrown at 1.34 blocks a tick
+762894   Fireball reached its Fireball beat
+762896   Incoming: Fireball thrown at 1.34 blocks a tick
+762914   Fireball reached its Fireball beat
+762916   Incoming: Fireball thrown at 1.35 blocks a tick
+762929   Landed: Fireball thrown at 1.34 blocks a tick
+762934   Fireball reached its Fireball beat
+762936   Incoming: Fireball thrown at 1.35 blocks a tick
+762939   Landed: Fireball thrown at 1.35 blocks a tick
+762949   Landed: Fireball thrown at 1.35 blocks a tick
+762954   Fireball reached its Fireball beat
+762954   Fireball ended
+   750 Fighting Unstable, hovering
+   751 Fighting Unstable, recovering
+762956   Incoming: Fireball thrown at 1.34 blocks a tick
+   768 Fighting Unstable, flying
+762991   Landed: Fireball thrown at 1.34 blocks a tick
+763256   It began Fireball, ending at 763416
+763256   Incoming: Fireball at 763336
+763256   Incoming: Fireball at 763356
+763256   Incoming: Fireball at 763376
+763256   Incoming: Fireball at 763396
+763256   Incoming: Fireball at 763416
+  1052 Fighting Unstable, flying, casting Fireball
+  1054 Fighting Unstable, hovering, casting Fireball
+763336   Incoming: Fireball thrown at 1.34 blocks a tick
+763336   Fireball reached its Fireball beat
+763356   Incoming: Fireball thrown at 1.34 blocks a tick
+763356   Fireball reached its Fireball beat
+763358   Fireball ended
+763358   The Unstable Dragon died at (-673, 44, -272)
+763358   The egg is rebuilding, due at 763557
+  1154 Respawning, egg at 763557
+763360   Landed: Fireball thrown at 1.34 blocks a tick
+763373   Landed: Fireball thrown at 1.34 blocks a tick
+763557   The egg is whole
+  1353 Summoning, 0/8 eyes

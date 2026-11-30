@@ -3,6 +3,8 @@ import { HttpIncomingMessage, HttpRouter, HttpServer, HttpServerError } from "ef
 import { HttpApiBuilder, HttpApiError, HttpApiMiddleware } from "effect/http-api";
 
 import { Agent, Api, BodyLimit, Caller, Limited, MaxBody, Player, SignedIn, TooManyRequests } from "./api.ts";
+import * as Candidates from "./candidates/candidates.ts";
+import { CandidateStore } from "./candidates/store.ts";
 import * as Contrib from "./contrib/contrib.ts";
 import { Store } from "./contrib/store.ts";
 import * as Items from "./items/items.ts";
@@ -65,6 +67,9 @@ const ContribLive = HttpApiBuilder.group(Api, "contrib", (handlers) =>
     .handle("items", ({ payload }) =>
       Effect.flatMap(Player, ({ userId }) => Items.report(userId, payload.modVersion, payload.items)),
     )
+    .handle("candidates", ({ payload }) =>
+      Effect.flatMap(Player, ({ userId }) => Candidates.report(userId, payload.modVersion, payload.candidates)),
+    )
     .handle("report", ({ payload }) => Contrib.report(payload.modVersion, payload.sightings)),
 );
 
@@ -82,6 +87,10 @@ const AdminLive = HttpApiBuilder.group(Api, "admin", (handlers) =>
     .handle("close", ({ params }) => Contrib.close(params.id))
     .handle("capture", ({ params }) => Contrib.captureOf(params.id))
     .handle("items", ({ query }) => Items.appearances({ ...query, limit: query.limit ?? Items.MAX_APPEARANCES_PAGE }))
+    .handle("candidates", ({ query }) => Candidates.list(query.limit ?? Candidates.MAX_CANDIDATES_PAGE))
+    .handle("resolve", ({ params, payload }) => Candidates.resolve(params.id, payload.verdict))
+    .handle("reopen", ({ params }) => Candidates.reopen(params.id))
+    .handle("resolved", () => Candidates.resolved)
     .handle("unknowns", () => Contrib.unknowns),
 );
 
@@ -116,6 +125,7 @@ const logFailures = ErrorReporter.make(({ cause, error }) => {
 
 export interface Services {
   readonly contrib: Store["Service"];
+  readonly candidates: CandidateStore["Service"];
   readonly items: ItemStore["Service"];
   readonly profiles: ProfileStore["Service"];
   readonly upstream: Upstream["Service"];
@@ -125,6 +135,7 @@ export interface Services {
 
 export const makeApp = (services: Services, callerOf: (request: Request) => Caller["Service"]) => {
   const context = Context.make(Store, services.contrib).pipe(
+    Context.add(CandidateStore, services.candidates),
     Context.add(ItemStore, services.items),
     Context.add(ProfileStore, services.profiles),
     Context.add(Upstream, services.upstream),

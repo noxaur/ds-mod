@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.core.backend
 
 import io.github.noxaur.dragen.core.brief.Brief
+import io.github.noxaur.dragen.core.catalog.Proposal
 import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.profile.Container
 import io.github.noxaur.dragen.core.profile.Profile
@@ -80,7 +81,36 @@ data class ItemSighting(
     val data: JsonObject,
 )
 
+data class Held(val id: String, val rarity: String?, val type: String?)
+
+data class Candidate(val proposal: Proposal, val line: ServerText, val trimmed: Boolean, val area: String?, val place: String?, val held: Held? = null)
+
 private val json = Json { ignoreUnknownKeys = true }
+
+fun Candidate.toJson() = buildJsonObject {
+    put("catalog", proposal.catalog)
+    put("key", proposal.key)
+    put("proposed", proposal.fields)
+    put(
+        "evidence",
+        buildJsonObject {
+            put("source", proposal.source)
+            put(
+                "line",
+                buildJsonObject {
+                    put("text", line.plain)
+                    put("spans", line.toJson())
+                    if (trimmed) put("trimmed", true)
+                },
+            )
+            put("read", buildJsonObject { proposal.read.forEach { (key, value) -> put(key, value) } })
+            held?.let { held ->
+                put("inventory", buildJsonObject { put("id", held.id); held.rarity?.let { put("rarity", it) }; held.type?.let { put("type", it) } })
+            }
+        },
+    )
+    put("context", buildJsonObject { area?.let { put("area", it) }; place?.let { put("place", it) } })
+}
 
 fun ItemSighting.toJson() = buildJsonObject {
     put("entry", entry)
@@ -125,6 +155,8 @@ class Backend(private val url: String, private val identity: Identity, private v
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "dragen-backend").apply { isDaemon = true } }
     private val origin = URI.create(url).let { "${it.scheme}://${it.authority}" }
 
+    val local = URI.create(url).host in setOf("127.0.0.1", "localhost", "[::1]")
+
     fun <T> async(call: Backend.() -> T): CompletableFuture<T> = CompletableFuture.supplyAsync({ call() }, worker)
 
     fun requests(): List<Request> {
@@ -168,6 +200,8 @@ class Backend(private val url: String, private val identity: Identity, private v
     )
 
     fun items(items: List<ItemSighting>) = report("/v1/contrib/items", "items", items.map { it.toJson() })
+
+    fun candidates(candidates: List<Candidate>) = report("/v1/contrib/candidates", "candidates", candidates.map { it.toJson() })
 
     private fun report(path: String, key: String, entries: List<JsonObject>) {
         val body = buildJsonObject {

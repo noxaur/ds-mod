@@ -2,6 +2,7 @@ package io.github.noxaur.dragen.edge
 
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.DragenConfig.Position
+import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.Alert
 import io.github.noxaur.dragen.core.feature.Game
 import io.github.noxaur.dragen.core.feature.Notice
@@ -84,7 +85,8 @@ class Readouts(private val game: Game, private val settings: DragenConfig.Hud, p
             val feature = readout.feature
             val id = feature.id
             val block = readout.hud ?: when {
-                editing && feature.hasHud -> hud(feature.title) {}
+                // @keep A developer tool's block shows in the editor only while it has something to show, so the player's stack stays as the release jar lays it out.
+                editing && feature.hasHud && feature.store != Store.DEV -> hud(feature.title) {}
                 else -> null
             }
             val order = if (readout.hud == null) handed.size + i else i

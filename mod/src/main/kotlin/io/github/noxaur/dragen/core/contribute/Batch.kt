@@ -10,17 +10,22 @@ class Batch<T : Any>(private val key: (T) -> Any) {
 
     private val seen = HashSet<Any>()
 
-    val full get() = pending.size >= MAX_BATCH
+    val full get() = size >= MAX_BATCH
 
     fun fresh(looked: Any): Boolean {
         if (seen.size >= MAX_SEEN) seen.clear()
         return seen.add(looked)
     }
 
-    fun add(thing: T) {
+    val size get() = pending.size + sending.size
+
+    fun holds(key: Any) = key in sent || key in sending || key in pending
+
+    fun add(thing: T): Boolean {
         val k = key(thing)
-        if (k in sent || k in sending || k in pending) return
+        if (holds(k) || full) return false
         pending[k] = thing
+        return true
     }
 
     val waiting get() = pending.isNotEmpty()
@@ -53,7 +58,7 @@ class Batch<T : Any>(private val key: (T) -> Any) {
         for (thing in batch) {
             val k = key(thing)
             if (!sending.remove(k)) continue
-            if (done) sent.add(k) else if (pending.size < MAX_BATCH) pending[k] = thing
+            if (done) sent.add(k) else pending[k] = thing
         }
         if (!done) seen.clear()
     }

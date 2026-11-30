@@ -1,14 +1,16 @@
 import { Effect } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
-import { contribStore, itemStore, profileStore } from "../routes/_store.ts";
+import { candidateStore, contribStore, itemStore, profileStore } from "../routes/_store.ts";
+import { canonical } from "../src/candidates/candidates.ts";
+import type { CandidateLimits, Proposal } from "../src/candidates/store.ts";
 import type { RecordingRequest } from "../src/contrib/model.ts";
 import type { SubmissionRow } from "../src/contrib/store.ts";
 import type { ItemLimits, Observation } from "../src/items/store.ts";
 import { localCloudflare } from "./cloudflare.ts";
-import { gzipped, sighting, spec } from "./harness.ts";
+import { candidate, gzipped, sighting, spec } from "./harness.ts";
 
-const stores = { contrib: contribStore, items: itemStore, profiles: profileStore };
+const stores = { contrib: contribStore, items: itemStore, profiles: profileStore, candidates: candidateStore };
 type Stores = typeof stores;
 
 const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
@@ -47,6 +49,26 @@ const appearances = (items: Stores["items"], query: { entry?: string; after?: st
   run(items.appearances({ limit: 200, ...query }));
 
 const names = async (items: Stores["items"]) => (await appearances(items)).items.map(({ entry }) => entry);
+
+const proposal = (key: string, at = "2026-01-01T00:00:00.000Z", tier = "RARE"): Proposal => {
+  const { evidence, context } = candidate(key);
+  return {
+    id: `${key}/${tier}`,
+    catalog: "items",
+    key,
+    proposed: canonical({ drops: [tier] }),
+    sample: { evidence, context, modVersion: "1.0.0", seen: at },
+  };
+};
+
+const LONG_AGO = "2000-01-01T00:00:00.000Z";
+
+const spacious: CandidateLimits = { maxRows: 1000, maxPlayerRows: 1000, maxSamples: 5, expiredBefore: LONG_AGO };
+
+const listed = async (candidates: Stores["candidates"], expiredBefore = LONG_AGO) =>
+  (await run(candidates.list(500, expiredBefore))).map(
+    ({ key, proposed, players }) => `${key} ${JSON.stringify(proposed)} ${String(players)}`,
+  );
 
 const roomy: ItemLimits = { maxRows: 1000, maxPlayerRows: 1000, maxSamples: 5 };
 
@@ -432,6 +454,129 @@ const suites: { readonly [Name in keyof Stores]: Cases<Stores[Name]> } = {
             ["gold", "g2"],
           ]),
         );
+      },
+    },
+  },
+  candidates: {
+    record: {
+      "a player counts once however often they send it, and each tier is its own proposal": async ({ candidates }) => {
+        for (let again = 0; again < 3; again++) {
+          await run(candidates.record("ann", "1.0.0", [proposal("Zealot Hat")], spacious));
+        }
+        await run(
+          candidates.record(
+            "bob",
+            "1.0.1",
+            [proposal("Zealot Hat"), proposal("Zealot Hat", undefined, "EPIC")],
+            spacious,
+          ),
+        );
+        expect(await listed(candidates)).toEqual([
+          'Zealot Hat {"drops":["RARE"]} 2',
+          'Zealot Hat {"drops":["EPIC"]} 1',
+        ]);
+      },
+      "a player's rows stop at their cap, and the table's at its own": async ({ candidates }) => {
+        const limits = { ...spacious, maxRows: 3, maxPlayerRows: 2, maxSamples: 1 };
+        await run(candidates.record("ann", "1", [proposal("a"), proposal("b"), proposal("c")], limits));
+        await run(candidates.record("ann", "1", [proposal("a")], limits));
+        await run(candidates.record("bob", "1", [proposal("d"), proposal("e")], limits));
+        expect((await listed(candidates)).toSorted()).toEqual([
+          'a {"drops":["RARE"]} 1',
+          'b {"drops":["RARE"]} 1',
+          'd {"drops":["RARE"]} 1',
+        ]);
+      },
+      "two reports at once keep one new proposal when one slot is left": async ({ candidates }) => {
+        const limits = { ...spacious, maxRows: 2, maxPlayerRows: 2, maxSamples: 1 };
+        await run(candidates.record("ann", "1", [proposal("a")], limits));
+        await Promise.all([
+          run(candidates.record("bob", "1", [proposal("b")], limits)),
+          run(candidates.record("cat", "1", [proposal("c")], limits)),
+        ]);
+        expect(await listed(candidates)).toHaveLength(2);
+      },
+      "a row nobody repeats expires, which frees its place for a new report": async ({ candidates }) => {
+        const limits = { ...spacious, maxRows: 1, maxPlayerRows: 1, maxSamples: 1 };
+        await run(candidates.record("ann", "1", [proposal("old", "2026-01-01T00:00:00.000Z")], limits));
+        await run(candidates.record("bob", "1", [proposal("new", "2026-02-01T00:00:00.000Z")], limits));
+        expect(await listed(candidates)).toEqual(['old {"drops":["RARE"]} 1']);
+        const later = { ...limits, expiredBefore: "2026-01-15T00:00:00.000Z" };
+        expect(await listed(candidates, later.expiredBefore), "an expired row is not listed").toEqual([]);
+        await run(candidates.record("bob", "1", [proposal("new", "2026-02-01T00:00:00.000Z")], later));
+        const [found] = await run(candidates.list(10, later.expiredBefore));
+        expect(found).toMatchObject({ key: "new", players: 1, samples: [{ seen: "2026-02-01T00:00:00.000Z" }] });
+      },
+      "a proposal keeps a few samples, a player's first one each": async ({ candidates }) => {
+        const limits = { ...spacious, maxSamples: 2 };
+        for (const [who, at] of [
+          ["ann", "2026-01-01T00:00:00.000Z"],
+          ["bob", "2026-01-02T00:00:00.000Z"],
+          ["cat", "2026-01-03T00:00:00.000Z"],
+          ["ann", "2026-01-04T00:00:00.000Z"],
+        ] as const) {
+          await run(candidates.record(who, "1", [proposal("a", at)], limits));
+        }
+        const [found] = await run(candidates.list(10, LONG_AGO));
+        expect(found).toMatchObject({
+          players: 3,
+          firstSeen: "2026-01-01T00:00:00.000Z",
+          lastSeen: "2026-01-04T00:00:00.000Z",
+        });
+        expect(found?.samples.map((kept) => kept.seen)).toEqual([
+          "2026-01-01T00:00:00.000Z",
+          "2026-01-02T00:00:00.000Z",
+        ]);
+      },
+    },
+    list: {
+      "the most reported come first, up to the limit, each with its mod versions": async ({ candidates }) => {
+        await run(candidates.record("ann", "1.0.0", [proposal("lone"), proposal("pair")], spacious));
+        await run(candidates.record("bob", "1.1.0", [proposal("pair")], spacious));
+        const found = await run(candidates.list(1, LONG_AGO));
+        expect(found).toMatchObject([{ id: "pair/RARE", key: "pair", players: 2, modVersions: ["1.0.0", "1.1.0"] }]);
+        expect(JSON.stringify(found)).not.toMatch(/ann|bob/);
+      },
+    },
+    resolve: {
+      "a resolved proposal leaves the queue, frees its places, and takes no new report until reopened": async ({
+        candidates,
+      }) => {
+        const limits = { ...spacious, maxRows: 2 };
+        await run(candidates.record("ann", "1", [proposal("a"), proposal("b")], limits));
+        expect(await run(candidates.resolve("a/RARE", "rejected", "2026-03-01T00:00:00.000Z"))).toBe(true);
+        expect(await run(candidates.resolve("nothing", "added", "2026-03-01T00:00:00.000Z"))).toBe(false);
+        await run(candidates.record("bob", "1", [proposal("a"), proposal("c")], limits));
+        expect((await listed(candidates)).toSorted()).toEqual(['b {"drops":["RARE"]} 1', 'c {"drops":["RARE"]} 1']);
+        expect(
+          await run(candidates.resolve("a/RARE", "added", "2026-03-02T00:00:00.000Z")),
+          "a verdict can change",
+        ).toBe(true);
+        expect(await run(candidates.resolved)).toEqual([
+          {
+            id: "a/RARE",
+            catalog: "items",
+            key: "a",
+            proposed: { drops: ["RARE"] },
+            verdict: "added",
+            resolvedAt: "2026-03-02T00:00:00.000Z",
+          },
+        ]);
+      },
+    },
+    reopen: {
+      "a reopened proposal counts reports again, and an unknown one is not found": async ({ candidates }) => {
+        await run(candidates.record("ann", "1", [proposal("a")], spacious));
+        await run(candidates.resolve("a/RARE", "rejected", "2026-03-01T00:00:00.000Z"));
+        expect(await run(candidates.reopen("a/RARE"))).toBe(true);
+        expect(await run(candidates.reopen("a/RARE"))).toBe(false);
+        await run(candidates.record("bob", "1", [proposal("a")], spacious));
+        expect(await listed(candidates)).toEqual(['a {"drops":["RARE"]} 1']);
+      },
+    },
+    resolved: {
+      "nothing is resolved at first": async ({ candidates }) => {
+        expect(await run(candidates.resolved)).toEqual([]);
       },
     },
   },

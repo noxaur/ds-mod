@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.edge.capture
 import io.github.noxaur.dragen.core.feature.Game
 import io.github.noxaur.dragen.core.capture.CaptureWriter
 import io.github.noxaur.dragen.core.capture.ChangeLog
+import io.github.noxaur.dragen.core.capture.Journal
 import io.github.noxaur.dragen.core.capture.RawRecord
 import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.edge.id
@@ -74,7 +75,7 @@ private fun JsonObjectBuilder.entityFields(entity: Entity) {
     position(entity.x.round2(), entity.y.round2(), entity.z.round2())
 }
 
-class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
+class CaptureSession(dir: Path, private val game: Game, wide: Boolean = false) : AutoCloseable {
     private val writer = CaptureWriter(dir)
     private val metricsSink = { snapshot: Metrics.Snapshot ->
         writer.record(RawRecord.METRICS) { Json.encodeToJsonElement(Metrics.Snapshot.serializer(), snapshot).jsonObject }
@@ -84,14 +85,18 @@ class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
     private val maps = MapRecorder(writer)
     private val items = ItemCache()
     private val entities = EntityRecorder()
+    private val motion = MotionRecorder()
     private var ticks = 0
     private var titleTime = 0
     private val stateNames = HashMap<BlockState, String>()
     private var digStage = Int.MIN_VALUE
     private var digTarget: BlockPos? = null
 
+    private val fight = if (wide) game.api.boss.dragon.watch() else null
+
     init {
         game.tap = writer::record
+        game.feeds.journal = Journal(writer::record)
         game.metrics.sinks += metricsSink
     }
 
@@ -123,6 +128,10 @@ class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
 
         blockScan.tick(level, player)
         digging(client)
+        game.metrics.time("capture-motion") {
+            val moved = motion.pass(level, player)
+            if (moved.isNotEmpty()) writer.record(RawRecord.MOTION) { JsonObject(moved) }
+        }
 
         if (ticks++ % OFFER_PERIOD_TICKS != 0) return
 
@@ -311,6 +320,8 @@ class CaptureSession(dir: Path, private val game: Game) : AutoCloseable {
 
     fun detach() {
         game.tap = null
+        game.feeds.journal = null
+        fight?.close()
         game.metrics.flush()
         game.metrics.sinks -= metricsSink
         blockScan.detach()

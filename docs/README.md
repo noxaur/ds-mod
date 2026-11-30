@@ -18,6 +18,8 @@ Internal docs record the decisions, the constraints and the traps that the code 
 - [Contributions](internals/contributions.md): requests, uploads, item sightings, and the one switch for everything the mod reports.
 - [Backend and website](internals/backend.md): the Effect API inside Void, the one file that touches the database, and the website on Vercel.
 - [Sign-in](internals/sign-in.md): why a player is their Minecraft account, and how the mod and the website sign in.
+- [Game API](internals/api.md): why features read the game through one API, what it exposes, how it reads the world, and how a dragon is composed.
+- [Catalog](internals/catalog.md): what the mod knows about the game as data, how it ships and loads, and why a catalog never breaks an older release.
 - [Player data](internals/player-data.md): the one layer every feature reads the player's own data from, kept for each profile.
 - [Profiles](internals/profiles.md): how the backend looks players up and rebuilds item tooltips, and how the viewer draws them.
 - [UI](internals/ui.md): text roles, the layers, the kit and its themes, the HUD and world marks.
@@ -30,5 +32,6 @@ Internal docs record the decisions, the constraints and the traps that the code 
 
 - [Development](operations/development.md): set up a checkout, run each part, change the backend's tables and run the checks.
 - [Captures](operations/captures.md): record a capture, from a brief or from players, and cut a fixture from it.
+- [Catalog](operations/catalog.md): read the catalog candidates players sent, and add an entry from them.
 - [CI and releases](operations/release.md): what CI runs, and how and when a beta ships.
 - [Deployment](operations/deployment.md): where the backend and the website run, how to deploy them, and where their secrets live.

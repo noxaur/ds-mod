@@ -6,6 +6,7 @@ import io.github.noxaur.dragen.core.backend.Request
 import io.github.noxaur.dragen.core.backend.Upload
 import io.github.noxaur.dragen.core.capture.redactCapture
 import io.github.noxaur.dragen.core.contribute.Batch
+import io.github.noxaur.dragen.core.contribute.Candidates
 import io.github.noxaur.dragen.core.contribute.ItemSightings
 import io.github.noxaur.dragen.core.contribute.Kept
 import io.github.noxaur.dragen.core.contribute.Requirements
@@ -43,14 +44,17 @@ object Contribute {
     private lateinit var game: Game
     private lateinit var reportGameData: ReportGameData
 
+    private val names = { game.tabPlayers + Account.name }
+    private val unknowns = Unknowns(names)
+    private lateinit var candidates: Candidates
+    private val items = ItemSightings({ candidates.hold(it) }, names)
+
     fun bind(game: Game, reportGameData: ReportGameData) {
         this.game = game
         this.reportGameData = reportGameData
+        candidates = Candidates(game, names, reportGameData.feature.session { HashMap() })
+        reportGameData.candidates = candidates
     }
-
-    private val names = { game.tabPlayers + Account.name }
-    private val unknowns = Unknowns(names)
-    private val items = ItemSightings(names)
     private val sights = InventorySights(items)
     private val hear = { feature: String, sample: String -> unknowns.see(feature, sample) }
 
@@ -195,9 +199,12 @@ object Contribute {
         if (report) game.metrics.time("item-sights") { sights.poll(Minecraft.getInstance()) } else sights.reset()
         flush(game, unknowns.batch, report, now, "contribute.unknowns") { unknowns(it) }
         flush(game, items.batch, report, now, "contribute.items") { items(it) }
+        flush(game, candidates.batch, report, now, "contribute.candidates", candidates::ready) { candidates(it) }
     }
 
-    private fun <T : Any> flush(game: Game, batch: Batch<T>, report: Boolean, now: Long, name: String, send: Backend.(List<T>) -> Unit) {
+    private fun <T : Any> flush(
+        game: Game, batch: Batch<T>, report: Boolean, now: Long, name: String, ready: (List<T>) -> List<T> = { it }, send: Backend.(List<T>) -> Unit,
+    ) {
         if (!batch.waiting) return
         if (!report) {
             batch.drop()
@@ -205,7 +212,8 @@ object Contribute {
         }
         if (!batch.due(now)) return
         val taken = batch.take()
-        Account.backend.async { send(taken) }.whenComplete { _, error ->
+        val sent = ready(taken)
+        Account.backend.async { send(sent) }.whenComplete { _, error ->
             Minecraft.getInstance().execute {
                 batch.finished(taken, error)
                 if (error != null) game.metrics.fail(name, RuntimeException(Account.why(error)))

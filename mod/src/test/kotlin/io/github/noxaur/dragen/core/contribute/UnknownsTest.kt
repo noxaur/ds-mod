@@ -35,7 +35,7 @@ class UnknownsTest {
     @Test
     fun `a shape that was sent is not collected again, and a batch is capped`() {
         unknowns.see("a", "x 1")
-        assertEquals(1, unknowns.batch.take().size)
+        unknowns.batch.finished(unknowns.batch.take().also { assertEquals(1, it.size) })
         unknowns.see("a", "x 2")
         assertFalse(unknowns.batch.waiting)
 

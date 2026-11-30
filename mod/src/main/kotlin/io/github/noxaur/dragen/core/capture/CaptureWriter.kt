@@ -48,10 +48,16 @@ class CaptureWriter(
         write { captureLine(time, event, tick) }
     }
 
-    fun record(type: RawRecord, data: () -> JsonObject) {
-        val time = clock()
+    fun record(type: RawRecord, data: () -> JsonObject) = record(type.type, clock(), data)
+
+    fun record(time: Long, record: JournalRecord) {
         val tick = this.tick
-        write { line(time, type.type, data(), tick) }
+        write { journalLine(time, record, tick) }
+    }
+
+    private fun record(type: String, time: Long, data: () -> JsonObject) {
+        val tick = this.tick
+        write { line(time, type, data(), tick) }
     }
 
     fun endTick() {
@@ -104,6 +110,8 @@ fun captureLine(time: Long, event: GameEvent, tick: Int? = null): String {
     val json = Json.encodeToJsonElement(GameEvent.serializer(), event).jsonObject
     return line(time, json.getValue("type").jsonPrimitive.content, JsonObject(json - "type"), tick)
 }
+
+fun rawCaptureLine(time: Long, type: String, data: JsonObject, tick: Int?): String = line(time, type, data, tick)
 
 fun readCaptureLine(line: String): Captured? {
     val json = Json.parseToJsonElement(line).jsonObject

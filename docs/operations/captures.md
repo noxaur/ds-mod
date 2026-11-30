@@ -6,7 +6,47 @@ The live server has real players on it, so the user does all the playing there. 
 
 ## Record a capture
 
-With the debug build, type `/dscapture` in game to start a capture, and type it again to save it. The file lands in `dragen/captures/` in the game folder, which is `mod/run/` for `runClient`. `mod/run/` is ignored by git.
+With the debug build, type `/dscapture` in game to start a capture, and type it again to save it. `/dscapture wide` starts one that watches the dragon itself, so the API's feed journal in it holds the blocks, entities and boss bars the API reads even when no feature is on. Record a wide capture for a dragon API fixture. The file lands in `dragen/captures/` in the game folder, which is `mod/run/` for `runClient`. `mod/run/` is ignored by git.
+
+## Read a packet archive
+
+The debug build keeps every packet the server sends while the user plays, so data no capture watched for is still there. Joining a server starts a new archive in `dragen/archives/` in the game folder, named for the time it started, one session per connection. `/dsarchive` prints the open file, its size and any problem, `/dsarchive off` closes it and records nothing more until the game restarts, and `/dsarchive on` records again from the next join. An archive never leaves the machine: commit, upload or cut no fixture from it.
+
+What is kept:
+
+- A session is cut into parts of 256 MiB of records, `<time>.packets.gz`, then `<time>_p0002.packets.gz` and so on, each starting with the configuration frames it needs, so each part reads alone. A part's first `carried` frames repeat the configuration from the part before.
+- When a part opens, archives are deleted, oldest first, until they and the new part at its full 256 MiB fit in 2 GiB. The game says so in chat when that deletes a part of the session in play.
+- When writing fails, as when the disk is full, the game says so in chat at once. The file keeps what came before, and nothing more is recorded until the next join. `/dsarchive` shows the problem after the disconnect too.
+- When the queue to the disk is full, play packets are dropped and a gap record counts them. Configuration packets are always kept.
+
+`readArchive` decodes an archive into one JSON line per packet:
+
+```sh
+cd mod
+./gradlew -q readArchive --args="run/dragen/archives/<archive>.packets.gz --type set_entity_data --entity zombie --ticks 1200-1400"
+./gradlew -q readArchive --args="run/dragen/archives/<archive>.packets.gz --grep 'Summoning Eye'"
+```
+
+```json
+{"seq":4180,"ms":61834,"phase":"play","type":"minecraft:set_entity_data","entity":"minecraft:zombie","packet":{"id":2311,"packedItems":[{"index":2,"value":"Eye Keeper"}]},"tick":1212,"ordinal":3}
+```
+
+- `seq` is the frame's place in the connection and `ms` its arrival in milliseconds after the session opened.
+- `tick` is the client tick that handled the packet, counted from the first packet handled, and `ordinal` its place among that tick's packets. A packet the game handled on the network thread has neither.
+- `entity` is the type of the entity the packet is about, from the packet that added it. With `--entity`, a part after the first also reads the session's earlier parts beside it, for the entities alive when the part opened.
+- `--type` takes packet types with or without `minecraft:`, comma separated. `--ticks` and `--seconds` take a range, `--entity` an entity type, and `--grep` text that the packet must hold, in any case. `--bytes` prints byte arrays as hex, which otherwise show only their length.
+- A line cuts a list past 2,000 items and a value nested past 12 levels, and says so where it cuts. `--grep` searches the whole packet, past those cuts, but not inside byte arrays unless `--bytes` is given.
+
+What a search covers: it exits 0 only when nothing in its range could be missing. When a gap, a frame that did not decode, or a damaged or cut-short end falls in the range, it names each on stderr and exits 3, so an empty answer with exit 0 means the packet is not in the archive. `--partial` accepts such a range and exits 0. Frames after a configuration with a gap in it, or without its end, print as `undecoded` with the reason, never decoded with older registries. It also exits 3 when:
+
+- `--ticks` reaches the end of a part that rolled before the client handled its last frames, or ticks whose packets arrived in the part before. Search the neighbouring part for those.
+- `--entity` meets a packet in its range about an entity whose spawn a gap, an undecodable frame or a deleted earlier part hid.
+
+The reader reads a part twice side by side, so its memory does not grow with the part's size.
+
+### After a Minecraft version bump
+
+The reader runs the game's codecs, so it reads only archives that the same Minecraft version recorded, and refuses any other, naming both versions, with exit 2. To read an older archive, check out a commit whose `mod/gradle.properties` has the archive's `minecraft_version` in a separate worktree, for example from `git log -S'minecraft_version=26.2' -- mod/gradle.properties`, and run `readArchive` there.
 
 ## Record from a brief
 
@@ -63,5 +103,7 @@ cd mod
 ```
 
 `--types` picks the events to keep (`system,tablist` by default, and `container` brings its slots). For a feature locked to an area, it always keeps each change of world and the tab list rows and the sidebar place that tell the area, at the window's start and at each change. `--info` names the other tab list info rows the feature reads, so that only a change to one keeps a tab list. `--system` keeps only the system lines that match a regex. The command redacts player names, typed chat and skins.
+
+A cut for `api/dragon` writes only the feed journal, from the last change of world before the window (or the capture's start) through the last whole tick inside it, so start the window soon after the warp to the End to keep the fixture small. A run of quiet ticks is written as one `feed.repeat` line. A journal line of a kind the redactor has no rule for, or with a field its kind does not have, stops the cut. A capture started mid-session says its journal is incomplete until the next change of world, so start `/dscapture` before warping for a dragon fixture.
 
 Read the fixture: a name the server writes in a line no rule knows is not redacted, and no check sees that or typed text.

@@ -1,10 +1,14 @@
 package io.github.noxaur.dragen.debug.capture
 
 import io.github.noxaur.dragen.core.capture.Captured
+import io.github.noxaur.dragen.core.capture.JournalRecord
+import io.github.noxaur.dragen.core.capture.Observation
 import io.github.noxaur.dragen.core.capture.PlayerNames
 import io.github.noxaur.dragen.core.capture.Redactor
 import io.github.noxaur.dragen.core.capture.captureLine
+import io.github.noxaur.dragen.core.capture.rawCaptureLine
 import io.github.noxaur.dragen.core.capture.readCaptureLine
+import io.github.noxaur.dragen.core.capture.readJournal
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.ContainerOpened
@@ -26,8 +30,10 @@ import io.github.noxaur.dragen.core.game.WorldChanged
 import io.github.noxaur.dragen.core.game.view
 import io.github.noxaur.dragen.edge.toText
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -81,13 +87,13 @@ fun cutFixture(
             val time = line.substringAfter("\"t\":").takeWhile(Char::isDigit).toLong()
             if (origin < 0) origin = time
             val type = line.substringAfter("\"type\":\"").substringBefore('"')
+            val second = (time - origin) / 1000.0
+            if (second > seconds.endInclusive) break
             val read = when {
                 type == "entities" && legacy != null -> floating(line, legacy)
                 type in kept -> listOf(checkNotNull(readCaptureLine(line)) { "A line of a kept type did not read: $line" })
                 else -> continue
             }
-            val second = (time - origin) / 1000.0
-            if (second > seconds.endInclusive) break
             for (captured in read) {
                 val event = captured.event
                 val tick = captured.tick
@@ -137,8 +143,13 @@ fun cutFixture(
     }
     if (start == null) begin()
     val state = listOfNotNull(tab, sidebar, container) + checkNotNull(start) { "begin sets the slots the window starts with" }.map { (slot, item) -> SlotChanged(slot, item) } + heldAtStart
-    val lines = (state.map { Captured(origin + (seconds.start * 1000).toLong(), it) } + events)
-        .map { captureLine(it.time, redactor.redact(it.event), it.tick) }
+    val opened = origin + (seconds.start * 1000).toLong()
+    val lines = state.map { captureLine(opened, redactor.redact(it)) } + events.map { captureLine(it.time, redactor.redact(it.event), it.tick) }
+    write(capture, fixture, lines)
+    return lines.size to redactor.count
+}
+
+private fun write(capture: Path, fixture: Path, lines: List<String>) {
     val others = capture.toAbsolutePath().parent.listDirectoryEntries("*.jsonl")
     val leaked = PlayerNames.leaked(PlayerNames.of(capture, *others.toTypedArray()), lines.joinToString("\n"))
     check(leaked.isEmpty()) {
@@ -147,6 +158,25 @@ fun cutFixture(
     }
     Files.createDirectories(fixture.parent)
     Files.write(fixture, lines)
+}
+
+fun cutJournal(capture: Path, fixture: Path, seconds: ClosedFloatingPointRange<Double>): Pair<Int, Int> {
+    val redactor = Redactor(PlayerNames.of(capture))
+    val cut = JournalCut(seconds.start)
+    var origin = -1L
+    capture.useLines { lines ->
+        for (line in lines.filter(String::isNotBlank)) {
+            val json = Json.parseToJsonElement(line).jsonObject
+            val time = json.getValue("t").jsonPrimitive.long
+            if (origin < 0) origin = time
+            val second = (time - origin) / 1000.0
+            if (second > seconds.endInclusive) break
+            val record = readJournal(json) ?: continue
+            cut.line(second, record, checkNotNull(redactor.line(line)) { "The Redactor keeps every journal line." })
+        }
+    }
+    val lines = compactJournal(cut.lines)
+    write(capture, fixture, lines)
     return lines.size to redactor.count
 }
 
@@ -154,17 +184,22 @@ fun main(args: Array<String>) {
     val (capture, feature, name, window) = args
     val options = args.drop(4).chunked(2).associate { (flag, value) -> flag to value }
     val (from, to) = window.split('-').map(String::toDouble)
-    val found = SettingsTree().features.singleOrNull { it.id == feature } ?: error("No feature has the id $feature.")
-    val (written, players) = cutFixture(
-        Path.of(capture),
-        Path.of("src/test/resources/features/$feature/$name.jsonl"),
-        from..to,
-        (options["--types"] ?: "system,tablist").split(',').toSet(),
-        found.area,
-        options["--info"]?.split(',').orEmpty(),
-        options["--system"]?.let(::Regex),
-        found.entityFilters,
-    )
+    val types = (options["--types"] ?: "system,tablist").split(',').toSet()
+    val (written, players) = if (feature.startsWith("api/")) {
+        cutJournal(Path.of(capture), Path.of("src/test/resources/$feature/$name.jsonl"), from..to)
+    } else {
+        val found = SettingsTree().features.singleOrNull { it.id == feature } ?: error("No feature has the id $feature, and it is no area of the API under api/.")
+        cutFixture(
+            Path.of(capture),
+            Path.of("src/test/resources/features/$feature/$name.jsonl"),
+            from..to,
+            types,
+            found.area,
+            options["--info"]?.split(',').orEmpty(),
+            options["--system"]?.let(::Regex),
+            found.entityFilters,
+        )
+    }
     println("Wrote $written lines for $feature/$name, with $players players renamed.")
 }
 
@@ -178,5 +213,36 @@ private fun floating(line: String, shown: MutableMap<String, String>): List<Capt
         val text = entry["text"]?.jsonObject?.get("text")?.jsonPrimitive?.content ?: return@mapNotNull null
         if (text.isEmpty() || shown.put(id, text) == text) return@mapNotNull null
         Captured(time, FloatingText(Component.literal(text).toText()), tick)
+    }
+}
+
+private class JournalCut(private val from: Double) {
+    private val standing = LinkedHashMap<Class<*>, String>()
+    private var carried = emptyList<String>()
+    private val since = ArrayList<String>()
+    private var open = false
+    private var boundary = true
+    private val tick = ArrayList<String>()
+    private val kept = ArrayList<String>()
+
+    val lines get() = carried + since + kept
+
+    fun line(second: Double, record: JournalRecord, line: String) {
+        if (!open && record == Observation.World) {
+            carried = standing.values.toList()
+            since.clear()
+        }
+        if (!open && boundary && second >= from) open = true
+        boundary = record == Observation.Tick
+        if (open) {
+            tick += line
+            if (boundary) {
+                kept += tick
+                tick.clear()
+            }
+            return
+        }
+        since += line
+        if (record is JournalRecord.Opened || record is JournalRecord.Watched || record is Observation.Self) standing[record.javaClass] = line
     }
 }
