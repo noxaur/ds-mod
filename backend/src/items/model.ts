@@ -9,7 +9,9 @@ export const Span = Schema.Struct({
   underlined: Schema.optionalKey(Schema.Boolean),
   strikethrough: Schema.optionalKey(Schema.Boolean),
   obfuscated: Schema.optionalKey(Schema.Boolean),
-  font: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/u))),
+  font: Schema.optionalKey(
+    Schema.String.check(Schema.isMaxLength(128), Schema.isPattern(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/u)),
+  ),
 });
 export type Span = typeof Span.Type;
 
@@ -103,7 +105,7 @@ export const MAX_SPAN_TEXT = 1024;
 export const MAX_LINE_SPANS = 64;
 export const MAX_DATA_CHARS = 16_384;
 
-const SightedLine = Schema.Array(
+export const SightedLine = Schema.Array(
   Span.mapFields((fields) => ({ ...fields, text: fields.text.check(Schema.isMaxLength(MAX_SPAN_TEXT)) })),
 ).check(Schema.isMaxLength(MAX_LINE_SPANS));
 

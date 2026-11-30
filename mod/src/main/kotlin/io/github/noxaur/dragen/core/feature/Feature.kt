@@ -30,6 +30,7 @@ import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.core.game.InfoRows
 import io.github.noxaur.dragen.core.game.Item
 import io.github.noxaur.dragen.core.game.LeftServer
+import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.core.game.WorldChanged
 import io.github.noxaur.dragen.core.hud.HudBlock
@@ -261,7 +262,7 @@ class Feature(
         }
     }
 
-    private class Line(val head: (String) -> Boolean, val read: (String, Long) -> Boolean)
+    private class Line(val head: (String) -> Boolean, val read: (ServerText, Long) -> Boolean)
 
     private val lines = ArrayList<Line>()
 
@@ -277,14 +278,20 @@ class Feature(
     fun <T : Any> line(head: Regex, parse: (String) -> T?, handler: (T, now: Long) -> Unit) =
         line({ head.matchesAt(it, 0) }, parse, handler)
 
-    private fun <T : Any> line(head: (String) -> Boolean, parse: (String) -> T?, handler: (T, Long) -> Unit) {
+    /** @keep Hands over the line with its styling and counts it as read, so a feature that only listens never reports it as unread. */
+    fun line(head: Regex, handler: (text: ServerText, now: Long) -> Unit) = read({ head.matchesAt(it, 0) }) { text, now -> handler(text, now); true }
+
+    private fun <T : Any> line(head: (String) -> Boolean, parse: (String) -> T?, handler: (T, Long) -> Unit) =
+        read(head) { text, now -> parse(text.plain)?.also { handler(it, now) } != null }
+
+    private fun read(head: (String) -> Boolean, read: (ServerText, Long) -> Boolean) {
         if (lines.isEmpty()) {
             subscribe(SystemMessage::class.java) { message, now ->
                 val text = message.text.plain
-                lines.firstOrNull { it.head(text) }?.let { if (!it.read(text, now)) unparsed(text) }
+                lines.firstOrNull { it.head(text) }?.let { if (!it.read(message.text, now)) unparsed(text) }
             }
         }
-        lines += Line(head) { text, now -> parse(text)?.also { handler(it, now) } != null }
+        lines += Line(head, read)
     }
 
     fun unparsed(sample: String) {

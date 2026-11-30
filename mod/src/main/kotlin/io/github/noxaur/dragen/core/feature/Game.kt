@@ -52,6 +52,8 @@ class Game(
 
     val active: Boolean get() = connected() || dragSimOnly?.enabled != true
 
+    val onDragSim: Boolean get() = connected()
+
     class Readout(val feature: Feature) {
         internal val metric = "${feature.id}.hud"
         internal val slotsMetric = "${feature.id}.slots"
@@ -89,11 +91,17 @@ class Game(
     var catalog = Catalog.EMPTY
         private set
 
+    /** @keep Until the catalog is read, and for good when it can't be, the catalog is empty, which reads as knowing nothing. */
+    var catalogLoaded = false
+        private set
+
     var tap: ((time: Long, event: GameEvent) -> Unit)? = null
 
     private val tab = TabState()
 
     val tabPlayers get() = tab.players
+
+    val area: String? get() = tab.info("Area")
 
     val places = Saved(Places.serializer(), Places())
     private var lastTab: TabList? = null
@@ -148,6 +156,7 @@ class Game(
             finished.add {
                 read.fold({ loaded ->
                     catalog = loaded
+                    catalogLoaded = true
                     for (skipped in loaded.skipped) metrics.fail("catalog", skipped)
                 }) { metrics.fail("catalog", it as Exception) }
             }

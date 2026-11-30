@@ -1,6 +1,6 @@
 # Contributions
 
-What players send the developers: recordings for a request, how items look, and lines the mod could not read. Publishing a request is in [operations/captures.md](../operations/captures.md#ask-players-for-a-capture).
+What players send the developers: recordings for a request, how items look, lines the mod could not read, and catalog candidates. Publishing a request is in [operations/captures.md](../operations/captures.md#ask-players-for-a-capture).
 
 ## A contribution is a brief run that ends in an upload
 
@@ -20,7 +20,7 @@ The backend can't know what a player has seen, so the mod checks a request's req
 
 ## One switch covers everything the mod reports
 
-Item sightings and unread lines go out under one switch, Report Game Data. A switch per kind was rejected, because it would ask the player again for each new kind, and a player who read the first prompt would have agreed to one kind only. Nothing is read while it is off, and a batch the backend refuses for good is dropped.
+Item sightings, unread lines and catalog candidates go out under one switch, Report Game Data. A switch per kind was rejected, because it would ask the player again for each new kind, and a player who read the first prompt would have agreed to one kind only. Nothing is read while it is off, and a batch the backend refuses for good is dropped.
 
 ## An item sighting is the player's own inventory, agreed on by two players
 
@@ -29,3 +29,31 @@ dragsim.co's API sends no lore, enchantments or glint, so the backend learns how
 ## An item's data leaves the machine through an allowlist
 
 The server keeps copy ids, owners and more in an item's data, and may add a key at any time. So a sighting sends only the keys on an allowlist, and a head only its skin's address, because the head's own property names the player who uploaded it. Dropping known private keys was rejected, because a key the server adds later would leave the machine unreviewed.
+
+## A catalog candidate is a proposal for a person to review
+
+When the mod reads a fact the catalog lacks, such as a drop of an item it has no entry for, it proposes the entry or the new value, written as the catalog file writes it. The backend counts the distinct players behind each proposal and keeps a few samples. A modified client can send anything, so agreement only orders the review, and the reviewer's tools say why it was proposed from the catalog they hold. Opening a pull request or sending players a newer catalog was rejected, because an invented report would reach the jar unreviewed.
+
+## Every catalog file proposes through one path
+
+A collector only finds what one catalog file lacks and says which parts of its line it read. Consent, the once-a-session rule, redaction on the worker, batching, the endpoint, the backend's table and the reviewer's command are shared, so a collector for mobs or zones adds nothing to them. A report shaped for drops alone was rejected, because each later file would need a new endpoint and table.
+
+## A candidate sends only what the mod read, so nothing else can leak
+
+Only the parts of the line the collector read go: for a drop, the tier, the item and a magic find, with their colors. Anything else on the line is left out and the candidate says it was trimmed. Redacting the whole line was rejected, because the redactor removes only names it was told, and a name after the item matched none. What is read goes only if nothing in it reads as typed and the redactor would change none of it.
+
+## Context and inventory go only in the server's own shapes
+
+An area or place goes only when the mod already knows it as one of the server's, because the sidebar names any island, which could name its owner. An inventory's item id, rarity and type go only in the shapes the server writes them, read only on dragsim.co and forgotten when the player leaves, so another server's item never stands in. Candidates are read only on dragsim.co, and never before the catalog is read, since an empty one would propose every item.
+
+## A candidate's item data comes from what the sightings read
+
+The catalog's other item fields show only in an inventory, so when the player's own inventory showed an item of the proposed name this session, its fields go with the candidate. The sightings already read those slots, so this costs a lookup by name. Watching the inventory for the dropped item was rejected, because it would poll for a rare event. An item renamed by a reforge or stars is not matched.
+
+## A batch never holds more than one request carries
+
+The backend refuses an oversized report for good, which would lose all of it, so a batch takes no more than one request may carry, whoever fills it. A proposal counts as sent only once it is in the batch, so a line refused once is proposed again when it comes clean, and redacting it again is the only cost.
+
+## The review queue forgets, and remembers what a reviewer decided
+
+A player's report nobody repeats for 90 days expires, so a queue at its cap still takes new ones. A reviewer resolves a proposal as added or rejected, which frees its rows and keeps the verdict, so older releases that keep sending it don't bring it back until it is reopened. The verdicts are never pruned, one small row per decision. Expiring resolved proposals too was rejected, because a rejected one would come back on its own.

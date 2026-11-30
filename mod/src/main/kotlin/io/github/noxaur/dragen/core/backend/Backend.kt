@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.core.backend
 
 import io.github.noxaur.dragen.core.brief.Brief
+import io.github.noxaur.dragen.core.catalog.Proposal
 import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.profile.Container
 import io.github.noxaur.dragen.core.profile.Profile
@@ -80,7 +81,38 @@ data class ItemSighting(
     val data: JsonObject,
 )
 
+data class Held(val id: String, val rarity: String?, val type: String?)
+
+data class Candidate(val proposal: Proposal, val line: ServerText, val trimmed: Boolean, val area: String?, val place: String?, val held: Held? = null)
+
 private val json = Json { ignoreUnknownKeys = true }
+
+/** @keep The words are the catalog's and the code's, so a reader who knows neither can follow it and a script can merge
+ * the proposed fields as they are. */
+fun Candidate.toJson() = buildJsonObject {
+    put("catalog", proposal.catalog)
+    put("key", proposal.key)
+    put("proposed", proposal.fields)
+    put(
+        "evidence",
+        buildJsonObject {
+            put("source", proposal.source)
+            put(
+                "line",
+                buildJsonObject {
+                    put("text", line.plain)
+                    put("spans", line.toJson())
+                    if (trimmed) put("trimmed", true)
+                },
+            )
+            put("read", buildJsonObject { proposal.read.forEach { (key, value) -> put(key, value) } })
+            held?.let { held ->
+                put("inventory", buildJsonObject { put("id", held.id); held.rarity?.let { put("rarity", it) }; held.type?.let { put("type", it) } })
+            }
+        },
+    )
+    put("context", buildJsonObject { area?.let { put("area", it) }; place?.let { put("place", it) } })
+}
 
 fun ItemSighting.toJson() = buildJsonObject {
     put("entry", entry)
@@ -168,6 +200,8 @@ class Backend(private val url: String, private val identity: Identity, private v
     )
 
     fun items(items: List<ItemSighting>) = report("/v1/contrib/items", "items", items.map { it.toJson() })
+
+    fun candidates(candidates: List<Candidate>) = report("/v1/contrib/candidates", "candidates", candidates.map { it.toJson() })
 
     private fun report(path: String, key: String, entries: List<JsonObject>) {
         val body = buildJsonObject {

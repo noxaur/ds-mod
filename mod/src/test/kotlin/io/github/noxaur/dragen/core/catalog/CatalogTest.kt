@@ -1,20 +1,15 @@
 package io.github.noxaur.dragen.core.catalog
 
-import io.github.noxaur.dragen.core.capture.readCaptureLine
 import io.github.noxaur.dragen.core.feature.Game
+import io.github.noxaur.dragen.harness.fixtureEvents
 import io.github.noxaur.dragen.core.game.Drop
 import io.github.noxaur.dragen.core.game.Item
 import io.github.noxaur.dragen.core.game.SlotChanged
 import io.github.noxaur.dragen.core.game.SystemMessage
 import kotlinx.serialization.SerializationException
-import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-import kotlin.io.path.extension
-import kotlin.io.path.readLines
-import kotlin.streams.asSequence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -27,9 +22,7 @@ class CatalogTest {
     private class Evidence(val drops: Set<Drop>, val items: List<Item>)
 
     private val fixtures: Evidence by lazy {
-        val events = Files.walk(Path.of("src/test/resources/features")).use { files ->
-            files.asSequence().filter { it.extension == "jsonl" }.toList()
-        }.flatMap { it.readLines() }.mapNotNull { readCaptureLine(it)?.event }
+        val events = fixtureEvents
         Evidence(
             events.filterIsInstance<SystemMessage>().mapNotNull { Drop.parse(it.text.plain) }.toSet(),
             events.filterIsInstance<SlotChanged>().mapNotNull { it.item },
