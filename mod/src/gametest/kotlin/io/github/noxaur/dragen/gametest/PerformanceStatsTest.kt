@@ -86,11 +86,9 @@ class PerformanceStatsTest : FabricClientGameTest {
         /** @keep The HUD rounds to 0.1 and stamps each time packet on a client frame, up to about 60 ms late at either end of a window of at least 5 s, which is 2.4% or under 0.5 at 20 TPS. */
         const val TPS_TOLERANCE = 0.5
 
-        /** @keep The HUD keeps ten seconds of time packets. */
         const val WINDOW_NANOS = 10_000_000_000L
         const val MIN_SPAN_NANOS = 5_000_000_000L
 
-        /** @keep Fabric's default wait. */
         const val WAIT_TICKS = 200
         val RATE = Regex("""TPS: \d+\.\d""")
     }
