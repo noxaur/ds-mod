@@ -1,5 +1,9 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
+import io.github.noxaur.dragen.api.feed.Area
+import io.github.noxaur.dragen.api.feed.SeenBossBar
+import io.github.noxaur.dragen.api.feed.SeenEntity
+import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.GameClock
 import io.github.noxaur.dragen.api.Generation
@@ -61,7 +65,9 @@ internal sealed interface Phase {
 }
 
 @OptIn(ExperimentalGameApi::class)
-internal class Dragons(private val clock: GameClock, private val counts: Counts) : DragonFeed() {
+internal class Dragons(private val clock: GameClock, private val counts: Counts) : Area {
+    override val name: String = "dragon"
+
     private val generation = Generation()
     private val bus = Bus(counts)
     val events = DragonEvents(bus)
@@ -296,8 +302,9 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             return
         }
         if (known.projectile == null) {
-            val dragon = dragons.values.minByOrNull { (it.position - known.at).length } ?: return
             val velocity = entity.position - known.at
+            if (velocity == Vec3.ZERO) return
+            val dragon = dragons.values.minByOrNull { (it.position - known.at).length } ?: return
             if (!read(dragon, Signal.Thrown(entity.type, entity.id, known.at, velocity))) return
             known.projectile = dragon.projectiles.lastOrNull()
         }

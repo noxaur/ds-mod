@@ -65,15 +65,13 @@
 +  15.3s > (ping) 0 ms
 +  16.0s > (frame rate) 120 fps
 +  16.0s > (server time) tick 259
-               FPS: 120   Ping: 0 ms   TPS: 17.2
+               FPS: 120   Ping: 0 ms   TPS: 20.0
 +  16.3s > (ping) 0 ms
 +  17.0s > (frame rate) 120 fps
 +  17.0s > (server time) tick 279
-               FPS: 120   Ping: 0 ms   TPS: 17.4
 +  17.3s > (ping) 0 ms
 +  18.0s > (frame rate) 120 fps
 +  18.0s > (server time) tick 299
-               FPS: 120   Ping: 0 ms   TPS: 20.0
 +  18.3s > (ping) 1 ms
 +  19.0s > (frame rate) 120 fps
 +  19.0s > (server time) tick 319

@@ -2,6 +2,8 @@ package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
 import io.github.noxaur.dragen.api.GameSystem
+import io.github.noxaur.dragen.core.capture.Feeds
+import io.github.noxaur.dragen.core.catalog.Catalog
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
@@ -43,11 +45,16 @@ class Game(
     private val features: List<Feature>,
     val metrics: Metrics = Metrics(),
     private val worker: Executor = BACKGROUND,
+    readCatalog: () -> Catalog = Catalog::bundled,
+    private val reached: (() -> Boolean)? = null,
     private val connected: () -> Boolean = { true },
 ) {
     private val dragSimOnly = features.firstOrNull { it.id == DragSimOnly.ID }
 
     val active: Boolean get() = connected() || dragSimOnly?.enabled != true
+
+    /** @keep Read apart from `connected`, which the debug build forces open for testing features, so that switch never sends another server's game data to the review queue. */
+    val onDragSim: Boolean get() = reached?.invoke() ?: connected()
 
     class Readout(val feature: Feature) {
         internal val metric = "${feature.id}.hud"
@@ -77,15 +84,25 @@ class Game(
     /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
     val system = GameSystem { wall }
 
+    val feeds = Feeds(system) { wall }
+
     val api: GameApi get() = system.api
 
     private val finished = ConcurrentLinkedQueue<() -> Unit>()
+
+    var catalog = Catalog.EMPTY
+        private set
+
+    var catalogLoaded = false
+        private set
 
     var tap: ((time: Long, event: GameEvent) -> Unit)? = null
 
     private val tab = TabState()
 
     val tabPlayers get() = tab.players
+
+    val area: String? get() = tab.info("Area")
 
     val places = Saved(Places.serializer(), Places())
     private var lastTab: TabList? = null
@@ -130,6 +147,20 @@ class Game(
             it.worker = { work -> worker.execute(work) }
             it.handBack = { done -> finished.add(done) }
             it.api = api
+        }
+        worker.execute {
+            val read = try {
+                Result.success(readCatalog())
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            finished.add {
+                read.fold({ loaded ->
+                    catalog = loaded
+                    catalogLoaded = true
+                    for (skipped in loaded.skipped) metrics.fail("catalog", skipped)
+                }) { metrics.fail("catalog", it as Exception) }
+            }
         }
     }
 
@@ -187,7 +218,7 @@ class Game(
             }
             is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
-            is ServerTime -> true.also { system.clock.time(event.gameTime) }
+            is ServerTime -> true.also { feeds.time(event.gameTime) }
             WorldChanged, LeftServer -> true.also {
                 worlds++
                 lastTab = null
@@ -231,7 +262,7 @@ class Game(
                 if (feature.id !in hidden.value.told) tellHidden(feature)
             }
         }
-        if (event == WorldChanged || event == LeftServer) system.clock.clear()
+        if (event == WorldChanged || event == LeftServer) feeds.clear()
         return shown
     }
 

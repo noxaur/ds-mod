@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
+import io.github.noxaur.dragen.api.feed.SeenPart
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Generation
 import io.github.noxaur.dragen.api.Known

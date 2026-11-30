@@ -15,6 +15,13 @@ test("runs the projects that read a file outside their folder", () => {
   assert.deepEqual(affected(["docs/user/features.md"]), ["check:mod"]);
 });
 
+test("a catalog change runs the mod, which bundles it, and the compatibility check", () => {
+  assert.deepEqual(affected(["catalog/items.json"]), ["check:mod", "check:catalog"]);
+  assert.deepEqual(affected(["scripts/catalog-breaks.json"]), ["check:catalog"]);
+  assert.deepEqual(affected(["scripts/catalog-types.json"]), ["check:catalog"]);
+  assert.deepEqual(affected(["catalog/README.md"]), ["check:mod", "check:catalog"]);
+});
+
 test("runs every project when the tool versions change", () => {
   assert.deepEqual(affected(["mise.toml"]), ["check:mod", "check:backend", "check:web"]);
 });

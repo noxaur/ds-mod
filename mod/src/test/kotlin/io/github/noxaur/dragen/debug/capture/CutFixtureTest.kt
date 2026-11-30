@@ -1,6 +1,8 @@
 package io.github.noxaur.dragen.debug.capture
 
+import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.core.capture.Captured
+import io.github.noxaur.dragen.core.capture.Feeds
 import io.github.noxaur.dragen.core.capture.captureLine
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.Boss
@@ -31,6 +33,7 @@ import kotlin.io.path.writeLines
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -304,25 +307,91 @@ class CutFixtureTest {
         assertEquals(listOf(0xAAAAAA), out[1].text.spans.map { it.color })
     }
 
-    @Test
-    fun `a window opens with the last block and boss bars seen before it`() {
-        fun raw(second: Int, type: String, data: String) = "{\"t\":${second * 1000},\"type\":\"$type\",\"data\":$data}"
-        val capture = dir.resolve("standing.jsonl").also {
-            it.writeLines(
-                listOf(
-                    sidebar,
-                    raw(1, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:end_portal_frame[eye=false]\"}"),
-                    raw(2, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:end_portal_frame[eye=true]\"}"),
-                    raw(3, "bossbars", "{\"bars\":[]}"),
-                    captureLine(6000, say("inside")),
-                ),
-            )
-        }
+    private fun feed(second: Int, tick: Int, type: String, data: String = "{}") =
+        "{\"t\":${second * 1000},\"tick\":$tick,\"type\":\"feed.$type\",\"data\":$data}"
+
+    private fun journalCut(vararg lines: String): String {
+        val capture = dir.resolve("journal.jsonl").also { it.writeLines(listOf(sidebar) + lines) }
         val fixture = dir.resolve("fixture.jsonl")
-        cutFixture(capture, fixture, 5.0..10.0, setOf("system"), Area.ANYWHERE, raw = { _, data -> data })
-        val lines = fixture.readText().lines().filter(String::isNotBlank)
-        assertEquals(1, lines.count { "\"type\":\"block\"" in it }, "Only the block's last state opens the window")
-        assertTrue(lines.any { "eye=true" in it } && lines.none { "eye=false" in it })
-        assertTrue(lines.indexOfFirst { "bossbars" in it } < lines.indexOfFirst { "inside" in it }, "The boss bars open the window, before what happens in it")
+        cutJournal(capture, fixture, 5.0..10.0)
+        return fixture.readText()
+    }
+
+    private fun types(fixture: String) = fixture.lines().filter { "\"feed." in it }.map { it.substringAfter("\"type\":\"").substringBefore('"') }
+
+    @Test
+    fun `a dragon cut carries the journal from the last change of world before its window, and ends on a whole tick`() {
+        val fixture = journalCut(
+            feed(0, 0, "journal", "{\"format\":1,\"fedBefore\":false}"),
+            feed(0, 0, "watch", "{\"watching\":{}}"),
+            feed(0, 0, "self", "{\"name\":\"Alice\"}"),
+            feed(1, 0, "chat", "{\"text\":\"before\"}"),
+            feed(1, 0, "tick"),
+            feed(2, 1, "world"),
+            feed(2, 1, "clock.clear"),
+            feed(3, 1, "clock.time", "{\"gameTime\":20}"),
+            feed(3, 1, "tick"),
+            feed(6, 2, "clock.tick", "{\"gameTime\":1}"),
+            feed(6, 2, "chat", "{\"text\":\"inside\"}"),
+            feed(6, 2, "tick"),
+            feed(7, 3, "clock.tick", "{\"gameTime\":2}"),
+            feed(12, 3, "tick"),
+        )
+        assertEquals(
+            listOf(
+                "feed.journal", "feed.watch", "feed.self", "feed.world", "feed.clock.clear", "feed.clock.time", "feed.tick",
+                "feed.clock.tick", "feed.chat", "feed.tick",
+            ),
+            types(fixture),
+        )
+        assertFalse("before" in fixture, "What was fed before the change of world is gone with it")
+        assertFalse("Alice" in fixture, "The player's name is an alias")
+    }
+
+    @Test
+    fun `a cut just after the time packets replays with the rate the live API measured`() {
+        val recorded = DragonRig()
+        val feeds = Feeds(recorded.system) { recorded.wall }
+        val lines = ArrayList<String>(listOf(sidebar))
+        var tick = 0
+        feeds.journal = journalLines(lines) { tick }
+        var live: Any? = null
+        for (step in 0..140) {
+            recorded.wall = step * 50L
+            if (step % 20 == 0) feeds.time(step.toLong())
+            feeds.clockTick(step.toLong())
+            feeds.tick()
+            if (step == 120) live = recorded.system.api.clock.tps.orNull()
+            tick++
+        }
+        val capture = dir.resolve("timed.jsonl").also { it.writeLines(lines) }
+        val fixture = dir.resolve("fixture.jsonl")
+        cutJournal(capture, fixture, 6.0..10.0)
+        val replayed = DragonRig()
+        var seen: Any? = "never"
+        replayed.replay(onTick = { if (it == 120L) seen = replayed.system.api.clock.tps.orNull() }).play(fixture)
+        assertEquals(20.0, live)
+        assertEquals(live, seen)
+    }
+
+    @Test
+    fun `a cut refuses a journal record no rule redacts`() {
+        assertFailsWith<IllegalStateException> { journalCut(feed(1, 0, "whisper")) }
+    }
+
+    @Test
+    fun `a cut refuses a journal record with a field its kind does not have`() {
+        val refused = assertFailsWith<IllegalStateException> { journalCut(feed(1, 0, "tick", "{\"text\":\"private message\"}")) }
+        assertTrue("text" in refused.message.orEmpty(), refused.message)
+    }
+
+    @Test
+    fun `a cut refuses a journal line with a field beside its data or a type inside it`() {
+        for (line in listOf(
+            """{"t":1000,"tick":0,"type":"feed.tick","data":{},"note":"private message"}""",
+            """{"t":1000,"tick":0,"type":"feed.tick","data":{"type":"private message"}}""",
+        )) {
+            assertFailsWith<IllegalStateException>(line) { journalCut(line) }
+        }
     }
 }

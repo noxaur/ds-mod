@@ -12,10 +12,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-class ItemSightings(private val own: () -> Set<String>) {
+class ItemSightings(private val held: (Item) -> Unit = {}, private val own: () -> Set<String>) {
     val batch = Batch<ItemSighting> { listOf(it.entry, it.glint, it.skinId, it.skullTexture, it.lore) }
 
     fun see(item: Item) {
+        held(item)
         if (batch.full) return
         val redacted = (Redactor(own()).redact(SlotChanged(0, item)) as SlotChanged).item ?: return
         /** @keep The redactor drops a skin, but a head's texture is what a sighting is for, and it is only an address with no name or id beside it. */

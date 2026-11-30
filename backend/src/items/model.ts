@@ -1,5 +1,7 @@
 import { Schema } from "effect";
 
+export const FONT = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/u;
+
 /** @keep Colors are `#RRGGBB`, because the server's text uses colors that `§` codes cannot name. */
 export const Span = Schema.Struct({
   text: Schema.String,
@@ -9,7 +11,7 @@ export const Span = Schema.Struct({
   underlined: Schema.optionalKey(Schema.Boolean),
   strikethrough: Schema.optionalKey(Schema.Boolean),
   obfuscated: Schema.optionalKey(Schema.Boolean),
-  font: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/u))),
+  font: Schema.optionalKey(Schema.String.check(Schema.isPattern(FONT))),
 });
 export type Span = typeof Span.Type;
 

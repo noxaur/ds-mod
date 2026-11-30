@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.api
 
 import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.SeenEntity
+import io.github.noxaur.dragen.api.feed.SeenEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

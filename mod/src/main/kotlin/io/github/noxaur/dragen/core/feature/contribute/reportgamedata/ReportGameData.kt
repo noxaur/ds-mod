@@ -1,13 +1,25 @@
 package io.github.noxaur.dragen.core.feature.contribute.reportgamedata
 
+import io.github.noxaur.dragen.core.catalog.proposal
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.Store
+import io.github.noxaur.dragen.core.contribute.Candidates
 import io.github.noxaur.dragen.core.feature.Feature
 import io.github.noxaur.dragen.core.feature.HasFeature
 import io.github.noxaur.dragen.core.game.Area
+import io.github.noxaur.dragen.core.game.Drop
 
 class ReportGameData(config: DragenConfig) : HasFeature {
     override val feature = Feature(
         config, "report-game-data", Area.ANYWHERE, Store.CONTRIBUTE, "Send game data new to Dragen to its developers, names removed.", default = false,
     )
+
+    var candidates: Candidates? = null
+
+    init {
+        feature.line(Drop.head) { text, _ ->
+            val drop = Drop.parse(text.plain) ?: return@line
+            candidates?.propose(text, Drop::read, { it.proposal(drop) }) { work, done -> feature.background(work, done) }
+        }
+    }
 }

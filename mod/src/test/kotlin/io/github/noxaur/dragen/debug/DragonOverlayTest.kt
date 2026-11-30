@@ -1,8 +1,7 @@
 package io.github.noxaur.dragen.debug
 
 import io.github.noxaur.dragen.api.DragonRig
-import io.github.noxaur.dragen.api.DragonReplay
-import io.github.noxaur.dragen.api.boss.dragon.Watch
+import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.core.config.ConfigFile
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.SettingsTree

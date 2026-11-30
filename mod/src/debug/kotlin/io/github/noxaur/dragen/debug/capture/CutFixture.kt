@@ -1,11 +1,14 @@
 package io.github.noxaur.dragen.debug.capture
 
 import io.github.noxaur.dragen.core.capture.Captured
+import io.github.noxaur.dragen.core.capture.JournalRecord
+import io.github.noxaur.dragen.core.capture.Observation
 import io.github.noxaur.dragen.core.capture.PlayerNames
 import io.github.noxaur.dragen.core.capture.Redactor
 import io.github.noxaur.dragen.core.capture.captureLine
 import io.github.noxaur.dragen.core.capture.rawCaptureLine
 import io.github.noxaur.dragen.core.capture.readCaptureLine
+import io.github.noxaur.dragen.core.capture.readJournal
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.ContainerOpened
@@ -30,6 +33,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -48,7 +52,6 @@ fun cutFixture(
     info: List<String> = emptyList(),
     system: Regex? = null,
     entities: List<EntityFilter> = emptyList(),
-    raw: (type: String, data: JsonObject) -> JsonObject? = { _, _ -> null },
 ): Pair<Int, Int> {
     val kept = types + buildSet {
         if ("container" in types) add("slot")
@@ -78,8 +81,6 @@ fun cutFixture(
         heldAtStart = held.values.filter { seen -> entities.any { it.matches(seen) } }
     }
     val events = ArrayList<Captured>()
-    val rawLines = ArrayList<Pair<Int, String>>()
-    val rawBefore = LinkedHashMap<String, Pair<String, JsonObject>>()
     val legacy = if ("floating" in types && capture.useLines { lines -> lines.none { "\"type\":\"floating\"" in it } }) HashMap<String, String>() else null
     capture.useLines { lines ->
         for (line in lines.filter(String::isNotBlank)) {
@@ -91,20 +92,7 @@ fun cutFixture(
             val read = when {
                 type == "entities" && legacy != null -> floating(line, legacy)
                 type in kept -> listOf(checkNotNull(readCaptureLine(line)) { "A line of a kept type did not read: $line" })
-                else -> {
-                    if (second < seconds.start && type !in STANDING) continue
-                    val json = Json.parseToJsonElement(line).jsonObject
-                    val data = raw(type, json.getValue("data").jsonObject) ?: continue
-                    if (second < seconds.start) {
-                        val key = if (type == "block") "block ${data["x"]} ${data["y"]} ${data["z"]}" else type
-                        rawBefore.remove(key)
-                        rawBefore[key] = type to data
-                        continue
-                    }
-                    if (start == null) begin()
-                    rawLines += events.size to rawCaptureLine(time, type, data, json["tick"]?.jsonPrimitive?.int)
-                    continue
-                }
+                else -> continue
             }
             for (captured in read) {
                 val event = captured.event
@@ -127,7 +115,6 @@ fun cutFixture(
                     if (before) {
                         tab = null
                         sidebar = null
-                        rawBefore.clear()
                     }
                     shown = null
                     place = null
@@ -157,9 +144,12 @@ fun cutFixture(
     if (start == null) begin()
     val state = listOfNotNull(tab, sidebar, container) + checkNotNull(start) { "begin sets the slots the window starts with" }.map { (slot, item) -> SlotChanged(slot, item) } + heldAtStart
     val opened = origin + (seconds.start * 1000).toLong()
-    val opening = state.map { captureLine(opened, redactor.redact(it)) } + rawBefore.values.map { (type, data) -> rawCaptureLine(opened, type, data, null) }
-    val raws = rawLines.groupBy({ it.first }, { it.second })
-    val lines = opening + events.flatMapIndexed { index, it -> raws[index].orEmpty() + captureLine(it.time, redactor.redact(it.event), it.tick) } + raws[events.size].orEmpty()
+    val lines = state.map { captureLine(opened, redactor.redact(it)) } + events.map { captureLine(it.time, redactor.redact(it.event), it.tick) }
+    write(capture, fixture, lines)
+    return lines.size to redactor.count
+}
+
+private fun write(capture: Path, fixture: Path, lines: List<String>) {
     val others = capture.toAbsolutePath().parent.listDirectoryEntries("*.jsonl")
     val leaked = PlayerNames.leaked(PlayerNames.of(capture, *others.toTypedArray()), lines.joinToString("\n"))
     check(leaked.isEmpty()) {
@@ -168,6 +158,25 @@ fun cutFixture(
     }
     Files.createDirectories(fixture.parent)
     Files.write(fixture, lines)
+}
+
+fun cutJournal(capture: Path, fixture: Path, seconds: ClosedFloatingPointRange<Double>): Pair<Int, Int> {
+    val redactor = Redactor(PlayerNames.of(capture))
+    val cut = JournalCut(seconds.start)
+    var origin = -1L
+    capture.useLines { lines ->
+        for (line in lines.filter(String::isNotBlank)) {
+            val json = Json.parseToJsonElement(line).jsonObject
+            val time = json.getValue("t").jsonPrimitive.long
+            if (origin < 0) origin = time
+            val second = (time - origin) / 1000.0
+            if (second > seconds.endInclusive) break
+            val record = readJournal(json) ?: continue
+            cut.line(second, record, checkNotNull(redactor.line(line)) { "The Redactor keeps every journal line." })
+        }
+    }
+    val lines = compactJournal(cut.lines)
+    write(capture, fixture, lines)
     return lines.size to redactor.count
 }
 
@@ -176,10 +185,10 @@ fun main(args: Array<String>) {
     val options = args.drop(4).chunked(2).associate { (flag, value) -> flag to value }
     val (from, to) = window.split('-').map(String::toDouble)
     val types = (options["--types"] ?: "system,tablist").split(',').toSet()
-    val (written, players) = if (feature == DRAGON_API) {
-        cutFixture(Path.of(capture), Path.of("src/test/resources/$feature/$name.jsonl"), from..to, types + "time", Area.END, entities = DRAGON_BODY, raw = dragonRecords())
+    val (written, players) = if (feature.startsWith("api/")) {
+        cutJournal(Path.of(capture), Path.of("src/test/resources/$feature/$name.jsonl"), from..to)
     } else {
-        val found = SettingsTree().features.singleOrNull { it.id == feature } ?: error("No feature has the id $feature, and it is not $DRAGON_API.")
+        val found = SettingsTree().features.singleOrNull { it.id == feature } ?: error("No feature has the id $feature, and it is no area of the API under api/.")
         cutFixture(
             Path.of(capture),
             Path.of("src/test/resources/features/$feature/$name.jsonl"),
@@ -194,38 +203,6 @@ fun main(args: Array<String>) {
     println("Wrote $written lines for $feature/$name, with $players players renamed.")
 }
 
-private const val DRAGON_API = "api/dragon"
-
-private val DRAGON_BODY = listOf(EntityFilter(setOf("minecraft:ender_dragon")))
-
-private val DRAGON_BLOCKS = setOf(
-    "end_portal_frame", "beacon", "purple_stained_glass", "purple_stained_glass_pane", "black_concrete", "pearlescent_froglight", "purple_wool",
-    "coal_block", "purple_terracotta",
-).map { "minecraft:$it" }
-
-private val DRAGON_THINGS = setOf("minecraft:ender_dragon", "minecraft:fireball", "minecraft:small_fireball", "minecraft:dragon_fireball", "minecraft:lightning_bolt")
-
-/** @keep A block and the boss bars hold until they change, so a window opens with the last of each seen before it, as it
- * opens with the tab list. */
-private val STANDING = setOf("block", "bossbars")
-
-private fun dragonRecords(): (String, JsonObject) -> JsonObject? {
-    val kept = HashSet<String>()
-    fun block(state: JsonElement?) = state?.jsonPrimitive?.content?.substringBefore('[') in DRAGON_BLOCKS
-    return { type, data ->
-        when (type) {
-            "bossbars" -> data
-            "block" -> data.takeIf { block(it["state"]) || block(it["was"]) }
-            "motion" -> JsonObject(
-                data.filter { (id, entry) ->
-                    if (entry is JsonObject) (entry["entity"]?.jsonPrimitive?.content in DRAGON_THINGS).also { if (it) kept += id } else kept.remove(id)
-                },
-            ).takeIf { it.isNotEmpty() }
-            else -> null
-        }
-    }
-}
-
 private fun floating(line: String, shown: MutableMap<String, String>): List<Captured> {
     val json = Json.parseToJsonElement(line).jsonObject
     val time = json.getValue("t").jsonPrimitive.long
@@ -236,5 +213,36 @@ private fun floating(line: String, shown: MutableMap<String, String>): List<Capt
         val text = entry["text"]?.jsonObject?.get("text")?.jsonPrimitive?.content ?: return@mapNotNull null
         if (text.isEmpty() || shown.put(id, text) == text) return@mapNotNull null
         Captured(time, FloatingText(Component.literal(text).toText()), tick)
+    }
+}
+
+private class JournalCut(private val from: Double) {
+    private val standing = LinkedHashMap<Class<*>, String>()
+    private var carried = emptyList<String>()
+    private val since = ArrayList<String>()
+    private var open = false
+    private var boundary = true
+    private val tick = ArrayList<String>()
+    private val kept = ArrayList<String>()
+
+    val lines get() = carried + since + kept
+
+    fun line(second: Double, record: JournalRecord, line: String) {
+        if (!open && record == Observation.World) {
+            carried = standing.values.toList()
+            since.clear()
+        }
+        if (!open && boundary && second >= from) open = true
+        boundary = record == Observation.Tick
+        if (open) {
+            tick += line
+            if (boundary) {
+                kept += tick
+                tick.clear()
+            }
+            return
+        }
+        since += line
+        if (record is JournalRecord.Opened || record is JournalRecord.Watched || record is Observation.Self) standing[record.javaClass] = line
     }
 }

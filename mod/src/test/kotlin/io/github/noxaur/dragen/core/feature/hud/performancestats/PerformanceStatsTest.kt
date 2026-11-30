@@ -80,6 +80,17 @@ class PerformanceStatsTest : Harness(alone = PerformanceStats::class) {
     }
 
     @Test
+    fun `a slow first second after joining leaves the window once it is ten seconds old`() {
+        feature.values.value = listOf(Stat.TPS)
+        post(ServerTime(0))
+        time += 1_750
+        post(ServerTime(20))
+        clock(9, 20, from = 20)
+        pass(750)
+        assertEquals("TPS: 20.0", shown())
+    }
+
+    @Test
     fun `a clock that goes back starts the count again`() {
         feature.values.value = listOf(Stat.TPS)
         clock(3, 20, from = 50_000)

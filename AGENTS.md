@@ -17,6 +17,7 @@ We can't compromise on these.
 | `backend/` | The REST service, in TypeScript with Effect, hosted with Void on Cloudflare | `backend/AGENTS.md` |
 | `web/` | The website, in Next.js with Effect | `web/AGENTS.md` |
 | `api/` | `openapi.json`, the REST contract between the mod, the backend and the website | API |
+| `catalog/` | What the mod knows about the game, as JSON data the jar bundles | Catalog |
 | `specs/` | TLA+ specs for any project | Formal specs |
 | `scripts/` | Checks that span every project | Checks |
 | `docs/` | Guides for players and contributors, and the reasons behind the code | Docs |
@@ -26,6 +27,11 @@ We can't compromise on these.
 ## API
 
 - `backend/src/api.ts` defines every REST endpoint except sign-in, which Better Auth serves at `/api/auth/*`, and `api/openapi.json` is generated from it. Change the definition first, then the callers.
+
+## Catalog
+
+- A catalog change may add entries, fields and files, and never removes, renames, retypes or changes the meaning of a field or file. A field has one JSON type in every entry, and an unknown value is left out, never `null`. `scripts/catalog.ts` enforces it, and `docs/internals/catalog.md` says why.
+- Every entry comes from Dragen's own evidence, committed fixtures or reviewed player reports, and never contradicts a fixture. Nothing comes from another mod's data.
 
 ## Formal specs
 

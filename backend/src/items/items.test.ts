@@ -68,6 +68,12 @@ test("glint is always, never or mixed by what the players saw", async () => {
   });
 });
 
+test("a sighting's span font keeps the contract it had before candidates, with no length bound", async () => {
+  const { send } = backend();
+  const font = `minecraft:${"a".repeat(200)}`;
+  expect((await send("ann", [sighting("scylla", { name: [{ text: "Scylla", font }] })])).status).toBe(204);
+});
+
 test("a texture counts when two players saw it on the same skin", async () => {
   const { send, hints } = backend();
   const other = texture("https://textures.minecraft.net/texture/zzz");

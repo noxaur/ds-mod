@@ -125,14 +125,14 @@ object DragenClient : ClientModInitializer {
     internal fun start() {
         SettingsScreen.forget()
         tree = SettingsTree(settings, dev = dev)
-        game = Game(tree.features, connected = { anyServer || onDragSim })
+        game = Game(tree.features, reached ={ onDragSim || Account.backend.local }, connected = { anyServer || onDragSim })
         saved = SavedFiles(FabricLoader.getInstance().configDir.resolve("dragen/data"), game, Minecraft.getInstance().user.profileId.toString()).also { it.load() }
         readouts = Readouts(game, settings.hud, tree.feature())
         tabs = TabListPoller(game)
         sidebars = SidebarPoller(game)
         containers = ContainerPoller(game)
         entities = EntityTracker(game)
-        DragonFeeds.bind(game.system)
+        GameFeeds.bind(game.feeds, game.system)
         game.metrics.sinks += { snapshot ->
             snapshot.failures.forEach { (name, failure) -> log.error("{} failed {} times, first with {}", name, failure.count, failure.first) }
         }
@@ -237,7 +237,7 @@ object DragenClient : ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> left = true }
         ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register { _, _ ->
             Packets.worldChanged()
-            DragonFeeds.worldChanged()
+            GameFeeds.worldChanged()
             readouts.worldChanged()
             game.post(System.currentTimeMillis(), WorldChanged)
             tabs.forget()
@@ -246,9 +246,9 @@ object DragenClient : ClientModInitializer {
         }
         ClientChunkEvents.CHUNK_LOAD.register { _, chunk ->
             Packets.chunk(chunk)
-            DragonFeeds.chunk(chunk)
+            GameFeeds.chunk(chunk)
         }
-        ClientChunkEvents.CHUNK_UNLOAD.register { _, chunk -> DragonFeeds.unloaded(chunk) }
+        ClientChunkEvents.CHUNK_UNLOAD.register { _, chunk -> GameFeeds.unloaded(chunk) }
         Ticks.start { leave() }
         Ticks.end {
             if (ticks % TAB_POLL_TICKS == 0) {
@@ -259,7 +259,7 @@ object DragenClient : ClientModInitializer {
             game.metrics.time("entities") { entities.track(it) }
             Frames.tick(it, game)
             Packets.tick(it)
-            game.metrics.time("dragon-feed") { DragonFeeds.tick(it) }
+            game.metrics.time("dragon-feed") { GameFeeds.tick(it) }
             game.tick(System.currentTimeMillis())
             readouts.push()
             Contribute.tick(System.currentTimeMillis())

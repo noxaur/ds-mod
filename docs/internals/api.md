@@ -10,6 +10,10 @@ A feature reads what the game shows through the API, which folds each source onc
 
 A feature reaches every part of the API from one root with four areas, each under the name a reader would guess: the clock, the bosses, the world and the diagnostics. The dragon is under the bosses, and the server's rate is under the clock. A dragon API that also carried the clock was rejected, because a reader looking for the server's rate would have to know which area held it. Each fact has one path, so two paths can't drift apart.
 
+## The game has one feed, and each area reads from it
+
+The world's edge hands the API what the game shows through one feed, and the feed watches what any area wants, hands each area only the entities and blocks it asked for, and counts an area that fails without stopping the others. A feed per area was rejected, because chat and the tab list are seen once for the whole game, and with a second area each line would be handed, recorded and redacted twice under two names. The clock keeps its own feed.
+
 ## The API is its own source set in explicit API mode
 
 The API compiles on its own, with nothing from Minecraft or the rest of the mod in reach, and Kotlin's explicit API mode makes every public name a deliberate choice. A package inside the pure logic was rejected, because the mode applies to a whole compilation and only a test could keep Minecraft out. Its parts that extend it stay internal, so only the API's developers can add to it.

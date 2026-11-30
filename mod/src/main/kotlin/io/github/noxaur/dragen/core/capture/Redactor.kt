@@ -1,5 +1,7 @@
 package io.github.noxaur.dragen.core.capture
 
+import io.github.noxaur.dragen.api.feed.SeenBossBar
+import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.core.game.ActionBar
 import io.github.noxaur.dragen.core.game.BlockBroken
 import io.github.noxaur.dragen.core.game.ContainerOpened
@@ -14,6 +16,7 @@ import io.github.noxaur.dragen.core.game.EntityRenamed
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.PingMeasured
 import io.github.noxaur.dragen.core.game.Item
+import io.github.noxaur.dragen.core.game.ServerSpan
 import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.Sidebar
@@ -29,8 +32,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.long
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.GZIPOutputStream
@@ -38,7 +44,6 @@ import kotlin.io.path.useLines
 
 class Redactor(private val names: Set<String>) {
     private val aliases = HashMap<String, String>()
-    private val code = Regex("§.")
 
     val count get() = aliases.size
 
@@ -49,7 +54,7 @@ class Redactor(private val names: Set<String>) {
 
     /** @keep An older capture's raw text carries color codes, which can stand right before a name or between its letters. */
     private fun names(text: String, here: Set<String>): String {
-        val shown = text.replace(code, "")
+        val shown = text.replace(PlayerNames.code, "")
         val hits = hits(shown, here, listOfNotNull(PlayerNames.inLore(shown))).ifEmpty { return text }
         return buildString {
             var at = 0
@@ -82,12 +87,24 @@ class Redactor(private val names: Set<String>) {
 
     private fun ServerText.named(at: List<IntRange> = emptyList()) = replacing(hits(plain, at = at))
 
-    private fun typed(text: ServerText): ServerText {
-        val chat = PlayerNames.typed(text.plain)
-        val at = PlayerNames.inText(text.plain) + chat.flatMap { it.names }
+    private fun typed(plain: String): List<Pair<IntRange, String>> {
+        val chat = PlayerNames.typed(plain)
+        val at = PlayerNames.inText(plain) + chat.flatMap { it.names }
         val typed = chat.map { it.words to "hello" }
-        val named = hits(text.plain, at = at).filter { (range) -> typed.none { range.first in it.first } }
-        return text.replacing((typed + named).sortedBy { it.first.first })
+        val named = hits(plain, at = at).filter { (range) -> typed.none { range.first in it.first } }
+        return (typed + named).sortedBy { it.first.first }
+    }
+
+    /** @keep A `§` code can sit right before a name or between its letters, so a rule reads the text as shown and replaces only the letters it covers. */
+    private fun coded(text: String, rule: (String) -> List<Pair<IntRange, String>>): String {
+        val codes = PlayerNames.code.findAll(text).flatMap { it.range }.toSet()
+        val at = text.indices.filterNot { it in codes }
+        val pieces = rule(at.joinToString("") { text[it].toString() }).flatMap { (range, alias) ->
+            val runs = ArrayList<IntRange>()
+            for (i in range.map(at::get)) if (runs.lastOrNull()?.last == i - 1) runs[runs.lastIndex] = runs.last().first..i else runs += i..i
+            runs.mapIndexed { n, run -> run to if (n == 0) alias else "" }
+        }
+        return ServerText(ServerSpan(text)).replacing(pieces).plain
     }
 
     private fun shown(component: JsonElement?): String = when (component) {
@@ -126,6 +143,7 @@ class Redactor(private val names: Set<String>) {
         val json = Json.parseToJsonElement(line).jsonObject
         val type = json.getValue("type").jsonPrimitive.content
         if (type == "chat") return null
+        readJournal(json)?.let { return journalLine(json.getValue("t").jsonPrimitive.long, redact(it), json.getValue("tick").jsonPrimitive.int) }
         val event = try {
             readCaptureLine(line)
         } catch (_: SerializationException) {
@@ -136,8 +154,29 @@ class Redactor(private val names: Set<String>) {
         return JsonObject(json + ("data" to scrub(json.getValue("data"), "", emptySet()))).toString()
     }
 
+    private fun String.named(at: (String) -> List<IntRange> = { emptyList() }) = coded(this) { hits(it, at = at(it)) }
+
+    private fun entity(seen: SeenEntity): SeenEntity {
+        val player = PlayerNames.onEntity(JsonObject(mapOf("entity" to JsonPrimitive(seen.type), "name" to JsonPrimitive(seen.name))))?.groups?.get(2)?.range
+        return SeenEntity(seen.id, seen.type, seen.position, seen.yaw, seen.pitch, seen.name.named { listOfNotNull(player) }, seen.parts)
+    }
+
+    fun redact(record: JournalRecord): JournalRecord = when (record) {
+        is JournalRecord.Opened, is JournalRecord.Watched, is JournalRecord.Repeat -> record
+        is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World -> record
+        is Observation.Chat -> Observation.Chat(coded(record.text, ::typed))
+        is Observation.Self -> Observation.Self(alias(record.name))
+        is Observation.TabList -> {
+            val at = PlayerNames.inTabList(record.rows.map { it.replace(PlayerNames.code, "") })
+            Observation.TabList(record.rows.mapIndexed { i, row -> row.named { at[i] } })
+        }
+        is Observation.Sidebar -> Observation.Sidebar(record.lines.map { line -> line.named { listOfNotNull(PlayerNames.inSidebar(it)) } })
+        is Observation.BossBars -> Observation.BossBars(record.bars.map { SeenBossBar(it.name.named(), it.progress) })
+        is Observation.Entities -> Observation.Entities(record.seen.map(::entity))
+    }
+
     fun redact(event: GameEvent): GameEvent = when (event) {
-        is SystemMessage -> SystemMessage(typed(event.text))
+        is SystemMessage -> SystemMessage(event.text.replacing(typed(event.text.plain)))
         is TabList -> TabList(event.rows.zip(PlayerNames.inTabList(event.rows.map { it.plain })) { row, at -> row.named(at) })
         is Sidebar -> Sidebar(event.title.named(), event.lines.map { it.named(listOfNotNull(PlayerNames.inSidebar(it.plain))) })
         is ContainerOpened -> event.copy(title = event.title?.named())
