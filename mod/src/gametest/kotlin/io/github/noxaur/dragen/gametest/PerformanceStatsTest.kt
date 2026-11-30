@@ -22,26 +22,7 @@ class PerformanceStatsTest : FabricClientGameTest {
                 }
                 fun line() = shown().joinToString(" / ") { it.plain }
 
-                // @keep A fresh JVM's first world ticks below 20 a second on CI, so the HUD's TPS is checked against the rate the server ran over the HUD's window, not against full speed.
-                val served = ArrayDeque<Pair<Long, Long>>()
-                fun serverRate(): Double? {
-                    val now = world.server.computeOnServer<Pair<Long, Long>, Nothing> { it.overworld().gameTime to System.nanoTime() }
-                    served.addLast(now)
-                    while (now.second - served.first().second > WINDOW_NANOS) served.removeFirst()
-                    val span = now.second - served.first().second
-                    if (span < MIN_SPAN_NANOS) return null
-                    return ((now.first - served.first().first) * 1e9 / span).coerceIn(0.0, 20.0)
-                }
-                var seen = ""
-                val agreed = (1..WAIT_TICKS).any {
-                    context.waitTick()
-                    val line = line()
-                    val server = serverRate()
-                    val tps = SHOWN.matchEntire(line)?.groupValues?.get(1)?.toDouble()
-                    seen = "the HUD shows $line and the server ran ${server?.let { "%.2f".format(it) } ?: "too briefly to measure"} ticks a second"
-                    tps != null && server != null && abs(tps - server) <= TPS_TOLERANCE
-                }
-                check(agreed) { "The HUD's TPS never came within $TPS_TOLERANCE of the server's own rate: $seen" }
+                context.waitFor { SHOWN.matches(line()) }
                 context.takeScreenshot("performance-stats")
 
                 context.runOnClient<Nothing> { performanceStats.layout.value = StatsLayout.COLUMN }
@@ -51,19 +32,37 @@ class PerformanceStatsTest : FabricClientGameTest {
                 context.takeScreenshot("performance-stats-slow")
                 world.server.runCommand("tick rate 20")
 
-                context.runOnClient<Nothing> { performanceStats.look.value = StatsLook.CLEAR }
-                world.server.runCommand("execute in minecraft:the_nether run tp @a 0 100 0")
-                context.waitFor { shown().lastOrNull()?.plain == "TPS: -" }
-                context.waitFor { RATE.matches(shown().lastOrNull()?.plain.orEmpty()) }
-                context.waitForScreen(null)
-                context.takeScreenshot("performance-stats-clear")
-
                 // @keep Vanilla logs every answer to a ping request, so an empty log means none was asked.
                 context.runOnClient<Nothing> {
+                    performanceStats.look.value = StatsLook.CLEAR
                     performanceStats.values.value = listOf(Stat.FPS, Stat.TPS)
                     it.debugOverlay.pingLogger.reset()
                 }
-                context.waitTicks(TICKS_PAST_A_PING_REQUEST)
+                world.server.runCommand("execute in minecraft:the_nether run tp @a 0 100 0")
+                context.waitFor { shown().lastOrNull()?.plain == "TPS: -" }
+
+                // @keep The hop clears the HUD's window, so the server's own rate is read from that tick and both cover the same span, a slow start included.
+                val served = ArrayDeque<Pair<Long, Long>>()
+                fun serverRate(): Double? {
+                    val now = world.server.computeOnServer<Pair<Long, Long>, Nothing> { it.overworld().gameTime to System.nanoTime() }
+                    served.addLast(now)
+                    while (now.second - served.first().second > WINDOW_NANOS) served.removeFirst()
+                    val span = now.second - served.first().second
+                    if (span < MIN_SPAN_NANOS) return null
+                    return ((now.first - served.first().first) * 1e9 / span).coerceIn(0.0, 20.0)
+                }
+                serverRate()
+                var seen = ""
+                val agreed = (1..WAIT_TICKS).any {
+                    context.waitTick()
+                    val tps = shown().lastOrNull()?.plain?.let(RATE::matchEntire)?.groupValues?.get(1)?.toDouble()
+                    val server = serverRate()
+                    seen = "the HUD shows ${line()} and the server ran ${server?.let { "%.2f".format(it) } ?: "too briefly to measure"} ticks a second"
+                    tps != null && server != null && abs(tps - server) <= TPS_TOLERANCE
+                }
+                check(agreed) { "The HUD's TPS never came within $TPS_TOLERANCE of the server's own rate: $seen" }
+                context.waitForScreen(null)
+                context.takeScreenshot("performance-stats-clear")
                 check(context.computeOnClient<Int, Nothing> { it.debugOverlay.pingLogger.size() } == 0) { "The mod asked for ping while Ping was not shown" }
                 check(shown().map { it.plain.substringBefore(':') } == listOf("FPS", "TPS")) { "Ping is still shown: ${line()}" }
             }
@@ -79,9 +78,7 @@ class PerformanceStatsTest : FabricClientGameTest {
 
     private companion object {
         const val ID = "performance-stats"
-        const val TICKS_PAST_A_PING_REQUEST = 30
-
-        val SHOWN = Regex("""FPS: \d+ {3}Ping: \d+ ms {3}TPS: (\d+\.\d)""")
+        val SHOWN = Regex("""FPS: \d+ {3}Ping: \d+ ms {3}TPS: \d+\.\d""")
 
         /** @keep The HUD rounds to 0.1 and stamps each time packet on a client frame, up to about 60 ms late at either end of a window of at least 5 s, which is 2.4% or under 0.5 at 20 TPS. */
         const val TPS_TOLERANCE = 0.5
@@ -90,6 +87,6 @@ class PerformanceStatsTest : FabricClientGameTest {
         const val MIN_SPAN_NANOS = 5_000_000_000L
 
         const val WAIT_TICKS = 200
-        val RATE = Regex("""TPS: \d+\.\d""")
+        val RATE = Regex("""TPS: (\d+\.\d)""")
     }
 }
