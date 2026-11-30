@@ -8,6 +8,33 @@ The live server has real players on it, so the user does all the playing there. 
 
 With the debug build, type `/dscapture` in game to start a capture, and type it again to save it. `/dscapture wide` starts one that watches the dragon itself, so the API's feed journal in it holds the blocks, entities and boss bars the API reads even when no feature is on. Record a wide capture for a dragon API fixture. The file lands in `dragen/captures/` in the game folder, which is `mod/run/` for `runClient`. `mod/run/` is ignored by git.
 
+## Read a packet archive
+
+The debug build keeps every packet the server sends while the user plays, so data no capture watched for is still there. Joining a server starts a new archive in `dragen/archives/` in the game folder, named for the time it started, one file per connection. `/dsarchive` prints the open file and its size, `/dsarchive off` closes it and records nothing more until the game restarts, and `/dsarchive on` records again from the next join. Archives past 2 GiB in all are deleted, oldest first. An archive never leaves the machine: commit, upload or cut no fixture from it.
+
+`readArchive` decodes an archive into one JSON line per packet:
+
+```sh
+cd mod
+./gradlew -q readArchive --args="run/dragen/archives/<archive>.packets.gz --type set_entity_data --entity zombie --ticks 1200-1400"
+./gradlew -q readArchive --args="run/dragen/archives/<archive>.packets.gz --grep 'Summoning Eye'"
+```
+
+```json
+{"seq":4180,"ms":61834,"tick":1212,"ordinal":3,"phase":"play","type":"minecraft:set_entity_data","entity":"minecraft:zombie","packet":{"id":2311,"packedItems":[{"index":2,"value":"Eye Keeper"}]}}
+```
+
+- `seq` is the frame's place in the connection and `ms` its arrival in milliseconds after the archive opened.
+- `tick` is the client tick that handled the packet, counted from the first packet handled, and `ordinal` its place among that tick's packets. A packet the game handled on the network thread has neither.
+- `entity` is the type of the entity the packet is about, from the packet that added it.
+- `--type` takes packet types with or without `minecraft:`, comma separated. `--ticks` and `--seconds` take a range, `--entity` an entity type, and `--grep` text that the line must hold, in any case.
+
+The reader prints a summary to stderr, with any gap where the queue was full and whether the archive was cut short, as when the game crashed. A frame that does not decode prints as `undecoded`, with the error and its size.
+
+### After a Minecraft version bump
+
+The reader runs the game's codecs, so it reads only archives that the same Minecraft version recorded, and refuses any other, naming both versions. To read an older archive, check out a commit whose `mod/gradle.properties` has the archive's `minecraft_version` in a separate worktree, for example from `git log -S'minecraft_version=26.2' -- mod/gradle.properties`, and run `readArchive` there.
+
 ## Record from a brief
 
 A brief tells the user what to play, in order, and names the window, so that the user can tell one agent's client from another's. Write it as JSON outside the worktree:

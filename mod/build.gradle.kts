@@ -311,6 +311,13 @@ tasks.register<JavaExec>("cutFixture") {
     mainClass = "io.github.noxaur.dragen.debug.capture.CutFixtureKt"
 }
 
+tasks.register<JavaExec>("readArchive") {
+    group = "development"
+    description = "Decodes a packet archive into one JSON line per packet. See ReadArchive.kt."
+    classpath = sourceSets["debug"].runtimeClasspath
+    mainClass = "io.github.noxaur.dragen.debug.archive.ReadArchiveKt"
+}
+
 tasks.test {
     useJUnitPlatform()
     maxParallelForks = 2

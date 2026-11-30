@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.debug
 
 import com.mojang.brigadier.arguments.StringArgumentType
+import io.github.noxaur.dragen.debug.archive.PacketArchive
 import io.github.noxaur.dragen.debug.dragon.DevOverlays
 import io.github.noxaur.dragen.core.catalog.Catalog
 import io.github.noxaur.dragen.core.game.Drop
@@ -12,6 +13,7 @@ import io.github.noxaur.dragen.edge.capture.Recording
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
@@ -44,6 +46,7 @@ object DragenDebug : ClientModInitializer {
     override fun onInitializeClient() {
         JoinDragSim.register()
         DevOverlays.register()
+        ClientTickEvents.END_CLIENT_TICK.register { PacketArchive.tick() }
         // @keep The window does not exist yet, and takes its title when it opens.
         System.getProperty("dragen.brief")?.let { Recording.startAtLaunch(Brief.read(Path.of(it))) }
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
@@ -57,6 +60,27 @@ object DragenDebug : ClientModInitializer {
                     .then(
                         ClientCommands.literal("wide").executes { context ->
                             toggleCapture(context.source.client, wide = true) { context.source.sendFeedback(Component.literal(it)) }
+                            1
+                        },
+                    ),
+            )
+            dispatcher.register(
+                ClientCommands.literal("dsarchive")
+                    .executes { context ->
+                        context.source.sendFeedback(Component.literal(PacketArchive.status()))
+                        1
+                    }
+                    .then(
+                        ClientCommands.literal("off").executes { context ->
+                            val file = PacketArchive.off()
+                            context.source.sendFeedback(Component.literal("The packet archive is off until the game restarts." + file?.let { " Kept $it" }.orEmpty()))
+                            1
+                        },
+                    )
+                    .then(
+                        ClientCommands.literal("on").executes { context ->
+                            PacketArchive.on()
+                            context.source.sendFeedback(Component.literal("The packet archive starts again when you next join a server."))
                             1
                         },
                     ),

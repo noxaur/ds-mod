@@ -61,3 +61,23 @@ The feed is handed plain text, so each kind of journal record is redacted by the
 ## Fixtures are checked for names two ways
 
 Raw captures never reach git, so a check against the names in local captures guards only the machine that cut the fixture. So the fixture is also read as if it were a capture, and a name in any place a rule knows holds one must be an alias. That check runs in CI too, and catches a fixture edited by hand.
+
+## A packet archive keeps every frame of the developer's own sessions
+
+The journal holds what the API was fed, as text filtered by what it watched, so data nobody watched for, as block breaks once were, meant playing the live server again. So the debug build also keeps every frame the server sends on a connection the developer opens, from the login on, and an agent decodes it later for whatever a feature turns out to need. Feeding the journal everything was rejected, because a contribution would cost the player frames and every record would need a redaction rule.
+
+## The archive is debug only and never leaves the machine
+
+An archive holds everything the server sent, other players' names and chat included, so it is written only by the debug build, under the game folder, and is never uploaded, committed or cut into a fixture. A fixture still comes from a capture. Redacting the archive was rejected, because a redaction rule knows where a name sits in text the mod reads, not in every field of every packet.
+
+## The archive keeps bytes, not decoded packets
+
+Each frame is copied as the decoder receives it, decrypted and decompressed, before its packet id is read, and the reader decodes it later with the game's own codecs, after rebuilding the registries from the configuration frames the archive also holds. Decoding while recording was rejected, because it costs the network thread work per packet and a printed form answers only what its printer foresaw. So an archive reads only on the Minecraft version that recorded it.
+
+## Arrival and handling are recorded apart
+
+A frame arrives on the network thread, but the client handles it on its own thread at the start of a later frame, before that frame's ticks, and handles a bundle's packets together. So when the client handles a packet, the archive adds a note with the frame's number, the client tick and its place in that tick. A packet handled on the network thread or dropped gets no note. Stamping a frame with the tick it arrived on was rejected, because it puts a packet on a tick it did not take effect on.
+
+## A full archive queue drops frames and says so
+
+The network thread only copies a frame and queues it, and one writer thread compresses with the gzip the platform ships and writes. The queue holds at most 64 MiB, and past that frames and notes are dropped and a gap record counts them. Blocking the network thread was rejected, because a stall there freezes the game, and an unbounded queue because a slow disk would fill memory. Archives past 2 GiB in all are deleted, oldest first, when a new one opens.

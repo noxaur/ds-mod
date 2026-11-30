@@ -15,6 +15,7 @@ The words below mean one thing each, in code, docs and conversation. Use them as
 - **Kit**: `Kit` in `edge/ui`, which draws every shape the mod shows, in the player's theme.
 - **Theme**: one list of colors the kit draws in.
 - **Capture**: a JSONL recording of what the server showed the client, one event or raw record per line.
+- **Packet archive**: every frame the server sent on one connection, kept by the debug build on the developer's machine and decoded by `readArchive`. It never leaves the machine and is never a fixture.
 - **Fixture**: an excerpt of a capture, cut and redacted by `cutFixture`, that a feature's replay test reads. Only fixtures go in git.
 - **Transcript**: the expected result beside a fixture, written as a player would describe what the feature did.
 - **Brief**: the ordered steps the user or a player plays while a capture records, with a name for the window.
