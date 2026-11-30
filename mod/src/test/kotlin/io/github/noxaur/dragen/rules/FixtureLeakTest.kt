@@ -58,7 +58,7 @@ class FixtureLeakTest {
     }
 
     @Test
-    fun `the check refuses a journal line of no known kind, with a field its kind does not have, or with anything beside its data`() {
+    fun `the check refuses a journal line of no known kind, with a field its kind does not have, or with anything beside its data or its whole-number times`() {
         val file = Files.createTempFile("journal", ".jsonl")
         Files.write(
             file,
@@ -68,9 +68,15 @@ class FixtureLeakTest {
                 """{"t":1,"tick":0,"type":"feed.tick","data":{}}""",
                 """{"t":1,"tick":0,"type":"feed.tick","data":{},"note":"private message"}""",
                 """{"t":1,"tick":0,"type":"feed.tick","data":{"type":"private message"}}""",
+                """{"t":1,"tick":"private message","type":"feed.chat","data":{"text":"hello"}}""",
+                """{"t":"private message","tick":0,"type":"feed.tick","data":{}}""",
+                """{"t":1,"tick":"0","type":"feed.tick","data":{}}""",
+                """{"t":1.5,"tick":0,"type":"feed.tick","data":{}}""",
+                """{"t":1,"tick":2147483648,"type":"feed.tick","data":{}}""",
+                """{"t":9223372036854775807,"tick":-2147483648,"type":"feed.tick","data":{}}""",
             ),
         )
-        assertEquals(listOf(1, 2, 4, 5), unruled(file).map { it.substringAfter(".jsonl:").substringBefore(':').toInt() })
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 9, 10), unruled(file).map { it.substringAfter(".jsonl:").substringBefore(':').toInt() })
     }
 
     private val fixtureDirs = listOf(Path.of("src/test/resources/features"), Path.of("src/test/resources/api"))
