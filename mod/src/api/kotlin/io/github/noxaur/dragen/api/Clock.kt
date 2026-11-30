@@ -33,7 +33,7 @@ public class GameClock internal constructor(private val wall: () -> Long) {
         if (ticks.isNotEmpty() && gameTime < ticks.last()) clear()
         arrived.addLast(at)
         ticks.addLast(gameTime)
-        while (arrived.size > 2 && at - arrived[1] >= TPS_WINDOW_MILLIS) {
+        while (arrived.size > 2 && at - arrived[0] > TPS_WINDOW_MILLIS) {
             arrived.removeFirst()
             ticks.removeFirst()
         }
