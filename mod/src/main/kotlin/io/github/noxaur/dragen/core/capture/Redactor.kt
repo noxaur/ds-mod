@@ -44,7 +44,6 @@ import kotlin.io.path.useLines
 
 class Redactor(private val names: Set<String>) {
     private val aliases = HashMap<String, String>()
-    private val code = Regex("§.")
 
     val count get() = aliases.size
 
@@ -55,7 +54,7 @@ class Redactor(private val names: Set<String>) {
 
     /** @keep An older capture's raw text carries color codes, which can stand right before a name or between its letters. */
     private fun names(text: String, here: Set<String>): String {
-        val shown = text.replace(code, "")
+        val shown = text.replace(PlayerNames.code, "")
         val hits = hits(shown, here, listOfNotNull(PlayerNames.inLore(shown))).ifEmpty { return text }
         return buildString {
             var at = 0
@@ -88,12 +87,26 @@ class Redactor(private val names: Set<String>) {
 
     private fun ServerText.named(at: List<IntRange> = emptyList()) = replacing(hits(plain, at = at))
 
-    private fun typed(text: ServerText): ServerText {
-        val chat = PlayerNames.typed(text.plain)
-        val at = PlayerNames.inText(text.plain) + chat.flatMap { it.names }
+    private fun typed(plain: String): List<Pair<IntRange, String>> {
+        val chat = PlayerNames.typed(plain)
+        val at = PlayerNames.inText(plain) + chat.flatMap { it.names }
         val typed = chat.map { it.words to "hello" }
-        val named = hits(text.plain, at = at).filter { (range) -> typed.none { range.first in it.first } }
-        return text.replacing((typed + named).sortedBy { it.first.first })
+        val named = hits(plain, at = at).filter { (range) -> typed.none { range.first in it.first } }
+        return (typed + named).sortedBy { it.first.first }
+    }
+
+    /** @keep The feed is handed text that can still hold `§` codes, right before a name or between its letters. A rule reads
+     * the text as shown, and each replacement lands on the shown letters it covers in the text as recorded, the alias on
+     * the first run of them, so the codes stay and no letter of a name does. */
+    private fun coded(text: String, rule: (String) -> List<Pair<IntRange, String>>): String {
+        val codes = PlayerNames.code.findAll(text).flatMap { it.range }.toSet()
+        val at = text.indices.filterNot { it in codes }
+        val pieces = rule(at.joinToString("") { text[it].toString() }).flatMap { (range, alias) ->
+            val runs = ArrayList<IntRange>()
+            for (i in range.map(at::get)) if (runs.lastOrNull()?.last == i - 1) runs[runs.lastIndex] = runs.last().first..i else runs += i..i
+            runs.mapIndexed { n, run -> run to if (n == 0) alias else "" }
+        }
+        return ServerText(ServerSpan(text)).replacing(pieces).plain
     }
 
     private fun shown(component: JsonElement?): String = when (component) {
@@ -143,27 +156,30 @@ class Redactor(private val names: Set<String>) {
         return JsonObject(json + ("data" to scrub(json.getValue("data"), "", emptySet()))).toString()
     }
 
-    private fun String.named(at: List<IntRange> = emptyList()) = ServerText(ServerSpan(this)).named(at).plain
+    private fun String.named(at: (String) -> List<IntRange> = { emptyList() }) = coded(this) { hits(it, at = at(it)) }
 
     private fun entity(seen: SeenEntity): SeenEntity {
         val player = PlayerNames.onEntity(JsonObject(mapOf("entity" to JsonPrimitive(seen.type), "name" to JsonPrimitive(seen.name))))?.groups?.get(2)?.range
-        return SeenEntity(seen.id, seen.type, seen.position, seen.yaw, seen.pitch, seen.name.named(listOfNotNull(player)), seen.parts)
+        return SeenEntity(seen.id, seen.type, seen.position, seen.yaw, seen.pitch, seen.name.named { listOfNotNull(player) }, seen.parts)
     }
 
-    /** @keep The feed is handed plain text, so each observation's rule is its event's, read on that text. */
+    /** @keep The feed is handed plain text, so each observation's rule is its event's, read on that text as shown. */
     fun redact(record: JournalRecord): JournalRecord = when (record) {
         is JournalRecord.Opened, is JournalRecord.Watched, is JournalRecord.Repeat -> record
         is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World -> record
-        is Observation.Chat -> Observation.Chat(typed(ServerText(ServerSpan(record.text))).plain)
+        is Observation.Chat -> Observation.Chat(coded(record.text, ::typed))
         is Observation.Self -> Observation.Self(alias(record.name))
-        is Observation.TabList -> Observation.TabList(record.rows.zip(PlayerNames.inTabList(record.rows)) { row, at -> row.named(at) })
-        is Observation.Sidebar -> Observation.Sidebar(record.lines.map { it.named(listOfNotNull(PlayerNames.inSidebar(it))) })
+        is Observation.TabList -> {
+            val at = PlayerNames.inTabList(record.rows.map { it.replace(PlayerNames.code, "") })
+            Observation.TabList(record.rows.mapIndexed { i, row -> row.named { at[i] } })
+        }
+        is Observation.Sidebar -> Observation.Sidebar(record.lines.map { line -> line.named { listOfNotNull(PlayerNames.inSidebar(it)) } })
         is Observation.BossBars -> Observation.BossBars(record.bars.map { SeenBossBar(it.name.named(), it.progress) })
         is Observation.Entities -> Observation.Entities(record.seen.map(::entity))
     }
 
     fun redact(event: GameEvent): GameEvent = when (event) {
-        is SystemMessage -> SystemMessage(typed(event.text))
+        is SystemMessage -> SystemMessage(event.text.replacing(typed(event.text.plain)))
         is TabList -> TabList(event.rows.zip(PlayerNames.inTabList(event.rows.map { it.plain })) { row, at -> row.named(at) })
         is Sidebar -> Sidebar(event.title.named(), event.lines.map { it.named(listOfNotNull(PlayerNames.inSidebar(it.plain))) })
         is ContainerOpened -> event.copy(title = event.title?.named())

@@ -312,6 +312,35 @@ class RedactCaptureTest {
     }
 
     @Test
+    fun `a journal record keeps its color codes and loses every name and typed word beside or inside them`() {
+        fun feed(type: String, data: String) = """{"t":1,"tick":0,"type":"feed.$type","data":$data}"""
+        val out = redact(
+            tab("The End", "[MVP+] Alice [IRON]", "Info", "Area: The End"),
+            feed("chat", """{"text":"Welcome §aAlice!"}"""),
+            feed("chat", """{"text":"§7[VIP] Al§aice§f: my §chunter2"}"""),
+            feed("self", """{"name":"§aSteve"}"""),
+            feed("tablist", """{"rows":["The End","§a[MVP+] §bDave §7[IRON]","Info","Area: The End"]}"""),
+            feed("sidebar", """{"lines":["DRAGON SIM","§fName: §aCarol"]}"""),
+            feed("bossbars", """{"bars":[{"name":"§cAl§eice's Dragon","progress":0.5}]}"""),
+            feed("entities", """{"seen":[{"id":1,"type":"minecraft:player","x":0.0,"y":0.0,"z":0.0,"yaw":0.0,"pitch":0.0,"name":"[VIP] §aErin","parts":[]}]}"""),
+        )
+        val shown = out.drop(1).joinToString("\n").replace(Regex("§."), "")
+
+        assertFalse(listOf("Alice", "hunter2", "Steve", "Dave", "Carol", "Erin").any { it in shown }, shown)
+        assertTrue(""""text":"Welcome §aPlayer1!"""" in out[1], out[1])
+        assertTrue(""""text":"§7[VIP] Player1§a§f: hello§c"""" in out[2], out[2])
+        assertTrue(""""§a[MVP+] §bPlayer""" in out[4], out[4])
+        assertTrue(""""§fName: §aPlayer""" in out[5], out[5])
+        assertTrue(""""name":"§cPlayer1§e's Dragon"""" in out[6], out[6])
+        assertTrue(""""name":"[VIP] §aPlayer""" in out[7], out[7])
+    }
+
+    @Test
+    fun `the leak check finds a name behind or inside a color code`() {
+        assertEquals(setOf("Alice"), PlayerNames.leaked(setOf("Alice"), """{"text":"Welcome §aAl§lice!"}"""))
+    }
+
+    @Test
     fun `a journal record with no redaction rule is refused, not passed through`() {
         val refused = assertFailsWith<IllegalStateException> { redact("""{"t":1,"tick":0,"type":"feed.whisper","data":{"text":"Alice: hi"}}""") }
         assertTrue("kind of JournalRecord" in refused.message.orEmpty(), refused.message)
