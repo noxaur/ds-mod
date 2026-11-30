@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { SightedLine } from "../items/model.ts";
+import { FONT, MAX_LINE_SPANS, MAX_SPAN_TEXT, Span } from "../items/model.ts";
 
 /** @keep A catalog file's name and a source's name are short lower-case words, as `items` or `drop`. */
 const Word = Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9-]{0,31}$/u));
@@ -12,6 +12,16 @@ const ServerId = Schema.String.check(Schema.isPattern(/^[a-z0-9_]{1,64}$/u));
 const ServerWord = Schema.String.check(Schema.isPattern(/^[A-Z][A-Z_]{0,31}$/u));
 
 export const MAX_FIELDS = 16;
+
+/** @keep A sighting's line as the backend already took it, with a font bounded too. Only candidates bound it, so the
+ * sightings' contract stays as older mods send it. */
+const CandidateLine = Schema.Array(
+  Span.mapFields((fields) => ({
+    ...fields,
+    text: fields.text.check(Schema.isMaxLength(MAX_SPAN_TEXT)),
+    font: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(128), Schema.isPattern(FONT))),
+  })),
+).check(Schema.isMaxLength(MAX_LINE_SPANS));
 
 /** @keep The fields as the catalog file writes them, and a list holds the values to add. The backend knows no catalog, so
  * it bounds only the shape: one level of fields, each a short word, a number, a flag or a short list of them. Whether
@@ -26,7 +36,7 @@ const Evidence = Schema.Struct({
   source: Word,
   line: Schema.Struct({
     text: Schema.String.check(Schema.isMaxLength(4096)),
-    spans: SightedLine,
+    spans: CandidateLine,
     // @keep Set when the mod left out part of the line that it did not read, so a reviewer knows the line was longer.
     trimmed: Schema.optionalKey(Schema.Literal(true)),
   }),
