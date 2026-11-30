@@ -261,6 +261,7 @@ class CandidatesTest {
         run.tick()
         val first = run.sent()
         assertEquals(Batch.MAX_BATCH, first.size)
+        run.candidates.batch.finished(first)
 
         run.hear(*items.map { dropLine("RARE", it) }.toTypedArray())
         queued.forEach(Runnable::run)
