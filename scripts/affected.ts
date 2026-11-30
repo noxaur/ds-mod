@@ -15,6 +15,7 @@ const reaches: [string, string[]][] = [
   ["scripts/test-time-limit.ts", ["check:backend", "check:web"]],
   ["catalog/", ["check:mod", "check:catalog"]],
   ["scripts/catalog-breaks.json", ["check:catalog"]],
+  ["scripts/catalog-types.json", ["check:catalog"]],
 ];
 
 export function affected(paths: string[]): string[] {

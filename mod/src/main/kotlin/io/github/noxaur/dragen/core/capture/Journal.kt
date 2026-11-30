@@ -22,7 +22,9 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /** @keep A line of the feed journal, typed `feed.<observation>`. Each kind is one class here, so the encoding and the strict
@@ -163,13 +165,17 @@ fun journalLine(time: Long, record: JournalRecord, tick: Int): String {
 
 private val envelope = setOf("t", "tick", "type", "data")
 
-/** @keep Null for a line outside the journal. A line inside it fails unless it is the line's four fields around data that
- * reads as one of the kinds above, with exactly its fields, so no text reaches a fixture that no redaction rule has
- * looked at. */
+/** @keep Null for a line outside the journal. A line inside it fails unless it is the line's four fields, two of them
+ * whole numbers, around data that reads as one of the kinds above, with exactly its fields, so no text reaches a fixture
+ * that no redaction rule has looked at. */
 fun readJournal(line: JsonObject): JournalRecord? {
     val type = line.getValue("type").jsonPrimitive
     if (!type.content.startsWith("feed.")) return null
     check(line.keys == envelope) { "A ${type.content} line holds ${line.keys}, and a journal line holds only $envelope." }
+    fun number(key: String) = (line.getValue(key) as? JsonPrimitive)?.takeUnless { it.isString }
+    check(number("t")?.longOrNull != null && number("tick")?.intOrNull != null) {
+        "A ${type.content} line's t is ${line["t"]} and its tick ${line["tick"]}, and a journal line's are whole numbers, a long and an int."
+    }
     val data = line.getValue("data").jsonObject
     check("type" !in data) { "A ${type.content} line's data holds a type, which only the line itself names." }
     return try {

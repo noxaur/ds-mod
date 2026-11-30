@@ -58,6 +58,10 @@ A fixture goes into a public repository, so a capture is rewritten to hold no pl
 
 The feed is handed plain text, so each kind of journal record is redacted by the rule of the event it mirrors, read on that text, and the player's own name always becomes an alias. A record of a kind with no rule, or with a field its kind lacks, stops the cut and fails the fixture check. Scrubbing it like a raw record was rejected, because that scrub leaves typed chat in place.
 
+## A name beside a color code is read as the game shows it
+
+The text the feed is handed can still hold color codes, right before a name or between its letters. So a journal record's rule reads its text as the game shows it, and each replacement lands on the letters it covers in the recorded text, which keeps its codes, and the fixture check reads a fixture the same way. Dropping the codes was rejected, because a replay would then hand the API text the player's game never feeds it.
+
 ## Fixtures are checked for names two ways
 
 Raw captures never reach git, so a check against the names in local captures guards only the machine that cut the fixture. So the fixture is also read as if it were a capture, and a name in any place a rule knows holds one must be an alias. That check runs in CI too, and catches a fixture edited by hand.

@@ -19,6 +19,8 @@ private val fedEntities = Observation.Entities.serializer().descriptor.serialNam
 object PlayerNames {
     internal val word = Regex("""\w+""")
 
+    internal val code = Regex("§.")
+
     private const val RANK = """(?:\[[^\]]+\] )?"""
 
     private val notPlayer = Regex("""^\[(?:NPC|BOSS)\] """)
@@ -68,12 +70,12 @@ object PlayerNames {
     fun onEntity(entity: JsonObject): MatchResult? {
         if ((entity["entity"] as? JsonPrimitive)?.content != "minecraft:player") return null
         val raw = (entity["name"]?.let { if (it is JsonObject) it["text"] else it } as? JsonPrimitive)?.content ?: return null
-        return if (raw.startsWith("§")) null else rankedName.find(raw)?.takeIf { isName(it.groupValues[2]) }
+        return if (raw.startsWith("§")) null else rankedName.find(raw.replace(code, ""))?.takeIf { isName(it.groupValues[2]) }
     }
 
     private fun plain(text: JsonElement?): String = when (text) {
         is JsonObject -> plain(text["plain"] ?: text["text"])
-        is JsonPrimitive -> text.content.replace(Regex("§."), "")
+        is JsonPrimitive -> text.content.replace(code, "")
         else -> ""
     }
 
@@ -137,7 +139,9 @@ object PlayerNames {
      * list's area or its header also shows is left out. */
     fun of(vararg captures: Path): Set<String> = learn(*captures).let { (names, server) -> names.filterTo(HashSet()) { it !in server } }
 
-    fun leaked(names: Set<String>, text: String): Set<String> {
+    /** @keep A name behind a color code, or with one between its letters, is read as the game shows it. */
+    fun leaked(names: Set<String>, recorded: String): Set<String> {
+        val text = recorded.replace(code, "")
         val (plain, other) = names.filterNot { it.matches(alias) }.partition { it.matches(word) }
         val wanted = plain.toSet()
         return word.findAll(text).map { it.value }.filter { it in wanted }.toSortedSet() +
