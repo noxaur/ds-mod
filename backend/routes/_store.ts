@@ -4,7 +4,19 @@ import { kv } from "void/kv";
 import { storage } from "void/storage";
 import { requireRuntimeBinding } from "void/_env";
 
-import { itemSamples, itemSeen, itemTextures, requests, skips, submissions, unknowns } from "../db/schema.ts";
+import {
+  candidateSamples,
+  candidates,
+  itemSamples,
+  itemSeen,
+  itemTextures,
+  requests,
+  skips,
+  submissions,
+  unknowns,
+} from "../db/schema.ts";
+import { CandidateSample, Proposed } from "../src/candidates/model.ts";
+import type { CandidateStore } from "../src/candidates/store.ts";
 import { RecordingRequest, RequestSpec } from "../src/contrib/model.ts";
 import type { Store } from "../src/contrib/store.ts";
 import { ItemSighting } from "../src/items/model.ts";
@@ -302,7 +314,127 @@ export const itemStore: ItemStore["Service"] = {
     }),
 };
 
-const RATE_BINDINGS: Record<Rate, string> = { player: "RATE_PLAYER", profile: "RATE_PROFILE", items: "RATE_ITEMS" };
+const decodeSample = Schema.decodeUnknownOption(CandidateSample);
+const decodeProposed = Schema.decodeUnknownSync(Proposed);
+const decodeVersions = Schema.decodeUnknownSync(Schema.Array(Schema.String));
+const same = (a: { catalog: string; key: string; proposed: string }) => (b: typeof a) =>
+  a.catalog === b.catalog && a.key === b.key && a.proposed === b.proposed;
+
+export const candidateStore: CandidateStore["Service"] = {
+  record: (userId, modVersion, proposals, limits) =>
+    run(async () => {
+      // @keep The caps are counted inside each insert, so two reports cannot both pass them.
+      const row = ({ catalog, key, proposed, sample }: (typeof proposals)[number]) =>
+        db
+          .insert(candidates)
+          .select(
+            db
+              .select({
+                catalog: sql`${catalog}`.as("catalog"),
+                key: sql`${key}`.as("key"),
+                proposed: sql`${proposed}`.as("proposed"),
+                userId: sql`${userId}`.as("user_id"),
+                modVersion: sql`${modVersion}`.as("mod_version"),
+                firstSeen: sql`${sample.seen}`.as("first_seen"),
+                lastSeen: sql`${sample.seen}`.as("last_seen"),
+              })
+              .from(sql`(select 1) as one`).where(sql`
+                EXISTS (
+                  SELECT 1 FROM ${candidates}
+                  WHERE catalog = ${catalog} AND key = ${key} AND proposed = ${proposed} AND user_id = ${userId}
+                )
+                OR (
+                  (SELECT count(*) FROM ${candidates} WHERE user_id = ${userId}) < ${limits.maxPlayerRows}
+                  AND (SELECT count(*) FROM ${candidates}) < ${limits.maxRows}
+                )
+              `),
+          )
+          .onConflictDoUpdate({
+            target: [candidates.catalog, candidates.key, candidates.proposed, candidates.userId],
+            set: { modVersion: sql`excluded.mod_version`, lastSeen: sql`excluded.last_seen` },
+          });
+      const kept = ({ catalog, key, proposed, sample }: (typeof proposals)[number]) =>
+        db
+          .insert(candidateSamples)
+          .select(
+            db
+              .select({
+                catalog: sql`${catalog}`.as("catalog"),
+                key: sql`${key}`.as("key"),
+                proposed: sql`${proposed}`.as("proposed"),
+                userId: sql`${userId}`.as("user_id"),
+                sample: sql`${JSON.stringify(sample)}`.as("sample"),
+              })
+              .from(sql`(select 1) as one`).where(sql`
+                EXISTS (
+                  SELECT 1 FROM ${candidates}
+                  WHERE catalog = ${catalog} AND key = ${key} AND proposed = ${proposed} AND user_id = ${userId}
+                )
+                AND (
+                  SELECT count(*) FROM ${candidateSamples}
+                  WHERE catalog = ${catalog} AND key = ${key} AND proposed = ${proposed}
+                ) < ${limits.maxSamples}
+              `),
+          )
+          .onConflictDoNothing();
+      await batch(proposals.flatMap((proposal) => [row(proposal), kept(proposal)]));
+    }),
+  list: (limit) =>
+    run(async () => {
+      const top = db
+        .select({
+          catalog: candidates.catalog,
+          key: candidates.key,
+          proposed: candidates.proposed,
+          players: sql<number>`count(*)`.as("players"),
+          firstSeen: sql<string>`min(${candidates.firstSeen})`.as("first_seen"),
+          lastSeen: sql<string>`max(${candidates.lastSeen})`.as("last_seen"),
+          modVersions: sql<string>`json_group_array(DISTINCT ${candidates.modVersion})`.as("mod_versions"),
+        })
+        .from(candidates)
+        .groupBy(candidates.catalog, candidates.key, candidates.proposed)
+        .orderBy(sql`players DESC`, sql`last_seen DESC`, candidates.catalog, candidates.key, candidates.proposed)
+        .limit(limit)
+        .as("top");
+      const proposals = await db.select().from(top);
+      const samples = await db
+        .select({
+          catalog: candidateSamples.catalog,
+          key: candidateSamples.key,
+          proposed: candidateSamples.proposed,
+          sample: candidateSamples.sample,
+        })
+        .from(candidateSamples)
+        .innerJoin(
+          top,
+          and(
+            eq(candidateSamples.catalog, top.catalog),
+            eq(candidateSamples.key, top.key),
+            eq(candidateSamples.proposed, top.proposed),
+          ),
+        );
+      return proposals.map((tally) => ({
+        catalog: tally.catalog,
+        key: tally.key,
+        proposed: decodeProposed(JSON.parse(tally.proposed)),
+        players: tally.players,
+        firstSeen: tally.firstSeen,
+        lastSeen: tally.lastSeen,
+        modVersions: decodeVersions(JSON.parse(tally.modVersions)).toSorted(),
+        samples: samples
+          .filter(same(tally))
+          .flatMap(({ sample }) => Option.toArray(decodeSample(sample)))
+          .toSorted((a, b) => (a.seen < b.seen ? -1 : a.seen > b.seen ? 1 : 0)),
+      }));
+    }),
+};
+
+const RATE_BINDINGS: Record<Rate, string> = {
+  player: "RATE_PLAYER",
+  profile: "RATE_PROFILE",
+  items: "RATE_ITEMS",
+  candidates: "RATE_CANDIDATES",
+};
 
 /** @keep Cloudflare counts each rate in each of its locations apart and catches up in the background, so a player who
  * moves between locations gets a little more. */

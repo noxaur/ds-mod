@@ -103,7 +103,7 @@ export const MAX_SPAN_TEXT = 1024;
 export const MAX_LINE_SPANS = 64;
 export const MAX_DATA_CHARS = 16_384;
 
-const SightedLine = Schema.Array(
+export const SightedLine = Schema.Array(
   Span.mapFields((fields) => ({ ...fields, text: fields.text.check(Schema.isMaxLength(MAX_SPAN_TEXT)) })),
 ).check(Schema.isMaxLength(MAX_LINE_SPANS));
 

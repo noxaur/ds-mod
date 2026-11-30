@@ -32,5 +32,6 @@ Internal docs record the decisions, the constraints and the traps that the code 
 
 - [Development](operations/development.md): set up a checkout, run each part, change the backend's tables and run the checks.
 - [Captures](operations/captures.md): record a capture, from a brief or from players, and cut a fixture from it.
+- [Catalog](operations/catalog.md): read the catalog candidates players sent, and add an entry from them.
 - [CI and releases](operations/release.md): what CI runs, and how and when a beta ships.
 - [Deployment](operations/deployment.md): where the backend and the website run, how to deploy them, and where their secrets live.

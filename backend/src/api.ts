@@ -10,6 +10,7 @@ import {
   OpenApi,
 } from "effect/http-api";
 
+import { CandidateReport, CatalogCandidate } from "./candidates/model.ts";
 import { Offer, RecordingRequest, RequestReport, RequestSpec, Sighting, Unknown } from "./contrib/model.ts";
 import { ItemAppearances, ItemSighting } from "./items/model.ts";
 import type { Rate } from "./limiter.ts";
@@ -111,6 +112,24 @@ export const Api = HttpApi.make("dragen")
           .annotate(OpenApi.Description, "The body is at most 1 MiB."),
       )
       .add(
+        HttpApiEndpoint.post("candidates", "/v1/contrib/candidates", {
+          payload: Schema.Struct({
+            modVersion: ModVersion,
+            candidates: Schema.Array(CatalogCandidate).check(Schema.isMaxLength(50)),
+          }),
+        })
+          .annotate(MaxBody, ByteSize.mebibytes(1))
+          .annotate(Limited, "candidates")
+          .annotate(
+            OpenApi.Summary,
+            "Proposes catalog entries, or new values for their fields, from what the player saw.",
+          )
+          .annotate(
+            OpenApi.Description,
+            "Each candidate names a catalog file and a key, the fields as that file writes them, and the redacted line and context they were read from. A player counts once per proposal however often they send it. The body is at most 1 MiB.",
+          ),
+      )
+      .add(
         HttpApiEndpoint.post("report", "/v1/contrib/unknowns", {
           payload: Schema.Struct({
             modVersion: ModVersion,
@@ -209,6 +228,21 @@ export const Api = HttpApi.make("dragen")
           .annotate(
             OpenApi.Description,
             "With `entry`, that one entry with the samples to test the rebuilt tooltip against. Without it, up to `limit` entries (200 at most, and by default) in order, with no samples, and `next` is the `after` for the page after. Samples are only in the one-entry form so a reply stays small.",
+          ),
+      )
+      .add(
+        HttpApiEndpoint.get("candidates", "/v1/admin/candidates", {
+          query: {
+            limit: Schema.optionalKey(
+              Schema.FiniteFromString.check(Schema.isInt(), Schema.isBetween({ minimum: 1, maximum: 500 })),
+            ),
+          },
+          success: Schema.Array(CandidateReport),
+        })
+          .annotate(OpenApi.Summary, "What players proposed for the catalog, most players first.")
+          .annotate(
+            OpenApi.Description,
+            "Up to `limit` proposals (500 at most, and by default), each with how many distinct players sent it, when, from which mod versions, and a few samples with no player in them. Agreement is a reason to review, not proof, since a modified client can send anything.",
           ),
       )
       .add(

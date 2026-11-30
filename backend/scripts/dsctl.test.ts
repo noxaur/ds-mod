@@ -6,7 +6,7 @@ import { gzipSync } from "node:zlib";
 import { Effect } from "effect";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 
-import { advance, spec, testApp, testClock, truncatedGzip } from "../test/harness.ts";
+import { advance, candidate, spec, testApp, testClock, truncatedGzip } from "../test/harness.ts";
 import { dsctl } from "./dsctl.ts";
 
 const clock = await testClock("2026-11-15T12:00:00Z");
@@ -131,6 +131,38 @@ test("unknowns lists the most seen first, one line each", async () => {
   await report("common");
   await report("common");
   expect(await lines("unknowns")).toEqual(['2x  chat  "common"  "common\\nmore"', '1x  chat  "rare"  "rare\\nmore"']);
+});
+
+test("candidates lists the most players first, one line a reviewer can read, and --json gives the entry to merge", async () => {
+  const { lines, call } = backend();
+  const propose = async (player: string, ...sent: unknown[]) => {
+    await advance(clock, 1000);
+    return call(player, "POST", "/v1/contrib/candidates", { modVersion: "1.0.0", candidates: sent });
+  };
+  const golden = candidate("Golden Eye", {
+    proposed: { drops: ["RARE"] },
+    reason: "catalog/items.json has this item without the drop tier RARE.",
+    context: {},
+  });
+  const held = candidate("Zealot Hat");
+  await propose("ann", golden);
+  await propose("ann", {
+    ...held,
+    evidence: { ...held.evidence, inventory: { id: "zealot_hat", rarity: "LEGENDARY", type: "HELMET" } },
+  });
+  await propose("bob", held);
+  const out = await lines("candidates");
+  expect(out).toHaveLength(2);
+  expect(out[0]).toMatch(
+    /^2 players {2}catalog\/items\.json {2}"Zealot Hat" {2}add \{"drops":\["RARE"\]\} {2}This item is not in catalog\/items\.json\. {2}drop line "RARE DROP! \(Zealot Hat\) \(✯ 90%\)" {2}in The End, Dragon's Nest {2}inventory showed \{"id":"zealot_hat","rarity":"LEGENDARY","type":"HELMET"\} {2}mod 1\.0\.0, \S+ to \S+$/u,
+  );
+  expect(out[1]).toMatch(
+    /^1 player {2}catalog\/items\.json {2}"Golden Eye" {2}add \{"drops":\["RARE"\]\} {2}catalog\/items\.json has this item without the drop tier RARE\. {2}drop line/u,
+  );
+  const [json = ""] = await lines("candidates", "--json", "--limit", "1");
+  expect(JSON.parse(json)).toMatchObject([
+    { key: "Zealot Hat", players: 2, entry: { "Zealot Hat": { drops: ["RARE"] } } },
+  ]);
 });
 
 test("a run that cannot be read is named as a problem, and the others are still written", async () => {

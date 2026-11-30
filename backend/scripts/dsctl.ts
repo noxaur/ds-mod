@@ -8,6 +8,7 @@ import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 
 import { Api } from "../src/api.ts";
+import type { CandidateReport } from "../src/candidates/model.ts";
 import { RequestSpec } from "../src/contrib/model.ts";
 
 const USAGE = `dsctl asks players for captures and reads them back.
@@ -21,6 +22,10 @@ const USAGE = `dsctl asks players for captures and reads them back.
       Writes each run as <directory>/<brief name>-<request id>-<letter>.jsonl, ready for cutFixture, and prints each
       path. A run that cannot be read is named on stderr, and dsctl exits 1 after writing the others.
   dsctl unknowns [--json]    What the mod saw and had no handling for, most seen first.
+  dsctl candidates [--json] [--limit 500]
+      What players proposed for the catalog, most players first: the catalog file, the key and the fields to add, why,
+      and the latest line it was read from. With --json, each also has "entry", the key and its fields as the catalog
+      file writes them, to paste or merge into catalog/<catalog>.json.
 
 DRAGEN_BACKEND is the backend's address (http://127.0.0.1:16385 by default) and DRAGEN_ADMIN_TOKEN its admin token.
 Without --json, each line is one item. A failure goes to stderr with exit code 1.`;
@@ -50,6 +55,25 @@ const slug = (name: string) =>
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-|-$/g, "") || "brief";
 
+const plural = (count: number, word: string) => `${String(count)} ${word}${count === 1 ? "" : "s"}`;
+
+// @keep One line a reviewer reads without the code: who agreed, what to add where, why, and what it was read from.
+const describe = (candidate: CandidateReport) => {
+  const latest = candidate.samples.at(-1);
+  const inventory = candidate.samples.findLast((sample) => sample.evidence.inventory !== undefined)?.evidence.inventory;
+  const where = [latest?.context.area, latest?.context.place].filter((part) => part !== undefined).join(", ");
+  return [
+    `${plural(candidate.players, "player")}  catalog/${candidate.catalog}.json  ${JSON.stringify(candidate.key)}  add ${JSON.stringify(candidate.proposed)}`,
+    latest?.reason,
+    latest === undefined ? undefined : `${latest.evidence.source} line ${JSON.stringify(latest.evidence.line.text)}`,
+    where === "" ? undefined : `in ${where}`,
+    inventory === undefined ? undefined : `inventory showed ${JSON.stringify(inventory)}`,
+    `mod ${candidate.modVersions.join(", ")}, ${candidate.firstSeen} to ${candidate.lastSeen}`,
+  ]
+    .filter((part) => part !== undefined)
+    .join("  ");
+};
+
 export const dsctl = (args: readonly string[], target: Target) =>
   Effect.gen(function* () {
     const { positionals, values } = yield* Effect.try({
@@ -62,6 +86,7 @@ export const dsctl = (args: readonly string[], target: Target) =>
             wanted: { type: "string", default: "3" },
             timeout: { type: "string", default: "600" },
             json: { type: "boolean", default: false },
+            limit: { type: "string" },
           },
         }),
       catch: (cause) => new Failed({ message: `${String(cause)}\n\n${USAGE}` }),
@@ -155,6 +180,19 @@ export const dsctl = (args: readonly string[], target: Target) =>
               (unknown) =>
                 `${String(unknown.count)}x  ${unknown.kind}  ${JSON.stringify(unknown.signature)}  ${JSON.stringify(unknown.sample)}`,
             ),
+      );
+    }
+    if (command === "candidates" && first === undefined) {
+      const limit = values.limit === undefined ? {} : { limit: Number(values.limit) };
+      const candidates = yield* client.admin.candidates({ query: limit });
+      return printed(
+        values.json
+          ? [
+              JSON.stringify(
+                candidates.map((candidate) => ({ ...candidate, entry: { [candidate.key]: candidate.proposed } })),
+              ),
+            ]
+          : candidates.map(describe),
       );
     }
     return yield* new Failed({ message: USAGE });

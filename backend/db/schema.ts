@@ -75,3 +75,34 @@ export const itemSamples = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.entry, table.userId] })],
 );
+
+// @keep One row per player and proposal, so a player counts once however often they send it.
+export const candidates = sqliteTable(
+  "catalog_candidates",
+  {
+    catalog: text("catalog").notNull(),
+    key: text("key").notNull(),
+    proposed: text("proposed").notNull(),
+    userId: text("user_id").notNull(),
+    modVersion: text("mod_version").notNull(),
+    firstSeen: text("first_seen").notNull(),
+    lastSeen: text("last_seen").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.catalog, table.key, table.proposed, table.userId] }),
+    index("catalog_candidates_by_user").on(table.userId),
+  ],
+);
+
+// @keep The reviewer's view of a sample leaves the user out.
+export const candidateSamples = sqliteTable(
+  "catalog_candidate_samples",
+  {
+    catalog: text("catalog").notNull(),
+    key: text("key").notNull(),
+    proposed: text("proposed").notNull(),
+    userId: text("user_id").notNull(),
+    sample: text("sample", { mode: "json" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.catalog, table.key, table.proposed, table.userId] })],
+);

@@ -46,6 +46,10 @@ The build copies the catalog into the jar, so the mod knows it offline and with 
 
 The game reads the catalog on its background worker and takes the result on the next tick, so loading and checking never cost a frame. Until then, or when a file can't be read, the catalog is empty. An entry the reader can't read is skipped alone and reads as not known, and each failure is recorded with the mod's other failures. Dropping the whole catalog for one bad entry was rejected, because one mistake would hide every item, and crashing because it would stop the game.
 
+## The catalog grows from candidates a person reviews
+
+Players with Report Game Data on propose what the catalog lacks, and a person adds the entry after reading the evidence, as from any reviewed report. Agreement between players orders the review and proves nothing. A catalog fetched from the backend was rejected, because the jar's copy is what every release must read, and an automatic change from reports was rejected, because any client can invent one. Who finds the fact and who sends it are kept apart, so when drops move into the game API, the API finds the drop and the mod only proposes it.
+
 ## The catalog stays out of the game API for now
 
 The catalog lives in the mod's pure logic rather than in the game API, because nothing the API exposes reads it yet, and a public name is a promise the API must keep. When drops move into the API, the catalog moves behind them.

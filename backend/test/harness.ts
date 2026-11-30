@@ -7,12 +7,13 @@ import { TestClock } from "effect/testing";
 
 import { type Caller, MAX_CAPTURE } from "../src/api.ts";
 import { makeApp, type Services } from "../src/app.ts";
+import type { CatalogCandidate } from "../src/candidates/model.ts";
 import type { RequestSpec } from "../src/contrib/model.ts";
 import type { HasJoined } from "../src/identity/minecraft.ts";
 import { signInOptions } from "../src/identity/options.ts";
 import type { ItemSighting } from "../src/items/model.ts";
 import type { Limiter } from "../src/limiter.ts";
-import { contribStore, itemStore, limiter, profileStore } from "../routes/_store.ts";
+import { candidateStore, contribStore, itemStore, limiter, profileStore } from "../routes/_store.ts";
 import { localCloudflare } from "./cloudflare.ts";
 
 const BACKEND = "http://backend";
@@ -36,6 +37,7 @@ export const unlimited: Limiter = { allow: () => Effect.succeed(true) };
 export const testApp = (overrides: Partial<Services> = {}, callerOf = cookieCaller) => {
   const services: Services = {
     contrib: contribStore,
+    candidates: candidateStore,
     items: itemStore,
     // @keep cache.ts keeps the parsed catalog per store object, so each app has its own, as each Worker isolate does.
     profiles: { ...profileStore },
@@ -107,6 +109,31 @@ export const sighting = (entry: string, extra: Partial<ItemSighting> = {}): Item
   lore: [],
   glint: true,
   data: {},
+  ...extra,
+});
+
+/** @keep As the mod sends a drop the catalog lacks, from the rare-drop-alert fixture's line with another item in it. */
+export const candidate = (key: string, extra: Partial<CatalogCandidate> = {}): CatalogCandidate => ({
+  catalog: "items",
+  key,
+  proposed: { drops: ["RARE"] },
+  reason: "This item is not in catalog/items.json.",
+  evidence: {
+    source: "drop",
+    line: {
+      text: `RARE DROP! (${key}) (✯ 90%)`,
+      spans: [
+        { text: "RARE DROP! ", color: "#FFAA00", bold: true },
+        { text: "(", color: "#AAAAAA" },
+        { text: key, color: "#AA00AA" },
+        { text: ") (", color: "#AAAAAA" },
+        { text: "✯ 90%", color: "#55FFFF" },
+        { text: ")", color: "#AAAAAA" },
+      ],
+    },
+    read: { tier: "RARE", item: key },
+  },
+  context: { area: "The End", place: "Dragon's Nest" },
   ...extra,
 });
 
