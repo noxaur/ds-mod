@@ -290,7 +290,7 @@ private class Search(
         }
         val past = filter.seconds?.let { lastMillis / 1000.0 > it.endInclusive } == true ||
             filter.ticks?.let { range -> lastTick?.let { it > range.endInclusive } } == true
-        if (problem != null && !past) uncovered += "The archive $problem."
+        if (problem != null && !past) uncovered += "The archive is incomplete: $problem."
     }
 
     private fun settle(gap: OpenGap) {
