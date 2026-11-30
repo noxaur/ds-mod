@@ -41,7 +41,6 @@ test("two players who saw the same drop are one proposal with two players, and s
   ]);
   expect(found[0]?.samples).toHaveLength(2);
   expect(found[0]?.samples[0]).toEqual({
-    reason: "This item is not in catalog/items.json.",
     evidence: candidate("Zealot Hat").evidence,
     context: { area: "The End", place: "Dragon's Nest" },
     modVersion: "1.0.0",
@@ -85,7 +84,17 @@ test("a candidate past any bound, or with a field nobody named, is refused", asy
   ).toBe(400);
   expect(await status({ proposed: { drops: Array.from({ length: 17 }, () => "RARE") } })).toBe(400);
   expect(await status({ proposed: { "drops!": ["RARE"] } })).toBe(400);
-  expect(await status({ reason: "x".repeat(257) })).toBe(400);
+  expect(await status({ reason: "This item is not in catalog/items.json." }), "the reviewer's tools say why").toBe(400);
+  const line = (extra: object) => status({ evidence: { ...evidence, line: { ...evidence.line, ...extra } } });
+  expect(await line({ trimmed: true })).toBe(204);
+  expect(await line({ trimmed: false }), "trimmed is only ever said when it is so").toBe(400);
+  expect(await line({ spans: [{ text: "x", font: `minecraft:${"a".repeat(118)}` }] })).toBe(204);
+  expect(await line({ spans: [{ text: "x", font: `minecraft:${"a".repeat(119)}` }] }), "a font is bounded").toBe(400);
+  const held = (inventory: object) => status({ evidence: { ...evidence, inventory } });
+  expect(await held({ id: "zealot_hat", rarity: "LEGENDARY", type: "HELMET" })).toBe(204);
+  expect(await held({ id: "Steve's hat" }), "an id has the server's shape").toBe(400);
+  expect(await held({ id: "zealot_hat", rarity: "legendary" }), "a rarity is the server's upper-case word").toBe(400);
+  expect(await held({ rarity: "LEGENDARY" }), "inventory facts come with the item's id").toBe(400);
   expect(await status({ evidence: { ...evidence, line: { ...evidence.line, text: "x".repeat(4097) } } })).toBe(400);
   expect(
     await status({ evidence: { ...evidence, line: { ...evidence.line, spans: [{ text: "x".repeat(1025) }] } } }),
@@ -100,10 +109,7 @@ test("a candidate past any bound, or with a field nobody named, is refused", asy
       Array.from({ length: 51 }, (_, index) => candidate(`item${String(index)}`)),
     ),
   ).toBe(400);
-  expect(
-    (await list()).map(({ key }) => key),
-    "a tie goes to the latest seen",
-  ).toEqual(["x".repeat(128), "Zealot Hat"]);
+  expect((await list()).map(({ key }) => key)).toEqual(["Zealot Hat", "x".repeat(128)]);
 });
 
 const largest = (index: number) => {
@@ -154,4 +160,34 @@ test("the admin listing is only for the agent, and takes a limit", async () => {
   expect((await list("?limit=1")).map(({ key }) => key)).toEqual(["b"]);
   expect((await call("ann", "GET", "/v1/admin/candidates")).status).toBe(401);
   expect((await call("agent", "GET", "/v1/admin/candidates?limit=501")).status).toBe(400);
+});
+
+test("a resolved proposal leaves the listing, stays out while players still send it, and comes back when reopened", async () => {
+  const { call, send, list } = backend();
+  await send("ann", [candidate("Zealot Hat"), candidate("Ender Stone")]);
+  const [zealot] = await list("?limit=1");
+  const id = zealot?.id ?? "";
+  expect(id).toMatch(/^[0-9a-f]{16}$/u);
+  expect((await call("agent", "POST", `/v1/admin/candidates/${id}/resolve`, { verdict: "rejected" })).status).toBe(204);
+  expect((await call("agent", "POST", "/v1/admin/candidates/nothing/resolve", { verdict: "added" })).status).toBe(404);
+  expect((await call("agent", "POST", `/v1/admin/candidates/${id}/resolve`, { verdict: "maybe" })).status).toBe(400);
+  await send("bob", [candidate("Zealot Hat")]);
+  expect((await list()).map(({ key }) => key)).toEqual(["Ender Stone"]);
+  expect((await call("agent", "GET", "/v1/admin/candidates/resolved")).value).toMatchObject([
+    { id, key: "Zealot Hat", proposed: { drops: ["RARE"] }, verdict: "rejected" },
+  ]);
+  expect((await call("ann", "POST", `/v1/admin/candidates/${id}/reopen`)).status).toBe(401);
+  expect((await call("agent", "POST", `/v1/admin/candidates/${id}/reopen`)).status).toBe(204);
+  expect((await call("agent", "POST", `/v1/admin/candidates/${id}/reopen`)).status).toBe(404);
+  await send("bob", [candidate("Zealot Hat")]);
+  expect((await list()).map(({ key }) => key).toSorted()).toEqual(["Ender Stone", "Zealot Hat"]);
+});
+
+test("a report nobody repeats for 90 days leaves the listing", async () => {
+  const { send, list } = backend();
+  await send("ann", [candidate("Zealot Hat")]);
+  await advance(clock, 89 * 24 * 60 * 60 * 1000);
+  expect(await list()).toHaveLength(1);
+  await advance(clock, 2 * 24 * 60 * 60 * 1000);
+  expect(await list()).toEqual([]);
 });

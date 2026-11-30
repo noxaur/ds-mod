@@ -52,7 +52,7 @@ object Contribute {
     fun bind(game: Game, reportGameData: ReportGameData) {
         this.game = game
         this.reportGameData = reportGameData
-        candidates = Candidates(game, names)
+        candidates = Candidates(game, names, reportGameData.feature.session { HashMap() })
         reportGameData.candidates = candidates
     }
     private val sights = InventorySights(items)

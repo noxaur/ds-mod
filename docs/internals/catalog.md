@@ -48,7 +48,7 @@ The game reads the catalog on its background worker and takes the result on the 
 
 ## The catalog grows from candidates a person reviews
 
-Players with Report Game Data on propose what the catalog lacks, and a person adds the entry after reading the evidence, as from any reviewed report. Agreement between players orders the review and proves nothing. A catalog fetched from the backend was rejected, because the jar's copy is what every release must read, and an automatic change from reports was rejected, because any client can invent one. Who finds the fact and who sends it are kept apart, so when drops move into the game API, the API finds the drop and the mod only proposes it.
+Players with Report Game Data on propose what the catalog lacks, and a person adds the entry after reading the evidence, as from any reviewed report, then marks the proposal resolved. Agreement between players orders the review and proves nothing. A catalog fetched from the backend was rejected, because the jar's copy is what every release must read, and an automatic change from reports was rejected, because any client can invent one. Who finds the fact and who sends it are kept apart, so when drops move into the game API, the API finds the drop and the mod only proposes it.
 
 ## The catalog stays out of the game API for now
 

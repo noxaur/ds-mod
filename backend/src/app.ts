@@ -88,6 +88,9 @@ const AdminLive = HttpApiBuilder.group(Api, "admin", (handlers) =>
     .handle("capture", ({ params }) => Contrib.captureOf(params.id))
     .handle("items", ({ query }) => Items.appearances({ ...query, limit: query.limit ?? Items.MAX_APPEARANCES_PAGE }))
     .handle("candidates", ({ query }) => Candidates.list(query.limit ?? Candidates.MAX_CANDIDATES_PAGE))
+    .handle("resolve", ({ params, payload }) => Candidates.resolve(params.id, payload.verdict))
+    .handle("reopen", ({ params }) => Candidates.reopen(params.id))
+    .handle("resolved", () => Candidates.resolved)
     .handle("unknowns", () => Contrib.unknowns),
 );
 

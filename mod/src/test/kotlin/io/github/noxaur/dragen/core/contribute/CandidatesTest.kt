@@ -9,6 +9,7 @@ import io.github.noxaur.dragen.core.feature.contribute.reportgamedata.ReportGame
 import io.github.noxaur.dragen.core.feature.general.dragen.dragsimonly.DragSimOnly
 import io.github.noxaur.dragen.core.game.Drop
 import io.github.noxaur.dragen.core.game.Item
+import io.github.noxaur.dragen.core.game.LeftServer
 import io.github.noxaur.dragen.core.game.ServerSpan
 import io.github.noxaur.dragen.core.game.Sidebar
 import io.github.noxaur.dragen.core.game.SystemMessage
@@ -24,6 +25,7 @@ import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CandidatesTest {
@@ -43,17 +45,17 @@ class CandidatesTest {
 
     private class Run(
         catalog: () -> Catalog = Catalog::bundled,
-        dragSim: Boolean = true,
+        var dragSim: Boolean = true,
         report: Boolean = true,
         dragSimOnly: Boolean = true,
-        tab: Set<String> = emptySet(),
+        var tab: Set<String> = emptySet(),
         worker: Executor = Executor(Runnable::run),
     ) {
         val config = DragenConfig()
         val reportGameData = ReportGameData(config).also { it.feature.enabled = report }
         private val only = DragSimOnly(config).also { it.feature.enabled = dragSimOnly }
         val game = Game(listOf(reportGameData.feature, only.feature), worker = worker, readCatalog = catalog, connected = { dragSim })
-        val candidates = Candidates(game) { tab }.also { reportGameData.candidates = it }
+        val candidates = Candidates(game, { tab }, reportGameData.feature.session { HashMap() }).also { reportGameData.candidates = it }
         var now = 0L
 
         fun tick() = game.tick(++now)
@@ -63,10 +65,25 @@ class CandidatesTest {
             tick()
         }
 
+        fun hold(name: String, data: String) {
+            val item = Item("minecraft:player_head", 1, text(name), data = Json.parseToJsonElement(data) as JsonObject)
+            ItemSightings(candidates::hold) { emptySet() }.see(item)
+        }
+
         fun sent(): List<Candidate> = candidates.ready(candidates.batch.take())
     }
 
     private fun loaded() = Run().also { it.tick() }
+
+    /** @keep The worker runs only what a test lets it, after the catalog it read first. */
+    private fun onQueuedWorker(queued: MutableList<Runnable>) = Run(worker = Executor(queued::add)).also {
+        queued.removeFirst().run()
+        it.tick()
+    }
+
+    private val zealotHat = """{"item_data":{"item_id":"zealot_hat","rarity":"LEGENDARY","item_type":"HELMET","uuid":"x"}}"""
+
+    private fun inventory(candidate: Candidate) = (candidate.toJson()["evidence"] as JsonObject)["inventory"]
 
     @Test
     fun `a drop the fixtures recorded is known, so nothing is proposed`() {
@@ -84,7 +101,7 @@ class CandidatesTest {
         val sent = run.sent()
         assertEquals(1, sent.size)
         assertEquals(
-            """{"catalog":"items","key":"Zealot Hat","proposed":{"drops":["RARE"]},"reason":"This item is not in catalog/items.json.",""" +
+            """{"catalog":"items","key":"Zealot Hat","proposed":{"drops":["RARE"]},""" +
                 """"evidence":{"source":"drop","line":{"text":"RARE DROP! (Zealot Hat) (✯ 90%)","spans":[{"text":"RARE DROP! ","color":"#FFAA00","bold":true},""" +
                 """{"text":"(","color":"#AAAAAA"},{"text":"Zealot Hat","color":"#AA00AA"},{"text":") (","color":"#AAAAAA"},{"text":"✯ 90%","color":"#55FFFF"},""" +
                 """{"text":")","color":"#AAAAAA"}]},"read":{"tier":"RARE","item":"Zealot Hat"}},"context":{}}""",
@@ -101,29 +118,98 @@ class CandidatesTest {
         val sent = run.sent().single()
         assertEquals("Golden Eye", sent.proposal.key)
         assertEquals("""{"drops":["RARE"]}""", sent.proposal.fields.toString())
-        assertEquals("catalog/items.json has this item without the drop tier RARE.", sent.proposal.reason)
     }
 
     @Test
     fun `a pet is proposed under its catalog name, and the line keeps its level`() {
         val run = loaded()
-        run.hear(dropLine("RARE", "[Lvl 1] Enderman"))
+        run.hear(SystemMessage(text("RNGESUS DROP! [Lvl 7] Zealot Pet")))
         val json = run.sent().single().toJson()
-        assertEquals("Enderman", (json["key"] as JsonPrimitive).content)
-        assertEquals("""{"tier":"RARE","item":"[Lvl 1] Enderman"}""", (json["evidence"] as JsonObject)["read"].toString())
+        assertEquals("Zealot Pet", (json["key"] as JsonPrimitive).content)
+        assertEquals("""{"tier":"RNGESUS","item":"[Lvl 7] Zealot Pet"}""", (json["evidence"] as JsonObject)["read"].toString())
     }
 
     @Test
-    fun `the area, the place and the item the inventory showed under that name go with it`() {
+    fun `a name nobody told the redactor about is never sent, because only what the grammar read goes`() {
+        val run = loaded()
+        run.hear(dropLine("RARE", "Zealot Hat", "Steve's luck"))
+        val json = run.sent().single().toJson()
+        assertEquals(
+            """{"catalog":"items","key":"Zealot Hat","proposed":{"drops":["RARE"]},""" +
+                """"evidence":{"source":"drop","line":{"text":"RARE DROP! (Zealot Hat)","spans":[{"text":"RARE DROP! ","color":"#FFAA00","bold":true},""" +
+                """{"text":"(","color":"#AAAAAA"},{"text":"Zealot Hat","color":"#AA00AA"},{"text":")","color":"#AAAAAA"}],"trimmed":true},""" +
+                """"read":{"tier":"RARE","item":"Zealot Hat"}},"context":{}}""",
+            json.toString(),
+        )
+    }
+
+    @Test
+    fun `typed text after the item is trimmed, and a line whose item reads as typed or names a player is not sent`() {
+        val run = Run(tab = setOf("Steve")).also { it.tick() }
+        run.hear(dropLine("RARE", "Zealot Hat", "Ann: meet me at spawn"))
+        val trimmed = run.sent().single().toJson().toString()
+        assertFalse(listOf("Ann", "spawn").any(trimmed::contains), trimmed)
+
+        run.hear(chat("RARE DROP! Ann: my secret"))
+        run.hear(dropLine("RARE", "Steve Hat"))
+        assertEquals(emptyList(), run.sent())
+    }
+
+    @Test
+    fun `a line refused once is proposed when it is seen clean later`() {
+        val run = Run(tab = setOf("Steve")).also { it.tick() }
+        run.hear(dropLine("RARE", "Steve Hat"))
+        assertEquals(emptyList(), run.sent())
+        run.tab = emptySet()
+        run.hear(dropLine("RARE", "Steve Hat"))
+        assertEquals("Steve Hat", run.sent().single().proposal.key)
+    }
+
+    @Test
+    fun `an area or place goes only when it is one the mod knows the server by`() {
         val run = loaded()
         run.game.post(1, TabList(lines("Area: The End")))
-        run.game.post(2, Sidebar(text("DragSim"), lines("⏣ Dragon's Nest")))
+        run.game.post(2, Sidebar(text("DragSim"), lines("⏣ Steve's Island")))
         run.hear(dropLine("RARE", "Zealot Hat"))
-        val data = Json.parseToJsonElement("""{"item_data":{"item_id":"zealot_hat","rarity":"LEGENDARY","item_type":"HELMET","uuid":"x"}}""") as JsonObject
-        ItemSightings(run.candidates::hold) { emptySet() }.see(Item("minecraft:player_head", 1, text("Zealot Hat"), data = data))
-        val json = run.sent().single().toJson()
-        assertEquals("""{"area":"The End","place":"Dragon's Nest"}""", json["context"].toString())
-        assertEquals("""{"id":"zealot_hat","rarity":"LEGENDARY","type":"HELMET"}""", (json["evidence"] as JsonObject)["inventory"].toString())
+        assertEquals("""{"area":"The End"}""", run.sent().single().toJson()["context"].toString())
+
+        run.game.post(3, TabList(lines("Area: Steve's Realm")))
+        run.game.post(4, Sidebar(text("DragSim"), lines("⏣ Void Sepulture")))
+        run.hear(dropLine("RARE", "Ember Rod"))
+        assertEquals("""{"place":"Void Sepulture"}""", run.sent().single().toJson()["context"].toString())
+
+        run.game.post(5, TabList(lines("Area: Steve's Realm")))
+        run.game.post(6, Sidebar(text("DragSim"), lines("⏣ The Catacombs (F7)")))
+        run.hear(dropLine("RARE", "Bonzo Mask"))
+        assertEquals("""{"place":"The Catacombs (F7)"}""", run.sent().single().toJson()["context"].toString())
+    }
+
+    @Test
+    fun `the item the inventory showed under that name goes with it, when its fields have the server's shape`() {
+        val run = loaded()
+        run.hear(dropLine("RARE", "Zealot Hat"), dropLine("RARE", "Odd Hat"), dropLine("RARE", "Plain Hat"))
+        run.hold("Zealot Hat", zealotHat)
+        run.hold("Odd Hat", """{"item_data":{"item_id":"Steve's hat","rarity":"LEGENDARY"}}""")
+        run.hold("Plain Hat", """{"item_data":{"item_id":"plain_hat","rarity":"legendary §c","item_type":"HELMET"}}""")
+        val byKey = run.sent().associateBy { it.proposal.key }
+        assertEquals("""{"id":"zealot_hat","rarity":"LEGENDARY","type":"HELMET"}""", inventory(byKey.getValue("Zealot Hat")).toString())
+        assertNull(inventory(byKey.getValue("Odd Hat")))
+        assertEquals("""{"id":"plain_hat","type":"HELMET"}""", inventory(byKey.getValue("Plain Hat")).toString())
+    }
+
+    @Test
+    fun `an item held on another server, or before the player left, is not taken for a drop on dragsim co`() {
+        val run = Run(dragSim = false, dragSimOnly = false).also { it.tick() }
+        run.hold("Zealot Hat", zealotHat)
+        run.dragSim = true
+        run.hear(dropLine("RARE", "Zealot Hat"))
+        assertNull(inventory(run.sent().single()))
+
+        val left = loaded()
+        left.hold("Zealot Hat", zealotHat)
+        left.game.post(++left.now, LeftServer)
+        left.hear(dropLine("RARE", "Zealot Hat"))
+        assertNull(inventory(left.sent().single()))
     }
 
     @Test
@@ -150,29 +236,9 @@ class CandidatesTest {
     }
 
     @Test
-    fun `a player's name in the line is an alias in what is sent`() {
-        val run = Run(tab = setOf("Steve")).also { it.tick() }
-        run.hear(dropLine("RARE", "Zealot Hat", "Steve's luck"))
-        val line = run.sent().single().line
-        assertEquals("RARE DROP! (Zealot Hat) (Player1's luck)", line.plain)
-        assertEquals(6, line.spans.size, "the styling is kept")
-    }
-
-    @Test
-    fun `a line with typed text, or one whose item the redactor would change, is not sent`() {
-        val run = Run(tab = setOf("Steve")).also { it.tick() }
-        run.hear(dropLine("RARE", "Zealot Hat", "Ann: meet me at spawn"))
-        run.hear(chat("RARE DROP! Ann: my secret"))
-        run.hear(dropLine("RARE", "Steve Hat"))
-        assertEquals(emptyList(), run.sent())
-    }
-
-    @Test
     fun `the client thread only decides, and the line is redacted on the worker`() {
         val queued = ArrayList<Runnable>()
-        val run = Run(worker = Executor(queued::add))
-        queued.removeFirst().run()
-        run.tick()
+        val run = onQueuedWorker(queued)
         assertTrue(run.game.catalogLoaded)
 
         run.hear(dropLine("RARE", "Zealot Hat"))
@@ -181,5 +247,31 @@ class CandidatesTest {
         queued.removeFirst().run()
         run.tick()
         assertEquals(1, run.sent().size)
+    }
+
+    @Test
+    fun `many candidates finishing on the worker at once never fill a batch past what one request carries`() {
+        val queued = ArrayList<Runnable>()
+        val run = onQueuedWorker(queued)
+
+        val items = (1..80).map { "Item $it" }
+        run.hear(*items.map { dropLine("RARE", it) }.toTypedArray())
+        queued.forEach(Runnable::run)
+        queued.clear()
+        run.tick()
+        val first = run.sent()
+        assertEquals(Batch.MAX_BATCH, first.size)
+
+        run.hear(*items.map { dropLine("RARE", it) }.toTypedArray())
+        queued.forEach(Runnable::run)
+        run.tick()
+        assertEquals((items - first.map { it.proposal.key }.toSet()).toSet(), run.sent().map { it.proposal.key }.toSet())
+    }
+
+    @Test
+    fun `a batch takes no more than one request carries, whoever adds to it`() {
+        val batch = Batch<Int> { it }
+        repeat(Batch.MAX_BATCH + 10) { batch.add(it) }
+        assertEquals(Batch.MAX_BATCH, batch.take().size)
     }
 }

@@ -17,10 +17,17 @@ class Batch<T : Any>(private val key: (T) -> Any) {
         return seen.add(looked)
     }
 
-    fun add(thing: T) {
+    val size get() = pending.size
+
+    fun holds(key: Any) = key in sent || key in sending || key in pending
+
+    /** @keep A batch never holds more than one request may carry, since the backend refuses an oversized one for good and
+     * all of it would be lost. */
+    fun add(thing: T): Boolean {
         val k = key(thing)
-        if (k in sent || k in sending || k in pending) return
+        if (holds(k) || full) return false
         pending[k] = thing
+        return true
     }
 
     val waiting get() = pending.isNotEmpty()

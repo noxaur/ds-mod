@@ -117,7 +117,6 @@ export const candidate = (key: string, extra: Partial<CatalogCandidate> = {}): C
   catalog: "items",
   key,
   proposed: { drops: ["RARE"] },
-  reason: "This item is not in catalog/items.json.",
   evidence: {
     source: "drop",
     line: {

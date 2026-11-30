@@ -83,7 +83,7 @@ data class ItemSighting(
 
 data class Held(val id: String, val rarity: String?, val type: String?)
 
-data class Candidate(val proposal: Proposal, val line: ServerText, val area: String?, val place: String?, val held: Held? = null)
+data class Candidate(val proposal: Proposal, val line: ServerText, val trimmed: Boolean, val area: String?, val place: String?, val held: Held? = null)
 
 private val json = Json { ignoreUnknownKeys = true }
 
@@ -93,12 +93,18 @@ fun Candidate.toJson() = buildJsonObject {
     put("catalog", proposal.catalog)
     put("key", proposal.key)
     put("proposed", proposal.fields)
-    put("reason", proposal.reason)
     put(
         "evidence",
         buildJsonObject {
             put("source", proposal.source)
-            put("line", buildJsonObject { put("text", line.plain); put("spans", line.toJson()) })
+            put(
+                "line",
+                buildJsonObject {
+                    put("text", line.plain)
+                    put("spans", line.toJson())
+                    if (trimmed) put("trimmed", true)
+                },
+            )
             put("read", buildJsonObject { proposal.read.forEach { (key, value) -> put(key, value) } })
             held?.let { held ->
                 put("inventory", buildJsonObject { put("id", held.id); held.rarity?.let { put("rarity", it) }; held.type?.let { put("type", it) } })

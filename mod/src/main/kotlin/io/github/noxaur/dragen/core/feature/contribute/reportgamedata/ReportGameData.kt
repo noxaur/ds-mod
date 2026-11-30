@@ -21,7 +21,7 @@ class ReportGameData(config: DragenConfig) : HasFeature {
     init {
         feature.line(Drop.head) { text, _ ->
             val drop = Drop.parse(text.plain) ?: return@line
-            candidates?.propose(text, Drop::parse, { it.proposal(drop) }) { work, done -> feature.background(work, done) }
+            candidates?.propose(text, Drop::read, { it.proposal(drop) }) { work, done -> feature.background(work, done) }
         }
     }
 }

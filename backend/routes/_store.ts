@@ -1,10 +1,11 @@
 import { Effect, Option, Schema } from "effect";
-import { and, asc, db, eq, gt, inArray, sql } from "void/db";
+import { and, asc, db, eq, gt, inArray, lt, sql } from "void/db";
 import { kv } from "void/kv";
 import { storage } from "void/storage";
 import { requireRuntimeBinding } from "void/_env";
 
 import {
+  candidateResolutions,
   candidateSamples,
   candidates,
   itemSamples,
@@ -15,7 +16,7 @@ import {
   submissions,
   unknowns,
 } from "../db/schema.ts";
-import { CandidateSample, Proposed } from "../src/candidates/model.ts";
+import { CandidateSample, Proposed, Verdict } from "../src/candidates/model.ts";
 import type { CandidateStore } from "../src/candidates/store.ts";
 import { RecordingRequest, RequestSpec } from "../src/contrib/model.ts";
 import type { Store } from "../src/contrib/store.ts";
@@ -314,119 +315,173 @@ export const itemStore: ItemStore["Service"] = {
     }),
 };
 
+const decodeSamples = Schema.decodeUnknownSync(Schema.Array(Schema.Unknown));
 const decodeSample = Schema.decodeUnknownOption(CandidateSample);
 const decodeProposed = Schema.decodeUnknownSync(Proposed);
 const decodeVersions = Schema.decodeUnknownSync(Schema.Array(Schema.String));
-const same = (a: { catalog: string; key: string; proposed: string }) => (b: typeof a) =>
-  a.catalog === b.catalog && a.key === b.key && a.proposed === b.proposed;
+const decodeVerdict = Schema.decodeUnknownSync(Verdict);
+
+interface ListedRow {
+  readonly id: string;
+  readonly catalog: string;
+  readonly key: string;
+  readonly proposed: string;
+  readonly players: number;
+  readonly firstSeen: string;
+  readonly lastSeen: string;
+  readonly modVersions: string;
+  readonly samples: string;
+}
 
 export const candidateStore: CandidateStore["Service"] = {
   record: (userId, modVersion, proposals, limits) =>
     run(async () => {
-      // @keep The caps are counted inside each insert, so two reports cannot both pass them.
-      const row = ({ catalog, key, proposed, sample }: (typeof proposals)[number]) =>
+      // @keep Expired rows go first, in the same batch, so the caps below count only live ones.
+      const expire = [
+        db.delete(candidateSamples).where(sql`(proposal_id, user_id) IN (
+          SELECT proposal_id, user_id FROM ${candidates} WHERE last_seen < ${limits.expiredBefore}
+        )`),
+        db.delete(candidates).where(lt(candidates.lastSeen, limits.expiredBefore)),
+      ];
+      /** @keep The caps are counted inside each insert, so two reports cannot both pass them, and a resolved proposal
+       * takes no new report. */
+      const row = ({ id, catalog, key, proposed, sample }: (typeof proposals)[number]) =>
         db
           .insert(candidates)
           .select(
             db
               .select({
+                proposalId: sql`${id}`.as("proposal_id"),
+                userId: sql`${userId}`.as("user_id"),
                 catalog: sql`${catalog}`.as("catalog"),
                 key: sql`${key}`.as("key"),
                 proposed: sql`${proposed}`.as("proposed"),
-                userId: sql`${userId}`.as("user_id"),
                 modVersion: sql`${modVersion}`.as("mod_version"),
                 firstSeen: sql`${sample.seen}`.as("first_seen"),
                 lastSeen: sql`${sample.seen}`.as("last_seen"),
               })
               .from(sql`(select 1) as one`).where(sql`
-                EXISTS (
-                  SELECT 1 FROM ${candidates}
-                  WHERE catalog = ${catalog} AND key = ${key} AND proposed = ${proposed} AND user_id = ${userId}
-                )
-                OR (
-                  (SELECT count(*) FROM ${candidates} WHERE user_id = ${userId}) < ${limits.maxPlayerRows}
-                  AND (SELECT count(*) FROM ${candidates}) < ${limits.maxRows}
+                NOT EXISTS (SELECT 1 FROM ${candidateResolutions} WHERE proposal_id = ${id})
+                AND (
+                  EXISTS (SELECT 1 FROM ${candidates} WHERE proposal_id = ${id} AND user_id = ${userId})
+                  OR (
+                    (SELECT count(*) FROM ${candidates} WHERE user_id = ${userId}) < ${limits.maxPlayerRows}
+                    AND (SELECT count(*) FROM ${candidates}) < ${limits.maxRows}
+                  )
                 )
               `),
           )
           .onConflictDoUpdate({
-            target: [candidates.catalog, candidates.key, candidates.proposed, candidates.userId],
+            target: [candidates.proposalId, candidates.userId],
             set: { modVersion: sql`excluded.mod_version`, lastSeen: sql`excluded.last_seen` },
           });
-      const kept = ({ catalog, key, proposed, sample }: (typeof proposals)[number]) =>
+      const kept = ({ id, sample }: (typeof proposals)[number]) =>
         db
           .insert(candidateSamples)
           .select(
             db
               .select({
-                catalog: sql`${catalog}`.as("catalog"),
-                key: sql`${key}`.as("key"),
-                proposed: sql`${proposed}`.as("proposed"),
+                proposalId: sql`${id}`.as("proposal_id"),
                 userId: sql`${userId}`.as("user_id"),
                 sample: sql`${JSON.stringify(sample)}`.as("sample"),
               })
               .from(sql`(select 1) as one`).where(sql`
-                EXISTS (
-                  SELECT 1 FROM ${candidates}
-                  WHERE catalog = ${catalog} AND key = ${key} AND proposed = ${proposed} AND user_id = ${userId}
-                )
-                AND (
-                  SELECT count(*) FROM ${candidateSamples}
-                  WHERE catalog = ${catalog} AND key = ${key} AND proposed = ${proposed}
-                ) < ${limits.maxSamples}
+                EXISTS (SELECT 1 FROM ${candidates} WHERE proposal_id = ${id} AND user_id = ${userId})
+                AND (SELECT count(*) FROM ${candidateSamples} WHERE proposal_id = ${id}) < ${limits.maxSamples}
               `),
           )
           .onConflictDoNothing();
-      await batch(proposals.flatMap((proposal) => [row(proposal), kept(proposal)]));
+      await batch([...expire, ...proposals.flatMap((proposal) => [row(proposal), kept(proposal)])]);
     }),
-  list: (limit) =>
+  /** @keep One statement, so a proposal always comes with the samples of the same moment. It groups every live row, so
+   * its cost grows with the rows, at most the table's cap, and reads samples only for the proposals it returns. */
+  list: (limit, expiredBefore) =>
     run(async () => {
-      const top = db
-        .select({
-          catalog: candidates.catalog,
-          key: candidates.key,
-          proposed: candidates.proposed,
-          players: sql<number>`count(*)`.as("players"),
-          firstSeen: sql<string>`min(${candidates.firstSeen})`.as("first_seen"),
-          lastSeen: sql<string>`max(${candidates.lastSeen})`.as("last_seen"),
-          modVersions: sql<string>`json_group_array(DISTINCT ${candidates.modVersion})`.as("mod_versions"),
-        })
-        .from(candidates)
-        .groupBy(candidates.catalog, candidates.key, candidates.proposed)
-        .orderBy(sql`players DESC`, sql`last_seen DESC`, candidates.catalog, candidates.key, candidates.proposed)
-        .limit(limit)
-        .as("top");
-      const proposals = await db.select().from(top);
-      const samples = await db
-        .select({
-          catalog: candidateSamples.catalog,
-          key: candidateSamples.key,
-          proposed: candidateSamples.proposed,
-          sample: candidateSamples.sample,
-        })
-        .from(candidateSamples)
-        .innerJoin(
-          top,
-          and(
-            eq(candidateSamples.catalog, top.catalog),
-            eq(candidateSamples.key, top.key),
-            eq(candidateSamples.proposed, top.proposed),
-          ),
-        );
-      return proposals.map((tally) => ({
-        catalog: tally.catalog,
-        key: tally.key,
-        proposed: decodeProposed(JSON.parse(tally.proposed)),
-        players: tally.players,
-        firstSeen: tally.firstSeen,
-        lastSeen: tally.lastSeen,
-        modVersions: decodeVersions(JSON.parse(tally.modVersions)).toSorted(),
-        samples: samples
-          .filter(same(tally))
-          .flatMap(({ sample }) => Option.toArray(decodeSample(sample)))
+      const rows = await db.all<ListedRow>(sql`
+        SELECT top.*, (
+          SELECT json_group_array(json(s.sample)) FROM ${candidateSamples} s
+          JOIN ${candidates} c ON c.proposal_id = s.proposal_id AND c.user_id = s.user_id AND c.last_seen >= ${expiredBefore}
+          WHERE s.proposal_id = top.id
+        ) AS samples
+        FROM (
+          SELECT proposal_id AS id, min(catalog) AS catalog, min(key) AS key, min(proposed) AS proposed,
+            count(*) AS players, min(first_seen) AS firstSeen, max(last_seen) AS lastSeen,
+            json_group_array(DISTINCT mod_version) AS modVersions
+          FROM ${candidates} WHERE last_seen >= ${expiredBefore}
+          GROUP BY proposal_id ORDER BY players DESC, lastSeen DESC, id LIMIT ${limit}
+        ) AS top
+        ORDER BY top.players DESC, top.lastSeen DESC, top.id
+      `);
+      return rows.map((row) => ({
+        id: row.id,
+        catalog: row.catalog,
+        key: row.key,
+        proposed: decodeProposed(JSON.parse(row.proposed)),
+        players: row.players,
+        firstSeen: row.firstSeen,
+        lastSeen: row.lastSeen,
+        modVersions: decodeVersions(JSON.parse(row.modVersions)).toSorted(),
+        samples: decodeSamples(JSON.parse(row.samples))
+          .flatMap((sample) => Option.toArray(decodeSample(sample)))
           .toSorted((a, b) => (a.seen < b.seen ? -1 : a.seen > b.seen ? 1 : 0)),
       }));
     }),
+  resolve: (id, verdict, at) =>
+    run(async () => {
+      // @keep One batch: the verdict is kept and the proposal's rows and samples go, freeing their places.
+      await db.batch([
+        db
+          .insert(candidateResolutions)
+          .select(
+            db
+              .select({
+                proposalId: candidates.proposalId,
+                catalog: candidates.catalog,
+                key: candidates.key,
+                proposed: candidates.proposed,
+                verdict: sql`${verdict}`.as("verdict"),
+                resolvedAt: sql`${at}`.as("resolved_at"),
+              })
+              .from(candidates)
+              .where(eq(candidates.proposalId, id))
+              .limit(1),
+          )
+          .onConflictDoNothing(),
+        db.update(candidateResolutions).set({ verdict, resolvedAt: at }).where(eq(candidateResolutions.proposalId, id)),
+        db.delete(candidateSamples).where(eq(candidateSamples.proposalId, id)),
+        db.delete(candidates).where(eq(candidates.proposalId, id)),
+      ]);
+      const found = await db
+        .select({ id: candidateResolutions.proposalId })
+        .from(candidateResolutions)
+        .where(eq(candidateResolutions.proposalId, id));
+      return found.length > 0;
+    }),
+  reopen: (id) =>
+    run(async () => {
+      const gone = await db
+        .delete(candidateResolutions)
+        .where(eq(candidateResolutions.proposalId, id))
+        .returning({ id: candidateResolutions.proposalId });
+      return gone.length > 0;
+    }),
+  resolved: run(() =>
+    db
+      .select()
+      .from(candidateResolutions)
+      .orderBy(asc(candidateResolutions.resolvedAt), asc(candidateResolutions.proposalId)),
+  ).pipe(
+    Effect.map((rows) =>
+      rows.map((row) => ({
+        id: row.proposalId,
+        catalog: row.catalog,
+        key: row.key,
+        proposed: decodeProposed(JSON.parse(row.proposed)),
+        verdict: decodeVerdict(row.verdict),
+        resolvedAt: row.resolvedAt,
+      })),
+    ),
+  ),
 };
 
 const RATE_BINDINGS: Record<Rate, string> = {

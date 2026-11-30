@@ -10,7 +10,7 @@ import {
   OpenApi,
 } from "effect/http-api";
 
-import { CandidateReport, CatalogCandidate } from "./candidates/model.ts";
+import { CandidateReport, CatalogCandidate, Resolution, Verdict } from "./candidates/model.ts";
 import { Offer, RecordingRequest, RequestReport, RequestSpec, Sighting, Unknown } from "./contrib/model.ts";
 import { ItemAppearances, ItemSighting } from "./items/model.ts";
 import type { Rate } from "./limiter.ts";
@@ -239,11 +239,34 @@ export const Api = HttpApi.make("dragen")
           },
           success: Schema.Array(CandidateReport),
         })
-          .annotate(OpenApi.Summary, "What players proposed for the catalog, most players first.")
+          .annotate(OpenApi.Summary, "What players proposed for the catalog and nobody resolved, most players first.")
           .annotate(
             OpenApi.Description,
-            "Up to `limit` proposals (500 at most, and by default), each with how many distinct players sent it, when, from which mod versions, and a few samples with no player in them. Agreement is a reason to review, not proof, since a modified client can send anything.",
+            "Up to `limit` proposals (500 at most, and by default), each with how many distinct players sent it in the last 90 days, when, from which mod versions, and up to five samples with no player in them. A player's report not repeated for 90 days expires. Agreement is a reason to review, not proof, since a modified client can send anything.",
           ),
+      )
+      .add(
+        HttpApiEndpoint.post("resolve", "/v1/admin/candidates/:id/resolve", {
+          params: id,
+          payload: Schema.Struct({ verdict: Verdict }),
+          error: HttpApiError.NotFound,
+        })
+          .annotate(OpenApi.Summary, "Takes a proposal out of the queue, as added to the catalog or rejected.")
+          .annotate(
+            OpenApi.Description,
+            "Its reports and samples are deleted, and the verdict is kept so later reports of the same proposal are not counted until it is reopened.",
+          ),
+      )
+      .add(
+        HttpApiEndpoint.post("reopen", "/v1/admin/candidates/:id/reopen", {
+          params: id,
+          error: HttpApiError.NotFound,
+        }).annotate(OpenApi.Summary, "Forgets a proposal's verdict, so players' reports of it count again."),
+      )
+      .add(
+        HttpApiEndpoint.get("resolved", "/v1/admin/candidates/resolved", {
+          success: Schema.Array(Resolution),
+        }).annotate(OpenApi.Summary, "Every resolved proposal with its verdict, oldest first."),
       )
       .add(
         HttpApiEndpoint.get("unknowns", "/v1/admin/unknowns", { success: Schema.Array(Unknown) }).annotate(
