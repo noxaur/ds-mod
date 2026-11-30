@@ -302,8 +302,9 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
             return
         }
         if (known.projectile == null) {
-            val dragon = dragons.values.minByOrNull { (it.position - known.at).length } ?: return
             val velocity = entity.position - known.at
+            if (velocity == Vec3.ZERO) return
+            val dragon = dragons.values.minByOrNull { (it.position - known.at).length } ?: return
             if (!read(dragon, Signal.Thrown(entity.type, entity.id, known.at, velocity))) return
             known.projectile = dragon.projectiles.lastOrNull()
         }
