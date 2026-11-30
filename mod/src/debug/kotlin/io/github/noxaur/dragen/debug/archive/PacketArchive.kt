@@ -20,7 +20,7 @@ import kotlin.io.path.fileSize
 
 /** @keep The game calls these in its order: frame and decoded on the Netty thread, then scheduled there, then handling, handled and tick on the client thread. */
 class ArchiveSession(val writer: ArchiveWriter) {
-    private val dispatch = Dispatch()
+    private val dispatch = Dispatch(lost = writer::lostNote)
     private var decoded: Any? = null
     private var netty: Thread? = null
     private var kept = false

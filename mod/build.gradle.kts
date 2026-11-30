@@ -92,13 +92,14 @@ loom {
     runs.named("client") { setSource(debug) }
 }
 
+val acceptEula = true
 fabricApi {
     configureTests {
         createSourceSet = true
         modId = "dragen_gametest"
         enableGameTests = false
         enableClientGameTests = true
-        eula = true
+        eula = acceptEula
     }
 }
 sourceSets.named("gametest") {
@@ -285,11 +286,17 @@ val gametestJar = tasks.register<Jar>("gametestJar") {
     destinationDirectory = layout.buildDirectory.dir("devlibs")
     from(sourceSets["gametest"].output)
 }
+val prodClientGameTestDir = layout.buildDirectory.dir("run/prodClientGameTest")
 val cleanProdClientGameTest = tasks.register<Delete>("cleanProdClientGameTest") {
-    delete(layout.buildDirectory.dir("run/prodClientGameTest/config"))
+    delete(prodClientGameTestDir.map { it.dir("config") })
+}
+// @keep A dedicated server reads eula.txt from the folder it runs in, and Loom accepts it only in its own run folder, so the production run's is accepted the same way.
+val acceptProdGameTestEula = tasks.register<net.fabricmc.loom.configuration.fabricapi.FabricApiTesting.AcceptEulaTask>("acceptProdGameTestEula") {
+    eulaFile = prodClientGameTestDir.map { it.file("eula.txt") }
 }
 tasks.register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("runProdClientGameTest") {
     dependsOn(cleanProdClientGameTest)
+    if (acceptEula) dependsOn(acceptProdGameTestEula)
     group = "verification"
     description = "Runs the client game tests against the release and debug jars."
     // @keep Loom would add the release jar beside the debug jar that already holds it, so the mods are listed explicitly.
@@ -299,7 +306,7 @@ tasks.register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("runProdClie
     // @keep Rebuilding an archive's registries binds tags in Minecraft's global registries, so a game test runs the reader in a JVM of its own.
     dependsOn(debug.classesTaskName)
     jvmArgs.add(debug.runtimeClasspath.elements.map { files -> "-Ddragen.reader=" + files.joinToString(File.pathSeparator) { it.asFile.path } })
-    runDir = layout.buildDirectory.dir("run/prodClientGameTest")
+    runDir = prodClientGameTestDir
     useXVFB = providers.environmentVariable("CI").isPresent
 }
 tasks.matching { it.name == "runClientGameTest" || it.name == "runProdClientGameTest" }.configureEach {

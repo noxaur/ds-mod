@@ -42,6 +42,8 @@ import java.nio.file.Path
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.Optional
+import kotlin.io.path.exists
+import kotlin.io.path.name
 import kotlin.system.exitProcess
 
 private val LOGIN = ConnectionProtocol.LOGIN.id()
@@ -184,17 +186,53 @@ private class Entities {
         }
     }
 
-    fun of(packet: Packet<*>): String? {
+    fun id(packet: Packet<*>): Int? {
         val type = packet.javaClass
         val field = generateSequence<Class<*>>(type) { it.superclass }.flatMap { it.declaredFields.asSequence() }
             .firstOrNull { !Modifier.isStatic(it.modifiers) && it.type == Int::class.javaPrimitiveType && (it.name in setOf("entityId", "entity") || it.name == "id" && ENTITY_PACKET.containsMatchIn(type.simpleName)) }
             ?: return null
-        return types[field.apply { isAccessible = true }.getInt(packet)]
+        return field.apply { isAccessible = true }.getInt(packet)
     }
+
+    fun type(id: Int): String? = types[id]
 
     fun forget(packet: Packet<*>) {
         if (packet is ClientboundRemoveEntitiesPacket) packet.entityIds.forEach { types.remove(it) }
     }
+}
+
+/** @keep A part after the first opens mid-session, so an entity search learns the entities alive then from the parts before it, and returns why
+ * it could not learn them all, as when a part is gone or lost frames. */
+private fun earlier(file: Path, part: Int, entities: Entities): String? {
+    val first = firstPart(file, part)
+    for (at in 1 until part) {
+        val path = partFile(first, at)
+        if (!path.exists()) return "part $at of this session, ${path.name}, is gone"
+        ArchiveReader(path).use { reader ->
+            val decoder = FrameDecoder()
+            for (record in reader.records()) {
+                when (record) {
+                    is ArchiveRecord.Phase -> decoder.phase(record.phase)
+                    is ArchiveRecord.Gap -> if (record.frames > 0) return "a gap in part $at dropped ${record.frames} frames"
+                    is ArchiveRecord.Frame -> if (record.phase == PLAY && typeOf(record) !in ENTITY_STATE) {
+                        decoder.skip()
+                    } else {
+                        val packet = try {
+                            decoder.decode(record)
+                        } catch (e: RuntimeException) {
+                            if (record.phase == PLAY) return "frame ${record.seq} in part $at did not decode: ${causes(e)}"
+                            continue
+                        }
+                        entities.see(packet, decoder.json)
+                        entities.forget(packet)
+                    }
+                    else -> {}
+                }
+            }
+            if (!reader.complete) return "part $at ${reader.problem}"
+        }
+    }
+    return null
 }
 
 /** @keep A gap lies between the frames around it, and only once both are read is it known whether it falls in a search's range. */
@@ -203,31 +241,59 @@ private class OpenGap(val text: String, val fromMillis: Long, val fromTick: Int?
     var toTick: Int? = null
 }
 
-/** @keep Notes follow their frames in the order the frames came, so a frame waits only until a note for it or a later frame is read. */
-private class Search(private val filter: ArchiveFilter, private val carried: Int, private val print: (String) -> Unit) {
+/** @keep Frames, and the notes after them, are each written in the order the frames came, so a second pass over the same part reads the notes
+ * beside the frames and joins each frame to its note while it holds one of each, however long the part. A note whose frame is not in the part
+ * belongs to a frame of the part before, which rolled before the client handled it. */
+private class Search(
+    private val filter: ArchiveFilter,
+    private val carried: Int,
+    private val entities: Entities,
+    private var missing: String?,
+    private val print: (String) -> Unit,
+) {
     private val decoder = FrameDecoder()
-    private val entities = Entities()
-    private val pending = ArrayDeque<ArchiveRecord>()
     private val open = mutableListOf<OpenGap>()
+    private var unclassified = 0
+    private var orphans = 0
+    private var orphanTicks = Int.MAX_VALUE..Int.MIN_VALUE
     val uncovered = mutableListOf<String>()
     var frames = 0
     var printed = 0
     var lastMillis = 0L
     var lastTick: Int? = null
 
-    fun add(record: ArchiveRecord) {
-        if (record !is ArchiveRecord.Note) return pending.addLast(record)
-        while (pending.isNotEmpty()) {
-            val head = pending.first()
-            if (head is ArchiveRecord.Frame && head.seq > record.seq) break
-            pending.removeFirst()
-            take(head, record.takeIf { head is ArchiveRecord.Frame && head.seq == record.seq })
+    fun run(records: Sequence<ArchiveRecord>, notes: Sequence<ArchiveRecord>) {
+        val later = notes.filterIsInstance<ArchiveRecord.Note>().iterator()
+        var next: ArchiveRecord.Note? = null
+        fun noteOf(seq: Int): ArchiveRecord.Note? {
+            while (true) {
+                val note = next ?: (if (later.hasNext()) later.next() else return null)
+                next = note.takeIf { it.seq > seq }
+                when {
+                    note.seq > seq -> return null
+                    note.seq == seq -> return note
+                    else -> orphan(note)
+                }
+            }
         }
+        for (record in records) take(record) { noteOf(it) }
+        next?.let(::orphan)
+        later.forEach(::orphan)
+    }
+
+    private fun orphan(note: ArchiveRecord.Note) {
+        orphans++
+        orphanTicks = minOf(orphanTicks.first, note.tick)..maxOf(orphanTicks.last, note.tick)
     }
 
     fun end(problem: String?) {
-        while (pending.isNotEmpty()) take(pending.removeFirst(), null)
         open.forEach(::settle)
+        if (orphans > 0 && filter.ticks != null && filter.overlaps(Long.MIN_VALUE..Long.MAX_VALUE, orphanTicks)) {
+            uncovered += "$orphans packets handled at ticks ${orphanTicks.first}-${orphanTicks.last} arrived in the part before this one, so search that part for them too."
+        }
+        if (unclassified > 0) {
+            uncovered += "$unclassified packets in the range name an entity whose spawn the archive lacks, because $missing, so --entity ${filter.entity} may have missed them."
+        }
         val past = filter.seconds?.let { lastMillis / 1000.0 > it.endInclusive } == true ||
             filter.ticks?.let { range -> lastTick?.let { it > range.endInclusive } } == true
         if (problem != null && !past) uncovered += "The archive $problem."
@@ -240,19 +306,27 @@ private class Search(private val filter: ArchiveFilter, private val carried: Int
         if (filter.overlaps(millis, ticks)) uncovered += gap.text
     }
 
-    private fun take(record: ArchiveRecord, note: ArchiveRecord.Note?) {
+    private fun take(record: ArchiveRecord, noteOf: (Int) -> ArchiveRecord.Note?) {
         when (record) {
             is ArchiveRecord.Phase -> decoder.phase(record.phase)
             is ArchiveRecord.Gap -> {
                 decoder.gap(record.frames)
                 val text = "A gap after ${lastMillis / 1000.0} s dropped ${record.frames} frames and ${record.notes} notes."
                 open += OpenGap(text, lastMillis, lastTick, record.frames == 0)
+                if (record.frames > 0) missing = missing ?: "a gap after ${lastMillis / 1000.0} s dropped ${record.frames} frames"
             }
-            is ArchiveRecord.Frame -> frame(record, note?.tick)?.let { line ->
-                if (note != null) line["tick"] = JsonPrimitive(note.tick)
-                if (note != null) line["ordinal"] = JsonPrimitive(note.ordinal)
-                printed++
-                print(JsonObject(line).toString())
+            ArchiveRecord.Rolled -> {
+                val from = lastTick?.let { " from tick $it on" }.orEmpty()
+                open += OpenGap("This part rolled into the next part before the client handled all its frames, so ticks$from may be in the next part.", lastMillis, lastTick, notesOnly = true)
+            }
+            is ArchiveRecord.Frame -> {
+                val note = noteOf(record.seq)
+                frame(record, note?.tick)?.let { line ->
+                    if (note != null) line["tick"] = JsonPrimitive(note.tick)
+                    if (note != null) line["ordinal"] = JsonPrimitive(note.ordinal)
+                    printed++
+                    print(JsonObject(line).toString())
+                }
             }
             is ArchiveRecord.Note -> {}
         }
@@ -275,6 +349,7 @@ private class Search(private val filter: ArchiveFilter, private val carried: Int
         val packet = try {
             decoder.decode(frame)
         } catch (e: RuntimeException) {
+            if (type in ENTITY_STATE) missing = missing ?: "frame ${frame.seq} ($type) did not decode"
             if (!wanted) return null
             uncovered += "Frame ${frame.seq} (${type ?: "unknown type"}) did not decode: ${causes(e)}"
             if (filter.text != null || filter.entity != null) return null
@@ -284,9 +359,12 @@ private class Search(private val filter: ArchiveFilter, private val carried: Int
             return line
         }
         entities.see(packet, decoder.json)
-        val entity = entities.of(packet)
+        val id = entities.id(packet)
+        val entity = id?.let(entities::type)
         entities.forget(packet)
-        if (!wanted || !filter.matches(entity)) return null
+        if (!wanted) return null
+        if (filter.entity != null && id != null && entity == null && missing != null) return null.also { unclassified++ }
+        if (!filter.matches(entity)) return null
         if (filter.text != null && !decoder.json.of(packet, limited = false, bytes = filter.bytes).toString().contains(filter.text, ignoreCase = true)) return null
         line["type"] = JsonPrimitive(packet.type().id().toString())
         entity?.let { line["entity"] = JsonPrimitive(it) }
@@ -300,8 +378,10 @@ fun readArchive(file: Path, filter: ArchiveFilter, print: (String) -> Unit): Arc
     Bootstrap.bootStrap()
     return ArchiveReader(file).use { reader ->
         reader.header.mismatch(SharedConstants.getCurrentVersion().name(), SharedConstants.getProtocolVersion())?.let { throw ArchiveMismatchException(it) }
-        val search = Search(filter, reader.header.carried, print)
-        reader.records().forEach(search::add)
+        val entities = Entities()
+        val missing = if (filter.entity != null) earlier(file, reader.header.part, entities) else null
+        val search = Search(filter, reader.header.carried, entities, missing, print)
+        ArchiveReader(file).use { notes -> search.run(reader.records(), notes.records()) }
         search.end(reader.problem)
         ArchiveSummary(search.frames, search.printed, search.uncovered, reader.complete)
     }

@@ -45,6 +45,7 @@ class ArchiveTest {
             is ArchiveRecord.Phase -> "phase ${it.phase}"
             is ArchiveRecord.Note -> "note ${it.seq} tick ${it.tick} #${it.ordinal}"
             is ArchiveRecord.Gap -> "gap ${it.frames} frames ${it.notes} notes"
+            ArchiveRecord.Rolled -> "rolled"
         }
     }
 
@@ -160,6 +161,48 @@ class ArchiveTest {
         assertEquals(listOf("phase configuration", "frame 1 configuration [1, 1]", "frame 2 configuration [2, 2]", "phase play", "frame 4 play [6]"), records.shape())
         assertFalse(dir.resolve("2026-11-30T10-00-00Z$ARCHIVE_SUFFIX").exists(), "The earlier part outlived a cap it broke")
         assertTrue(told.any { "earlier part of this session" in it }, "The developer was not told: $told")
+    }
+
+    @Test
+    fun `a note that comes after its frame's part rolled is marked at the end of that part`() {
+        val writer = writer(part = 40)
+        writer.frame(CONFIGURATION, bytes(1))
+        writer.frame("play", bytes(*IntArray(40) { 5 }))
+        writer.frame("play", bytes(6))
+        writer.note(ArchiveRecord.Note(1, 0, 0))
+        writer.finish()
+        val first = dir.resolve("2026-11-30T10-00-00Z$ARCHIVE_SUFFIX")
+        assertEquals("rolled", read(first).second.shape().last(), "The part that rolled does not say its last notes may follow in the next")
+        assertEquals("note 1 tick 0 #0", read(partFile(first, 2)).second.shape().last())
+    }
+
+    @Test
+    fun `the archives stay within the cap while the new part grows, counting it at its full size`() {
+        val older = dir.resolve("2026-01-01T00-00-00Z$ARCHIVE_SUFFIX").apply { writeBytes(ByteArray(4_096)) }
+        val writer = writer(keep = 4_096, part = 1_024)
+        writer.frame("play", bytes(*IntArray(600) { it }))
+        writer.finish()
+        val total = Files.list(dir).use { files -> files.toList().sumOf { Files.size(it) } }
+        assertFalse(older.exists(), "An older archive at the cap was kept while a new part was written beside it")
+        assertTrue(total <= 4_096, "The archives hold $total bytes, over the cap of 4096")
+    }
+
+    @Test
+    fun `a packet the client handles before its link is published costs one counted note, and the next is linked`() {
+        val writer = writer()
+        val session = ArchiveSession(writer)
+        val (first, second) = List(2) { Any() }
+        session.frame("play", bytes(1))
+        session.decoded(first)
+        session.handling(first)
+        session.handled()
+        session.scheduled(first)
+        session.frame("play", bytes(2))
+        session.decoded(second)
+        session.scheduled(second)
+        session.handling(second)
+        session.handled()
+        assertEquals(listOf("phase play", "frame 0 play [1]", "frame 1 play [2]", "gap 0 frames 1 notes", "note 1 tick 0 #0"), read(writer.finish().file).second.shape())
     }
 
     @Test

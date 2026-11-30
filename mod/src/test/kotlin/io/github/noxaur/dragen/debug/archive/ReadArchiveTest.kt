@@ -145,9 +145,9 @@ class ReadArchiveTest {
         }
     }
 
-    private fun session(minecraft: String = header.minecraft, script: Connection.() -> Unit): Path {
+    private fun session(minecraft: String = header.minecraft, part: Long = 256L shl 20, script: Connection.() -> Unit): Path {
         val file = dir.resolve("s${System.nanoTime()}$ARCHIVE_SUFFIX")
-        val writer = ArchiveWriter(file, header.copy(minecraft = minecraft))
+        val writer = ArchiveWriter(file, header.copy(minecraft = minecraft), partBytes = part)
         Connection(writer).apply {
             script()
             writer.close()
@@ -155,6 +155,8 @@ class ReadArchiveTest {
         }
         return file
     }
+
+    private fun zombie() = ClientboundAddEntityPacket(7, UUID(0, 7), 0.0, 64.0, 0.0, 0f, 0f, EntityTypes.ZOMBIE, 0, Vec3.ZERO, 0.0)
 
     private val name = SynchedEntityData.DataValue(2, EntityDataSerializers.OPTIONAL_COMPONENT, Optional.of<Component>(Component.literal("Eye Keeper")))
 
@@ -166,7 +168,7 @@ class ReadArchiveTest {
             send("play", ClientboundSystemChatPacket(Component.literal("You placed a Summoning Eye!"), false))
             tick()
             tick()
-            bundle(ClientboundAddEntityPacket(7, UUID(0, 7), 0.0, 64.0, 0.0, 0f, 0f, EntityTypes.ZOMBIE, 0, Vec3.ZERO, 0.0), ClientboundSetEntityDataPacket(7, listOf(name)))
+            bundle(zombie(), ClientboundSetEntityDataPacket(7, listOf(name)))
             tick()
             send("play", ClientboundStoreCookiePacket(Identifier.fromNamespaceAndPath("dragen", "cookie"), byteArrayOf(0x0a, 0x0b)))
             send("play", ClientboundRemoveEntitiesPacket(IntArrayList((0 until 2_500).toList())))
@@ -243,12 +245,24 @@ class ReadArchiveTest {
         assertEquals(0, run(unfinished, "--type", "system_chat", "--partial").status)
     }
 
+    /** @keep Written record by record, so a test places a gap where the writer leaves one only under load. */
+    private inner class Recording(val out: ArchiveOutput) {
+        private var seq = 0
+
+        fun write(phase: String, packet: Packet<*>, millis: Long = 0) =
+            encode(protocol(phase), packet).let { out.frame(seq++, millis, phase, ByteArray(it.readableBytes()).also(it::readBytes)) }
+    }
+
+    private fun recording(name: String, script: Recording.() -> Unit): Path = dir.resolve(name + ARCHIVE_SUFFIX).also { file ->
+        ArchiveOutput(file, header).use { out ->
+            Recording(out).script()
+            out.end()
+        }
+    }
+
     @Test
     fun `a gap inside a configuration leaves its registries unknown, and a search that could miss a packet fails`() {
-        val file = dir.resolve("gap$ARCHIVE_SUFFIX")
-        ArchiveOutput(file, header).use { out ->
-            var seq = 0
-            fun write(phase: String, packet: Packet<*>, millis: Long = 0) = encode(protocol(phase), packet).let { out.frame(seq++, millis, phase, ByteArray(it.readableBytes()).also(it::readBytes)) }
+        val file = recording("gap") {
             configuration.forEach { write(CONFIGURATION, it) }
             write("play", ClientboundSystemChatPacket(Component.literal("early"), false), millis = 1_000)
             write("play", ClientboundStartConfigurationPacket.INSTANCE, millis = 2_000)
@@ -256,7 +270,6 @@ class ReadArchiveTest {
             out.gap(1, 0)
             configuration.drop(1).forEach { write(CONFIGURATION, it, millis = 2_000) }
             write("play", ClientboundSystemChatPacket(Component.literal("late"), false), millis = 3_000)
-            out.end()
         }
         val late = run(file, "--type", "system_chat", "--seconds", "2.5-4")
         assertEquals(EXIT_UNCOVERED, late.status)
@@ -264,6 +277,76 @@ class ReadArchiveTest {
         val early = run(file, "--type", "system_chat", "--seconds", "0.5-1.5")
         assertEquals(0, early.status, "A gap after the range failed a search before it: ${early.errors}")
         assertEquals("early", early.lines.single().getValue("packet").jsonObject.text("content"))
+    }
+
+    @Test
+    fun `a tick search fails where a part rolled before the client handled its last frames, in both parts`() {
+        val first = session(part = 1) {
+            send(CONFIGURATION, *configuration.toTypedArray())
+            tick()
+            send("play", ClientboundSystemChatPacket(Component.literal("first"), false))
+            send("play", ClientboundSystemChatPacket(Component.literal("second"), false))
+            tick()
+        }
+        val second = partFile(first, 2)
+        val early = run(first, "--ticks", "1-1")
+        assertEquals(EXIT_UNCOVERED, early.status, "A tick search of the part that rolled missed the frame handled after it: ${early.lines}")
+        assertTrue(early.errors.any { "next part" in it }, early.errors.joinToString("\n"))
+        assertEquals(0, run(first, "--type", "system_chat", "--seconds", "0-60").status, "A search by arrival failed over ticks it does not use")
+        val late = run(second, "--ticks", "1-1")
+        assertEquals(EXIT_UNCOVERED, late.status, "A tick search of the next part missed the frame whose note it holds: ${late.lines}")
+        assertTrue(late.errors.any { "part before" in it }, late.errors.joinToString("\n"))
+        assertEquals("second", run(second, "--ticks", "1-1", "--partial").lines.single { it.text("phase") == "play" }.getValue("packet").jsonObject.text("content"))
+        assertEquals(0, run(second, "--ticks", "2-9").status)
+    }
+
+    @Test
+    fun `an entity search fails when a gap before its range could have dropped an entity's spawn`() {
+        val file = recording("spawn") {
+            configuration.forEach { write(CONFIGURATION, it) }
+            write("play", ClientboundSystemChatPacket(Component.literal("early"), false), millis = 1_000)
+            out.gap(1, 0)
+            write("play", ClientboundSystemChatPacket(Component.literal("after the gap"), false), millis = 1_500)
+            write("play", ClientboundSetEntityDataPacket(7, listOf(name)), millis = 3_000)
+        }
+        val search = run(file, "--entity", "zombie", "--seconds", "2-4")
+        assertEquals(EXIT_UNCOVERED, search.status, "An entity search over a range after a gap passed: ${search.lines}")
+        assertTrue(search.errors.any { "spawn" in it }, search.errors.joinToString("\n"))
+        assertEquals(0, run(file, "--entity", "zombie", "--seconds", "2-4", "--partial").status)
+        assertEquals(0, run(file, "--type", "set_entity_data", "--seconds", "2-4").status, "A search without an entity filter failed over spawns it does not need")
+    }
+
+    @Test
+    fun `an entity search of a later part knows the entities spawned in the parts before it, and fails when one is gone`() {
+        val first = session(part = 1) {
+            send(CONFIGURATION, *configuration.toTypedArray())
+            send("play", zombie())
+            send("play", ClientboundSetEntityDataPacket(7, listOf(name)))
+            tick()
+        }
+        val second = partFile(first, 2)
+        val (status, lines, errors) = run(second, "--entity", "zombie")
+        assertEquals(0, status, errors.joinToString("\n"))
+        assertEquals("minecraft:set_entity_data", lines.single().text("type"))
+        Files.delete(first)
+        val alone = run(second, "--entity", "zombie")
+        assertEquals(EXIT_UNCOVERED, alone.status, "An entity search of a part whose earlier part is gone passed: ${alone.lines}")
+        assertTrue(alone.errors.any { "part 1" in it }, alone.errors.joinToString("\n"))
+    }
+
+    @Test
+    fun `a part with no notes reads in a heap smaller than the part`() {
+        val file = dir.resolve("big$ARCHIVE_SUFFIX")
+        val frame = ByteArray(1 shl 16)
+        ArchiveOutput(file, header).use { out ->
+            repeat(BIG_PART_MIB * 16) { out.frame(it, it.toLong(), "play", frame) }
+            out.end()
+        }
+        val java = ProcessHandle.current().info().command().orElse("java")
+        val process = ProcessBuilder(java, "-Xmx${READER_HEAP_MIB}m", "-cp", System.getProperty("java.class.path"), "io.github.noxaur.dragen.debug.archive.ReadArchiveKt", file.toString(), "--type", "system_chat")
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(dir.resolve("big.err").toFile()).start()
+        assertEquals(0, process.waitFor(), dir.resolve("big.err").toFile().readText())
+        assertTrue("Read ${BIG_PART_MIB * 16} frames" in dir.resolve("big.err").toFile().readText())
     }
 
     @Test
@@ -299,5 +382,10 @@ class ReadArchiveTest {
         list.add(list)
         val json = PacketJson(ClientRegistryLayer.createRegistryAccess().compositeAccess()).of(list, limited = true, bytes = false)
         assertEquals("""["a","<a cycle back to ArrayList, not shown>"]""", json.toString())
+    }
+
+    private companion object {
+        const val BIG_PART_MIB = 256
+        const val READER_HEAP_MIB = 128
     }
 }
