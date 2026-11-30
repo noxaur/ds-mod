@@ -17,16 +17,13 @@ private val repeatType = JournalRecord.Repeat.serializer().descriptor.serialName
 
 private fun type(line: String) = line.substringAfter("\"type\":\"", "").substringBefore('"').takeIf { it.startsWith("feed.") }
 
-/** @keep The one rule of a repeat: the same line a tick later, its client tick and any game time in it one higher. */
-private fun later(line: String): String {
+private fun aTickLater(line: String): String {
     val json = Json.parseToJsonElement(line).jsonObject
     val data = json.getValue("data").jsonObject
     val time = data["gameTime"]?.let { JsonObject(data + ("gameTime" to JsonPrimitive(it.jsonPrimitive.long + 1))) } ?: data
     return JsonObject(json + ("tick" to JsonPrimitive(json.getValue("tick").jsonPrimitive.long + 1)) + ("data" to time)).toString()
 }
 
-/** @keep A tick's journal is its lines from the one after a `feed.tick` through the next. A tick that is the one
- * before it a tick later, with no other line among its own, joins a run, and the run is written as one repeat. */
 fun compactJournal(lines: List<String>): List<String> {
     val out = ArrayList<String>()
     val tick = ArrayList<String>()
@@ -43,7 +40,7 @@ fun compactJournal(lines: List<String>): List<String> {
         tick += line
         if (type(line) != tickType) continue
         val journal = tick.filter { type(it) != null }
-        if (journal.size == tick.size && journal == last?.map(::later)) {
+        if (journal.size == tick.size && journal == last?.map(::aTickLater)) {
             repeats++
             lastLine = line
         } else {
@@ -66,7 +63,7 @@ fun expandJournal(lines: Sequence<String>): Sequence<String> = sequence {
             val ticks = (readJournal(Json.parseToJsonElement(line).jsonObject) as JournalRecord.Repeat).ticks
             check(last.isNotEmpty() && tick.isEmpty()) { "A repeat comes right after a whole tick, and this one does not: $line" }
             repeat(ticks) {
-                last = last.map(::later)
+                last = last.map(::aTickLater)
                 yieldAll(last)
             }
             continue

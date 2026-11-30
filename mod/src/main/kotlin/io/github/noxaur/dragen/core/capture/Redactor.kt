@@ -95,9 +95,7 @@ class Redactor(private val names: Set<String>) {
         return (typed + named).sortedBy { it.first.first }
     }
 
-    /** @keep The feed is handed text that can still hold `§` codes, right before a name or between its letters. A rule reads
-     * the text as shown, and each replacement lands on the shown letters it covers in the text as recorded, the alias on
-     * the first run of them, so the codes stay and no letter of a name does. */
+    /** @keep A `§` code can sit right before a name or between its letters, so a rule reads the text as shown and replaces only the letters it covers. */
     private fun coded(text: String, rule: (String) -> List<Pair<IntRange, String>>): String {
         val codes = PlayerNames.code.findAll(text).flatMap { it.range }.toSet()
         val at = text.indices.filterNot { it in codes }
@@ -163,7 +161,6 @@ class Redactor(private val names: Set<String>) {
         return SeenEntity(seen.id, seen.type, seen.position, seen.yaw, seen.pitch, seen.name.named { listOfNotNull(player) }, seen.parts)
     }
 
-    /** @keep The feed is handed plain text, so each observation's rule is its event's, read on that text as shown. */
     fun redact(record: JournalRecord): JournalRecord = when (record) {
         is JournalRecord.Opened, is JournalRecord.Watched, is JournalRecord.Repeat -> record
         is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World -> record

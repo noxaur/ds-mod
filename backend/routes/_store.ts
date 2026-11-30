@@ -343,8 +343,7 @@ export const candidateStore: CandidateStore["Service"] = {
         )`),
         db.delete(candidates).where(lt(candidates.lastSeen, limits.expiredBefore)),
       ];
-      /** @keep The caps are counted inside each insert, so two reports cannot both pass them, and a resolved proposal
-       * takes no new report. */
+      // @keep The caps are counted inside each insert, so two reports sent at once cannot both pass them.
       const row = ({ id, catalog, key, proposed, sample }: (typeof proposals)[number]) =>
         db
           .insert(candidates)
@@ -393,8 +392,7 @@ export const candidateStore: CandidateStore["Service"] = {
           .onConflictDoNothing();
       await batch([...expire, ...proposals.flatMap((proposal) => [row(proposal), kept(proposal)])]);
     }),
-  /** @keep One statement, so a proposal always comes with the samples of the same moment. It groups every live row, so
-   * its cost grows with the rows, at most the table's cap, and reads samples only for the proposals it returns. */
+  // @keep One statement, so a proposal always comes with the samples of the same moment.
   list: (limit, expiredBefore) =>
     run(async () => {
       const rows = await db.all<ListedRow>(sql`
@@ -428,7 +426,6 @@ export const candidateStore: CandidateStore["Service"] = {
     }),
   resolve: (id, verdict, at) =>
     run(async () => {
-      // @keep One batch: the verdict is kept and the proposal's rows and samples go, freeing their places.
       await db.batch([
         db
           .insert(candidateResolutions)

@@ -3,7 +3,6 @@ package io.github.noxaur.dragen.debug.capture
 import io.github.noxaur.dragen.core.capture.Feeds
 import io.github.noxaur.dragen.core.capture.Observation
 
-/** @keep Hands a journal's observation back to the feeds as the call it was. Every kind has a branch, or the debug build does not compile. */
 fun Observation.handTo(feeds: Feeds) = when (this) {
     is Observation.Time -> feeds.time(gameTime)
     is Observation.ClockTick -> feeds.clockTick(gameTime)

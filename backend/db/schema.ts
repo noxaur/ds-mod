@@ -76,7 +76,6 @@ export const itemSamples = sqliteTable(
   (table) => [primaryKey({ columns: [table.entry, table.userId] })],
 );
 
-// @keep One row per player and proposal, so a player counts once however often they send it.
 export const candidates = sqliteTable(
   "catalog_candidates",
   {

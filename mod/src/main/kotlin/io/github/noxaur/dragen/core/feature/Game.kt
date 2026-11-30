@@ -53,9 +53,7 @@ class Game(
 
     val active: Boolean get() = connected() || dragSimOnly?.enabled != true
 
-    /** @keep Whether what the player sees may be reported as dragsim.co's. The edge gives the real server apart from
-     * `connected`, which the debug build forces open for testing features, so that switch never sends another server's
-     * game data to the review queue. */
+    /** @keep Read apart from `connected`, which the debug build forces open for testing features, so that switch never sends another server's game data to the review queue. */
     val onDragSim: Boolean get() = reached?.invoke() ?: connected()
 
     class Readout(val feature: Feature) {
@@ -95,7 +93,6 @@ class Game(
     var catalog = Catalog.EMPTY
         private set
 
-    /** @keep Until the catalog is read, and for good when it can't be, the catalog is empty, which reads as knowing nothing. */
     var catalogLoaded = false
         private set
 

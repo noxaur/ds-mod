@@ -10,7 +10,6 @@ class Batch<T : Any>(private val key: (T) -> Any) {
 
     private val seen = HashSet<Any>()
 
-    /** @keep A request on its way holds its room, so a failed one always fits back whole and goes again as it was. */
     val full get() = size >= MAX_BATCH
 
     fun fresh(looked: Any): Boolean {
@@ -22,8 +21,6 @@ class Batch<T : Any>(private val key: (T) -> Any) {
 
     fun holds(key: Any) = key in sent || key in sending || key in pending
 
-    /** @keep A batch never holds more than one request may carry, since the backend refuses an oversized one for good and
-     * all of it would be lost. */
     fun add(thing: T): Boolean {
         val k = key(thing)
         if (holds(k) || full) return false

@@ -8,7 +8,6 @@ import { CandidateReport } from "./model.ts";
 
 const clock = await testClock("2026-11-30T12:00:00Z");
 
-// @keep The players' pace is the real limiter's only where a test counts it, so the others can send freely.
 const backend = (paced = false) => {
   const { call } = testApp(paced ? { clock } : { clock, limiter: unlimited });
   const send = async (who: string, candidates: unknown[], modVersion = "1.0.0") => {

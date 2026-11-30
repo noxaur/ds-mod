@@ -14,19 +14,14 @@ import io.github.noxaur.dragen.core.game.Item
 import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.game.SystemMessage
 
-/** @keep Every catalog file's collector proposes through here, so consent, the once-a-session rule, redaction and sending are
- * written once. A collector only finds the proposal and says which parts of its line it read. */
 class Candidates(private val game: Game, private val own: () -> Set<String>, session: Scoped<HashMap<String, Held>>) {
     val batch = Batch<Candidate> { it.proposal.id }
 
-    /** @keep Kept for the session, so an item held before the player left, or on another server, is never matched. */
     private val held by session
 
     private val redacting = HashSet<Any>()
 
-    /** @keep Only the client thread decides, from what it already holds. Redacting runs on the game's worker, and a proposal
-     * counts as seen only once its candidate is in the batch, so a line refused once can still be proposed when it comes
-     * clean. Work on its way holds room in the batch. */
+    /** @keep Only the client thread decides, and redacting runs on the game's worker, so work on its way holds room in the batch. */
     fun propose(line: ServerText, read: (ServerText) -> List<IntRange>?, find: (Catalog) -> Proposal?, background: (work: () -> Candidate?, done: (Candidate?) -> Unit) -> Unit) {
         if (!game.onDragSim || !game.catalogLoaded || batch.size + redacting.size >= Batch.MAX_BATCH) return
         val proposal = find(game.catalog) ?: return
@@ -40,8 +35,6 @@ class Candidates(private val game: Game, private val own: () -> Set<String>, ses
         }
     }
 
-    /** @keep An item's look comes from the player's own inventory, which the item sightings already read, so matching it to
-     * a drop costs a lookup by name and no new reading. Only fields in the server's own shape are kept. */
     fun hold(item: Item) {
         if (!game.onDragSim) return
         val name = item.name?.plain ?: return
@@ -56,8 +49,7 @@ class Candidates(private val game: Game, private val own: () -> Set<String>, ses
         else held[candidate.proposal.key]?.let { candidate.copy(held = it) }?.takeIf(::fits) ?: candidate
     }
 
-    /** @keep Only what the collector read goes, so a name nobody told the redactor about can't ride along after it. What
-     * was read must hold nothing typed and nothing the redactor would change, since a name there is in the fact itself. */
+    /** @keep Only what the collector read goes, so a name the redactor was never told can't ride along after it. */
     private fun candidate(proposal: Proposal, line: ServerText, read: (ServerText) -> List<IntRange>?, own: Set<String>, area: String?, place: String?): Candidate? {
         val plain = line.plain
         val kept = keep(line, read(line) ?: return null)
@@ -79,8 +71,7 @@ class Candidates(private val game: Game, private val own: () -> Set<String>, ses
         )
     }
 
-    /** @keep A place goes only when the mod already knows it as one of the server's, with a dungeon's floor after it. The
-     * sidebar writes a place for anyone's island too, which could name its owner. */
+    /** @keep The sidebar also names anyone's island as a place, which could name its owner, so only the server's places go. */
     private fun serversPlace(place: String) = Area.entries.any { it.place != null && (place == it.place || place.matches(Regex("${Regex.escape(it.place)} \\([A-Z]\\d{1,2}\\)"))) }
 
     internal companion object {
@@ -101,8 +92,6 @@ class Candidates(private val game: Game, private val own: () -> Set<String>, ses
             required = setOf("text"),
         )
 
-        /** @keep Every bound the backend puts on one candidate, written once. ContractTest reads `api/openapi.json` into
-         * the same shape and compares the two, so they cannot drift apart unseen. */
         val CONTRACT = Shape.Record(
             mapOf(
                 "catalog" to word,
@@ -132,7 +121,6 @@ class Candidates(private val game: Game, private val own: () -> Set<String>, ses
             required = setOf("catalog", "key", "proposed", "evidence", "context"),
         )
 
-        /** @keep A candidate the backend would refuse would cost every other candidate in its request, so it is never queued. */
         private fun fits(candidate: Candidate) = CONTRACT.fits(candidate.toJson())
     }
 }

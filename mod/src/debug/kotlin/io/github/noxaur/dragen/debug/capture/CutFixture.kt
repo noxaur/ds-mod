@@ -160,8 +160,6 @@ private fun write(capture: Path, fixture: Path, lines: List<String>) {
     Files.write(fixture, lines)
 }
 
-/** @keep An API fixture holds only the feed journal, since the API's tests replay nothing else. Every journal line must
- * read as its kind and is redacted by its rule, and a run of quiet ticks is written once. */
 fun cutJournal(capture: Path, fixture: Path, seconds: ClosedFloatingPointRange<Double>): Pair<Int, Int> {
     val redactor = Redactor(PlayerNames.of(capture))
     val cut = JournalCut(seconds.start)
@@ -218,9 +216,6 @@ private fun floating(line: String, shown: MutableMap<String, String>): List<Capt
     }
 }
 
-/** @keep What the API holds is everything it was fed since the world last changed, so a cut's journal starts there, or at
- * the journal's start, with the marker, the watch and the player's name that stood before it. It keeps whole ticks: one
- * runs from the line after a `feed.tick` through the next, and a tick the window ends inside is dropped. */
 private class JournalCut(private val from: Double) {
     private val standing = LinkedHashMap<Class<*>, String>()
     private var carried = emptyList<String>()

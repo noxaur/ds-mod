@@ -7,8 +7,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 
-/** @keep A JSON shape in the words `api/openapi.json` uses, so a test reads the contract into one and compares the two
- * whole. The backend refuses a request for good when one entry breaks it, so the mod checks each entry before queuing it. */
 internal sealed interface Shape {
     fun fits(json: JsonElement): Boolean
 
@@ -53,9 +51,7 @@ internal sealed interface Shape {
     }
 }
 
-/** @keep The backend tests patterns as JavaScript does with the `u` flag, where `$` matches only at the very end and `\s`
- * also takes U+FEFF. Java's `$` also matches before a final line break. What is left differs only where Java is the
- * stricter, so the mod may keep back a candidate the backend would take, never send one it refuses. */
+/** @keep The backend tests patterns as JavaScript with the `u` flag does, where `$` matches only at the very end and `\s` also takes U+FEFF; what is left differs only where Java is stricter. */
 private fun likeJavaScript(pattern: String) = Regex(
     "(?U)" + JS_ONLY.replace(pattern) {
         when (it.value) {

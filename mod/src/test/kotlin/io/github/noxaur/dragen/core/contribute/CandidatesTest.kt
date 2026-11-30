@@ -43,7 +43,6 @@ class CandidatesTest {
         ),
     )
 
-    /** @keep A bracketed drop with no magic find, ending in what the test puts after the item. */
     private fun bracketed(item: String, after: String = ")", font: String? = null) = SystemMessage(
         text(ServerSpan("RARE DROP! ", 0xFFAA00, bold = true), ServerSpan("(", 0xAAAAAA), ServerSpan(item, 0xAA00AA, font = font), ServerSpan(after, 0xAAAAAA)),
     )
@@ -84,7 +83,6 @@ class CandidatesTest {
 
     private fun loaded() = Run().also { it.tick() }
 
-    /** @keep The worker runs only what a test lets it, after the catalog it read first. */
     private fun onQueuedWorker(queued: MutableList<Runnable>) = Run(worker = Executor(queued::add)).also {
         queued.removeFirst().run()
         it.tick()

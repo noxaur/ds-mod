@@ -8,10 +8,7 @@ import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.api.world.BlockArea
 
-/** @keep The edge feeds the API only through here, so a capture's journal holds each call as it was made. With no journal a
- * call costs one check and a flag; with one, the client thread only keeps what was handed, which the edge built for the
- * call and never changes, and the writer's thread encodes it. A line's time is the wall time the clock reads. A journal
- * that starts after the feeds were handed anything says so. */
+/** @keep The client thread only keeps what was handed, which the edge never changes after the call, and the writer's thread encodes it. */
 class Feeds(private val feed: GameFeed, private val clock: ClockFeed, private val wall: () -> Long) {
     constructor(system: GameSystem, wall: () -> Long) : this(system.feed, system.clock, wall)
 

@@ -21,7 +21,6 @@ import kotlin.test.assertFailsWith
 class JournalRecordTest {
     private val area = BlockArea(1, 2, 3, 4, 5, 6)
 
-    /** @keep One of each kind of journal record. A kind with no sample here fails the first test, so none skips its round trip. */
     private val samples: List<JournalRecord> = listOf(
         JournalRecord.Opened(JournalRecord.FORMAT, false),
         JournalRecord.Watched(mapOf("dragon" to JournalRecord.Wants(listOf("minecraft:beacon"), listOf(area), listOf("minecraft:ender_dragon")))),

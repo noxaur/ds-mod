@@ -32,8 +32,7 @@ public class SeenEntity(
     public val parts: List<SeenPart>,
 )
 
-/** @keep A part of the API that reads what the game shows. Each is handed every observation its watch asks for, and is
- * known in a capture's journal by its name, which never changes. */
+/** @keep An area's name is written into committed journal fixtures, so it never changes, and its watch stays the same instance until it changes. */
 internal interface Area {
     val name: String
 
@@ -60,16 +59,11 @@ internal interface Area {
     fun worldChanged()
 }
 
-/** @keep The write side of the API: the world's edge hands it what the game shows, once, and a reader is never handed it.
- * The feed wants what any area wants, read from each area every time, since an area that stops watching forgets what it
- * saw as it is asked, and the same watch comes back until one changes. Each area is handed only the entities and blocks
- * its own watch asked for, and one that throws is counted and doesn't stop the others. With one area, what the edge
- * filtered is already that area's, so it is handed on as it came. */
+/** @keep With one area, what the edge filtered is already that area's, so it is handed on without filtering again. */
 public class GameFeed internal constructor(private val areas: List<Area>, private val counts: Counts) {
     private val seen = arrayOfNulls<Watch>(areas.size)
     private var union = Watch.NOTHING
 
-    /** @keep What each area wants, by its name, a new map only when one of them changes. */
     public var wantedBy: Map<String, Watch> = emptyMap()
         private set
 

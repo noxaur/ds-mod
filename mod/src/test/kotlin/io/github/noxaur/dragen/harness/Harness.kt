@@ -76,7 +76,6 @@ fun resource(path: String) = checkNotNull(Harness::class.java.getResource("/$pat
 
 fun readCapture(file: Path): List<Captured> = Files.readAllLines(file).filter { it.isNotBlank() }.mapNotNull(::readCaptureLine)
 
-/** @keep Every event the feature fixtures hold, the evidence the catalog is held to. */
 val fixtureEvents: List<GameEvent> by lazy {
     Files.walk(Path.of("src/test/resources/features")).use { files -> files.asSequence().filter { it.extension == "jsonl" }.sorted().toList() }
         .flatMap(::readCapture).map { it.event }

@@ -68,7 +68,6 @@ sealed interface ArchiveRecord {
 
     data class Gap(val frames: Int, val notes: Int) : ArchiveRecord
 
-    /** @keep The part ended here and the session went on in the next, which holds the notes of frames here that the client had not handled yet. */
     data object Rolled : ArchiveRecord
 }
 
@@ -396,9 +395,7 @@ fun prune(dir: Path, keep: Long, except: Path): List<Path> {
     }
 }
 
-/** @keep The client handles scheduled packets in the order the Netty thread scheduled them, one at a time from the head. A link the client never
- * matched, as when it handled the packet before the link was published, is passed over by the next packet that matches within REACH links of the head,
- * and each link passed over is a lost note. */
+/** @keep The client handles packets in the order the Netty thread scheduled them, so a link it never matched is passed over by the next match within REACH of the head. */
 class Dispatch(capacity: Int = 1 shl 16, private val lost: () -> Unit = {}) {
     private val mask = capacity - 1
     private val hashes = IntArray(capacity)

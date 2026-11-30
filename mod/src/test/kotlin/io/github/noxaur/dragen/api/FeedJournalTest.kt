@@ -20,7 +20,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FeedJournalTest {
-    /** @keep A reader that says what it sees each tick: the phase, the dragons by identity and the dragons it heard spawn. */
     private class Reader(private val rig: DragonRig) {
         private var fight: DragonFight? = null
         private var spawns: AutoCloseable? = null
@@ -49,7 +48,6 @@ class FeedJournalTest {
         }
     }
 
-    /** @keep Feeds the API as the edge does, through a journal, so the test can replay what was written. */
     private class Recorded(before: (Feeds) -> Unit = {}) {
         val rig = DragonRig()
         val reader = Reader(rig)
@@ -140,7 +138,7 @@ class FeedJournalTest {
         val rig = DragonRig()
         val missing = ArrayList<Boolean>()
         lateinit var replay: JournalReplay
-        replay = rig.replay(onTick = { missing += replay.missing })
+        replay = rig.replay(onTick = { missing += replay.worldUnrecorded })
         replay.play(recorded.file())
         assertEquals(listOf(true, false), missing)
 
@@ -192,7 +190,7 @@ class FeedJournalTest {
         val reader = Reader(rig)
         lateinit var replay: JournalReplay
         val missing = ArrayList<Boolean>()
-        replay = rig.replay(onWatch = { reader.follow(it["dragon"]) }, onTick = { missing += replay.missing })
+        replay = rig.replay(onWatch = { reader.follow(it["dragon"]) }, onTick = { missing += replay.worldUnrecorded })
         replay.play(fixture)
         assertEquals(listOf("2: spawned #0"), reader.heard, "The cut holds what the world showed since the warp, and its ids restart")
         assertEquals(listOf(false, false), missing, "Nothing the API read from the world is missing")

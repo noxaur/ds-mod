@@ -107,7 +107,6 @@ sourceSets.named("gametest") {
     runtimeClasspath += api.output + debug.output
 }
 kotlin.target.compilations.named("gametest") { associateWith(kotlin.target.compilations.getByName("main")) }
-// @keep The API keeps its parts internal, so its own tests reach them as the API does, and nothing of the kind ships.
 kotlin.target.compilations.named("test") { associateWith(kotlin.target.compilations.getByName("api")) }
 tasks.named<ProcessResources>("processGametestResources") {
     from("src/test/resources") { include("profiles/**") }

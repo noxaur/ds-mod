@@ -1,6 +1,5 @@
 import { Schema } from "effect";
 
-/** @keep A font is a resource location, as `minecraft:default`. */
 export const FONT = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/u;
 
 /** @keep Colors are `#RRGGBB`, because the server's text uses colors that `§` codes cannot name. */

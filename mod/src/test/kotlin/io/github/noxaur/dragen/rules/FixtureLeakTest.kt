@@ -50,7 +50,6 @@ class FixtureLeakTest {
         assertEquals(emptyList(), leaks, leaks.joinToString("\n", postfix = "\n"))
     }
 
-    /** @keep A journal record passes only when its kind has a rule and it holds just the fields that kind has. */
     private fun unruled(file: Path) = file.readLines().withIndex().mapNotNull { (i, line) ->
         val json = Json.parseToJsonElement(line).jsonObject
         runCatching { readJournal(json) }.exceptionOrNull()

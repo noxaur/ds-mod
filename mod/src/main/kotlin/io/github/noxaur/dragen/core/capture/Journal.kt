@@ -27,16 +27,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-/** @keep A line of the feed journal, typed `feed.<observation>`. Each kind is one class here, so the encoding and the strict
- * decoding are generated from it, and the redactor and the replay each handle every kind or do not compile. */
 @Serializable
 sealed interface JournalRecord {
-    // @keep `fedBefore`: the feeds were handed something before this journal began, which it does not hold, so what the API read from the world is not all here until the world next changes.
     @Serializable
     @SerialName("feed.journal")
     class Opened(val format: Int, val fedBefore: Boolean) : JournalRecord
 
-    // @keep What each area of the API watched, by its name, written whenever one changes, so a journal says what its filtered records cover. An area that watched nothing is left out.
     @Serializable
     @SerialName("feed.watch")
     class Watched(val watching: Map<String, Wants>) : JournalRecord {
@@ -53,14 +49,12 @@ sealed interface JournalRecord {
             Watched(by.filterValues { it != Watch.NOTHING }.mapValues { (_, watch) -> Wants(watch.blocks.toList(), watch.areas, watch.entities.toList()) })
     }
 
-    // @keep The tick before this one, again `ticks` times, its client tick and each game time in it one higher each time. A cut writes it for a run of ticks that differ in nothing else.
     @Serializable
     @SerialName("feed.repeat")
     class Repeat(val ticks: Int) : JournalRecord
 
 }
 
-/** @keep One call the edge made on the API's feeds, with what it handed. */
 @Serializable
 sealed interface Observation : JournalRecord {
     @Serializable
@@ -116,8 +110,7 @@ sealed interface Observation : JournalRecord {
     object World : Observation
 }
 
-/** @keep The API's own values carry no serializer, since its source set has nothing in reach, so each is written as a shape
- * of plain fields that reads back strictly. */
+/** @keep The API's source set has no serialization library in reach, so its values are written as shapes of plain fields. */
 private open class Via<A, S>(name: String, private val shape: KSerializer<S>, private val to: (A) -> S, private val from: (S) -> A) : KSerializer<A> {
     override val descriptor: SerialDescriptor = SerialDescriptor(name, shape.descriptor)
 
@@ -165,9 +158,7 @@ fun journalLine(time: Long, record: JournalRecord, tick: Int): String {
 
 private val envelope = setOf("t", "tick", "type", "data")
 
-/** @keep Null for a line outside the journal. A line inside it fails unless it is the line's four fields, two of them
- * whole numbers, around data that reads as one of the kinds above, with exactly its fields, so no text reaches a fixture
- * that no redaction rule has looked at. */
+/** @keep Read strictly, so no text reaches a fixture that no redaction rule has looked at. */
 fun readJournal(line: JsonObject): JournalRecord? {
     val type = line.getValue("type").jsonPrimitive
     if (!type.content.startsWith("feed.")) return null

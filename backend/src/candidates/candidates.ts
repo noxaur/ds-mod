@@ -14,10 +14,8 @@ export const MAX_CANDIDATE_SAMPLES = 5;
 
 export const MAX_CANDIDATES_PAGE = 500;
 
-/** @keep A player's report that nobody repeats for this long expires, so a queue at its cap still takes new ones. */
 export const CANDIDATE_LIFETIME = Duration.days(90);
 
-// @keep The fields in name order, so the same proposal sent in another order counts as one.
 export const canonical = (proposed: Proposed) =>
   JSON.stringify(Object.fromEntries(Object.entries(proposed).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))));
 

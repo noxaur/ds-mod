@@ -39,8 +39,7 @@ class ContractTest {
         }
     }
 
-    /** @keep Reads the contract's schema into the mod's own shape, and fails on a keyword the shape can't hold, so a bound
-     * the backend adds can't pass unseen. */
+    /** @keep Fails on a schema keyword the shape can't hold, so a bound the backend adds can't pass unseen. */
     private fun shape(node: JsonElement): Shape {
         val schema = node.jsonObject
         val int = { key: String -> schema[key]?.jsonPrimitive?.int }

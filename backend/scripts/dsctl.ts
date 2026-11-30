@@ -49,7 +49,6 @@ export interface Target {
   readonly backend: string;
   readonly token: string;
   readonly fetch: typeof globalThis.fetch;
-  // @keep The catalog proposals are checked against, this checkout's by default.
   readonly catalog?: string;
 }
 
@@ -58,9 +57,7 @@ export interface Printed {
   readonly problems: readonly string[];
 }
 
-/** @keep What a player sent reaches the reviewer's terminal, so nothing it holds can move the cursor, recolor or reorder
- * text. A character past U+FFFF is written as its surrogate pair, the only form a JSON escape takes, so `--json` still
- * reads back as what the player sent. */
+// @keep A player's text reaches the reviewer's terminal, so control and bidi format characters go as JSON escapes, which `--json` reads back as sent.
 const visible = (line: string) =>
   line.replaceAll(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, (char) =>
     Array.from({ length: char.length }, (_, unit) => `\\u${char.charCodeAt(unit).toString(16).padStart(4, "0")}`).join(
@@ -94,8 +91,6 @@ const merged = (entry: Entry, proposed: Proposed): Entry => ({
   ),
 });
 
-/** @keep Why is said from the catalog the reviewer holds, never from the client, and whether the proposal can be merged
- * is the catalog check's own rule: a field keeps the type it has in the file. */
 const review = (candidate: CandidateReport, directory: string) => {
   const file = `${candidate.catalog}.json`;
   const path = join(directory, file);
@@ -125,7 +120,6 @@ const review = (candidate: CandidateReport, directory: string) => {
 
 const plural = (count: number, word: string) => `${String(count)} ${word}${count === 1 ? "" : "s"}`;
 
-// @keep One line a reviewer reads without the code: who agreed, what to add where, why, and what it was read from.
 const describe = (candidate: CandidateReport, directory: string) => {
   const { reason, problems } = review(candidate, directory);
   const latest = candidate.samples.at(-1);

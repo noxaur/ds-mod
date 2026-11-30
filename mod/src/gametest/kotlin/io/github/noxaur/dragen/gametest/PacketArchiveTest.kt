@@ -71,8 +71,7 @@ class PacketArchiveTest : FabricClientGameTest {
     }
 }
 
-/** @keep The reader runs in a JVM of its own, so it gets what is left of the test's time cap and is killed at its end, its output going to a file
- * that no pipe can fill. */
+/** @keep The reader's JVM is killed at the end of the test's time cap, and writes to a file because a pipe nobody drains fills and stalls it. */
 class PacketArchiveReadTest : FabricClientGameTest {
     override fun runTest(context: ClientGameTestContext) {
         val started = System.nanoTime()

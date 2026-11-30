@@ -87,8 +87,6 @@ data class Candidate(val proposal: Proposal, val line: ServerText, val trimmed: 
 
 private val json = Json { ignoreUnknownKeys = true }
 
-/** @keep The words are the catalog's and the code's, so a reader who knows neither can follow it and a script can merge
- * the proposed fields as they are. */
 fun Candidate.toJson() = buildJsonObject {
     put("catalog", proposal.catalog)
     put("key", proposal.key)
@@ -157,7 +155,6 @@ class Backend(private val url: String, private val identity: Identity, private v
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "dragen-backend").apply { isDaemon = true } }
     private val origin = URI.create(url).let { "${it.scheme}://${it.authority}" }
 
-    /** @keep A backend on this machine, as a local run or a game test's, never feeds the deployed review queue. */
     val local = URI.create(url).host in setOf("127.0.0.1", "localhost", "[::1]")
 
     fun <T> async(call: Backend.() -> T): CompletableFuture<T> = CompletableFuture.supplyAsync({ call() }, worker)

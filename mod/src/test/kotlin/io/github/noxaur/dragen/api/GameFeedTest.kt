@@ -17,7 +17,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** @keep A second area, for the API's own tests only, so routing, containment and per-area watches are proved before a real one exists. */
 private class Probe(override val name: String, var watching: Watch, private val throws: Boolean = false) : Area {
     val heard = ArrayList<String>()
     var handed: List<SeenEntity>? = null

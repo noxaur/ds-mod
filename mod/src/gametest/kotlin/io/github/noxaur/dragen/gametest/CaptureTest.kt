@@ -109,7 +109,6 @@ class CaptureTest : FabricClientGameTest {
             ).forEach(world.server::runCommand)
             context.waitTicks(40)
             context.runOnClient<Nothing> { DragenClient.feature<PerformanceStats>().feature.enabled = true }
-            // @keep A wide capture watches the dragon, so the feed is handed the blocks and entities the API reads.
             file = context.computeOnClient<Path, Nothing> { DragenDebug.toggleCapture(it, wide = true)!! }
             context.enterTheEnd()
             listOf(

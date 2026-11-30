@@ -90,7 +90,6 @@ class CaptureSession(dir: Path, private val game: Game, wide: Boolean = false) :
     private var digStage = Int.MIN_VALUE
     private var digTarget: BlockPos? = null
 
-    /** @keep The feed is filtered by what the API wants, so a wide capture watches the dragon itself and its journal holds what any reader of the API would be fed. */
     private val fight = if (wide) game.api.boss.dragon.watch() else null
 
     init {

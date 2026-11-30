@@ -3,8 +3,6 @@ package io.github.noxaur.dragen.core.game
 data class Drop(val tier: String, val item: String) {
     val catalogName: String get() = item.replaceFirst(petLevel, "")
 
-    /** @keep Where the item sits on the line, and what follows a bracketed one. A bare item has no remainder, since it runs
-     * to the line's end. */
     private class Found(val drop: Drop, val item: IntRange, val remainder: IntRange?)
 
     companion object {
@@ -17,8 +15,6 @@ data class Drop(val tier: String, val item: String) {
 
         fun parse(line: String): Drop? = find(line)?.drop
 
-        /** @keep An item that opens a bracket ends at the bracket that closes it, so nothing after it is ever part of the
-         * item. One whose bracket never closes is not read at all. */
         private fun find(line: String): Found? {
             val match = announced.matchEntire(line) ?: return null
             val tier = match.groupValues[1]
@@ -34,10 +30,7 @@ data class Drop(val tier: String, val item: String) {
             return null
         }
 
-        /** @keep What of the line the grammar read and the server wrote: the tier, the item, and a remainder only in a form
-         * the server writes. Anything else after a bracketed item is left out, since it could hold anything. A bare item
-         * runs to the line's end, so it is read only as the captures show the server writes it: one coloured run of its
-         * own that ends the line, after a pet's level. Text appended in its own run, or with no colour, refuses the line. */
+        /** @keep The captures show a bare item only as one coloured run of its own that ends the line, after a pet's level. */
         fun read(line: ServerText): List<IntRange>? {
             val plain = line.plain
             val found = find(plain) ?: return null

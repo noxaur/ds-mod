@@ -14,8 +14,6 @@ class ReportGameData(config: DragenConfig) : HasFeature {
         config, "report-game-data", Area.ANYWHERE, Store.CONTRIBUTE, "Send game data new to Dragen to its developers, names removed.", default = false,
     )
 
-    /** @keep The contribute layer sets it, since it owns what is sent. The switch hears the lines itself, so a drop is
-     * read while the switch is on, whatever other feature is off. */
     var candidates: Candidates? = null
 
     init {

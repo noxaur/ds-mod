@@ -174,7 +174,6 @@ data class ArchiveSummary(val frames: Int, val printed: Int, val uncovered: List
 private val ENTITY_PACKET = Regex("Entity|Animat")
 private val ENTITY_STATE = setOf("minecraft:add_entity", "minecraft:login", "minecraft:remove_entities")
 
-/** @keep Entity packets carry only an id, so the type an agent filters by comes from the packet that added the entity. */
 private class Entities {
     private val types = HashMap<Int, String>()
 
@@ -201,8 +200,6 @@ private class Entities {
     }
 }
 
-/** @keep A part after the first opens mid-session, so an entity search learns the entities alive then from the parts before it, and returns why
- * it could not learn them all, as when a part is gone or lost frames. */
 private fun earlier(file: Path, part: Int, entities: Entities): String? {
     val first = firstPart(file, part)
     for (at in 1 until part) {
@@ -241,9 +238,6 @@ private class OpenGap(val text: String, val fromMillis: Long, val fromTick: Int?
     var toTick: Int? = null
 }
 
-/** @keep Frames, and the notes after them, are each written in the order the frames came, so a second pass over the same part reads the notes
- * beside the frames and joins each frame to its note while it holds one of each, however long the part. A note whose frame is not in the part
- * belongs to a frame of the part before, which rolled before the client handled it. */
 private class Search(
     private val filter: ArchiveFilter,
     private val carried: Int,
@@ -439,7 +433,6 @@ fun main(args: Array<String>) {
     exitProcess(status)
 }
 
-/** @keep A packet's fields, read by reflection so every packet type prints without a writer of its own. */
 class PacketJson(registries: RegistryAccess) {
     private val names = IdentityHashMap<Any, String>().apply {
         val all = BuiltInRegistries.REGISTRY.asSequence() + registries.registries().map { it.value() }.toList()

@@ -3,8 +3,6 @@ import { Context } from "effect";
 
 import type { CandidateReport, CandidateSample, Resolution, Verdict } from "./model.ts";
 
-/** @keep A proposal is its catalog file, its key and its fields as canonical JSON, and its id is a hash of the three, so
- * two players who saw the same thing count toward one proposal and a reviewer can name it. */
 export interface Proposal {
   readonly id: string;
   readonly catalog: string;
@@ -17,7 +15,6 @@ export interface CandidateLimits {
   readonly maxRows: number;
   readonly maxPlayerRows: number;
   readonly maxSamples: number;
-  // @keep A player's row last seen before this has expired, and frees its place.
   readonly expiredBefore: string;
 }
 

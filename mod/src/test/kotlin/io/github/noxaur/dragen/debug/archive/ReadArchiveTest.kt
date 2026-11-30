@@ -70,11 +70,10 @@ class ReadArchiveTest {
     private val play = GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(ClientRegistryLayer.createRegistryAccess().compositeAccess()))
     private val header get() = ArchiveHeader(SharedConstants.getCurrentVersion().name(), SharedConstants.getProtocolVersion(), 0, "test", "localhost", System.currentTimeMillis())
 
-    private fun encode(protocol: ProtocolInfo<*>, packet: Packet<*>): ByteBuf {
-        @Suppress("UNCHECKED_CAST")
-        val codec = protocol.codec() as StreamCodec<ByteBuf, Packet<*>>
-        return Unpooled.buffer().also { codec.encode(it, packet) }
-    }
+    @Suppress("UNCHECKED_CAST")
+    private fun codec(protocol: ProtocolInfo<*>) = protocol.codec() as StreamCodec<ByteBuf, Packet<*>>
+
+    private fun encode(protocol: ProtocolInfo<*>, packet: Packet<*>): ByteBuf = Unpooled.buffer().also { codec(protocol).encode(it, packet) }
 
     private fun protocol(phase: String) = when (phase) {
         "login" -> LoginProtocols.CLIENTBOUND
@@ -113,8 +112,7 @@ class ReadArchiveTest {
             val protocol = protocol(phase)
             val frame = encode(protocol, packet)
             session.frame(phase, frame)
-            @Suppress("UNCHECKED_CAST")
-            val decoded = (protocol.codec() as StreamCodec<ByteBuf, Packet<*>>).decode(frame.readerIndex(0))
+            val decoded = codec(protocol).decode(frame.readerIndex(0))
             session.decoded(decoded)
             val bundling = bundler
             val opened = if (bundling == null) protocol.bundlerInfo()?.startPacketBundling(decoded) else null
