@@ -46,6 +46,7 @@ class CandidatesTest {
     private class Run(
         catalog: () -> Catalog = Catalog::bundled,
         var dragSim: Boolean = true,
+        var reached: Boolean? = null,
         report: Boolean = true,
         dragSimOnly: Boolean = true,
         var tab: Set<String> = emptySet(),
@@ -54,7 +55,7 @@ class CandidatesTest {
         val config = DragenConfig()
         val reportGameData = ReportGameData(config).also { it.feature.enabled = report }
         private val only = DragSimOnly(config).also { it.feature.enabled = dragSimOnly }
-        val game = Game(listOf(reportGameData.feature, only.feature), worker = worker, readCatalog = catalog, connected = { dragSim })
+        val game = Game(listOf(reportGameData.feature, only.feature), worker = worker, readCatalog = catalog, reached = { reached ?: dragSim }, connected = { dragSim })
         val candidates = Candidates(game, { tab }, reportGameData.feature.session { HashMap() }).also { reportGameData.candidates = it }
         var now = 0L
 
@@ -233,6 +234,17 @@ class CandidatesTest {
         val unreadable = Run(catalog = { error("unreadable") }).also { it.tick() }
         unreadable.hear(dropLine("RARE", "Zealot Hat"))
         assertEquals(emptyList(), unreadable.sent(), "an empty catalog that failed to load would propose every item")
+    }
+
+    @Test
+    fun `the debug build's every-server switch never makes another server count as dragsim co`() {
+        for (dragSimOnly in listOf(true, false)) {
+            val elsewhere = Run(reached = false, dragSimOnly = dragSimOnly).also { it.tick() }
+            assertTrue(elsewhere.game.active)
+            elsewhere.hold("Zealot Hat", zealotHat)
+            elsewhere.hear(dropLine("RARE", "Zealot Hat"))
+            assertEquals(emptyList(), elsewhere.sent(), "Run Dragen only on dragsim.co: $dragSimOnly")
+        }
     }
 
     @Test

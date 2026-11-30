@@ -157,6 +157,9 @@ class Backend(private val url: String, private val identity: Identity, private v
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "dragen-backend").apply { isDaemon = true } }
     private val origin = URI.create(url).let { "${it.scheme}://${it.authority}" }
 
+    /** @keep A backend on this machine, as a local run or a game test's, never feeds the deployed review queue. */
+    val local = URI.create(url).host in setOf("127.0.0.1", "localhost", "[::1]")
+
     fun <T> async(call: Backend.() -> T): CompletableFuture<T> = CompletableFuture.supplyAsync({ call() }, worker)
 
     fun requests(): List<Request> {

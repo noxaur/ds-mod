@@ -125,7 +125,7 @@ object DragenClient : ClientModInitializer {
     internal fun start() {
         SettingsScreen.forget()
         tree = SettingsTree(settings, dev = dev)
-        game = Game(tree.features, connected = { anyServer || onDragSim })
+        game = Game(tree.features, reached ={ onDragSim || Account.backend.local }, connected = { anyServer || onDragSim })
         saved = SavedFiles(FabricLoader.getInstance().configDir.resolve("dragen/data"), game, Minecraft.getInstance().user.profileId.toString()).also { it.load() }
         readouts = Readouts(game, settings.hud, tree.feature())
         tabs = TabListPoller(game)

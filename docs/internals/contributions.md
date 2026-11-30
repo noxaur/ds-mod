@@ -46,6 +46,10 @@ Only the parts of the line the collector read go: for a drop, the tier, the item
 
 An area or place goes only when the mod already knows it as one of the server's, because the sidebar names any island, which could name its owner. An inventory's item id, rarity and type go only in the shapes the server writes them, read only on dragsim.co and forgotten when the player leaves, so another server's item never stands in. Candidates are read only on dragsim.co, and never before the catalog is read, since an empty one would propose every item.
 
+## Only dragsim.co feeds the review queue
+
+The debug build runs features on every server for testing, but that switch never counts as dragsim.co for candidates, so a developer elsewhere sends nothing to the review queue. A backend on the player's own machine does count, so a game test or a local run exercises the flow with no switch in the release jar. Unread lines and item sightings follow DragSim Only as the features do, since nothing holds them to dragsim.co.
+
 ## A candidate's item data comes from what the sightings read
 
 The catalog's other item fields show only in an inventory, so when the player's own inventory showed an item of the proposed name this session, its fields go with the candidate. The sightings already read those slots, so this costs a lookup by name. Watching the inventory for the dropped item was rejected, because it would poll for a rare event. An item renamed by a reforge or stars is not matched.
