@@ -128,6 +128,15 @@ class DragonLifecycleTest {
     }
 
     @Test
+    fun `a read keeps the scan when the server sets its clock back a few ticks`() {
+        val rig = DragonRig()
+        rig.tick(1_200)
+        rig.api.phase
+        rig.tick(1_195)
+        assertNotEquals(Watch.NOTHING, rig.feed.wanted)
+    }
+
+    @Test
     fun `a read before a warp to a world whose clock is earlier stops the scan`() {
         val quiet = DragonRig()
         quiet.tick(30_000)

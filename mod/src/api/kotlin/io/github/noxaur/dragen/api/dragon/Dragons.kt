@@ -101,14 +101,15 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     private var eyesChanged = Tick(0.0)
     private var tabChanged = Tick(0.0)
 
-    private var readAt: Tick? = null
+    private var ticks = 0L
+    private var readAt: Long? = null
     private var holds = 0
 
     var reads = 0L
         private set
 
     fun <T> read(value: Dragons.() -> T): T {
-        readAt = clock.tick
+        readAt = ticks
         reads++
         return value()
     }
@@ -144,7 +145,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     override val wanted: Watch
         get() {
-            val wanted = holds > 0 || bus.listening || readAt?.let { clock.tick - it in TickSpan(0.0)..READ_LASTS } == true
+            val wanted = holds > 0 || bus.listening || readAt?.let { ticks - it <= READ_LASTS } == true
             val area = altar.area
             if (!wanted && watching !== Watch.NOTHING) unseen()
             if (!wanted) watching = Watch.NOTHING
@@ -388,6 +389,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     }
 
     override fun tick() {
+        ticks++
         val now = clock.tick
         last = now
         ticking = now
@@ -592,8 +594,8 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     }
 
     private companion object {
-        /** @keep A readout that reads the dragon is rebuilt every tick, and the server's clock can skip one, so two ticks cover every reader still on. */
-        val READ_LASTS = TickSpan(2.0)
+        /** @keep Counted in the API's own ticks, since the server's clock jumps back a few ticks when it corrects the client's. */
+        const val READ_LASTS = 2L
         const val END = "The End"
         const val DRAGON = "minecraft:ender_dragon"
         const val LIGHTNING = "minecraft:lightning_bolt"
