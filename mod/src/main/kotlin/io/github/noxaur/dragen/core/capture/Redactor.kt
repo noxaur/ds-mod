@@ -164,7 +164,7 @@ class Redactor(private val names: Set<String>) {
 
     fun redact(record: JournalRecord): JournalRecord = when (record) {
         is JournalRecord.Opened, is JournalRecord.Watched, is JournalRecord.Repeat -> record
-        is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World -> record
+        is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World, is Observation.Hit -> record
         is Observation.Chat -> Observation.Chat(coded(record.text, ::typed))
         is Observation.Self -> Observation.Self(alias(record.name))
         is Observation.TabList -> {

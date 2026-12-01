@@ -22,7 +22,7 @@ import io.github.noxaur.dragen.api.ticks
 import io.github.noxaur.dragen.api.world.BlockArea
 import kotlin.math.abs
 
-private val CODES = Regex("§.")
+internal val CODES = Regex("§.")
 
 private fun amount(written: String): Long? {
     val scale = when (written.lastOrNull()) {

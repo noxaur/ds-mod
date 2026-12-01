@@ -86,6 +86,11 @@ class Feeds(private val feed: GameFeed, private val clock: ClockFeed, private va
         feed.container(title)
     }
 
+    fun hit(entity: String) {
+        record { Observation.Hit(entity) }
+        feed.hit(entity)
+    }
+
     fun kill(name: String) {
         record { Observation.Kill(name) }
         feed.kill(name)

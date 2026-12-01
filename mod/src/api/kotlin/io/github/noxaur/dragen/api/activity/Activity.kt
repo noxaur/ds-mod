@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.api.activity
 
 import io.github.noxaur.dragen.api.GameClock
+import io.github.noxaur.dragen.api.dragon.CODES
 import io.github.noxaur.dragen.api.feed.Area
 import io.github.noxaur.dragen.api.feed.Watch
 
@@ -8,6 +9,9 @@ import io.github.noxaur.dragen.api.feed.Watch
 public sealed interface Activity {
     /** @keep The server's `/afk` rewards menu is open. */
     public data object Afk : Activity
+
+    /** @keep The player takes part in a dragon fight, by placing an eye or hitting the dragon. The fight itself is `api.dragon`. */
+    public data object Dragon : Activity
 
     /** @keep The player kills zealots. A Zealot Bruiser is not a zealot here. */
     public data object Zealots : Activity {
@@ -48,6 +52,14 @@ internal class Activities(private val clock: GameClock) : Area {
         afk = title?.startsWith(AFK_TITLE) == true
     }
 
+    override fun chat(text: String) {
+        if (text.replace(CODES, "").startsWith(OWN_EYE)) saw(Activity.Dragon)
+    }
+
+    override fun hit(entity: String) {
+        if (entity == DRAGON) saw(Activity.Dragon)
+    }
+
     override fun kill(name: String) {
         if (Activity.Zealots.isZealot(name)) saw(Activity.Zealots)
     }
@@ -60,8 +72,12 @@ internal class Activities(private val clock: GameClock) : Area {
     private companion object {
         const val AFK_TITLE = "AFK Rewards · "
         const val ENDS_AFTER_MILLIS = 60_000L
+        const val DRAGON = "minecraft:ender_dragon"
+
+        /** @keep The server writes the player's own eye as `» You placed a Summoning Eye! (1/8)`, and another player's with their name. */
+        const val OWN_EYE = "» You placed a"
 
         /** @keep Highest first. AFK outranks them all and is left out, since it ends when its menu closes rather than on a clock. */
-        val RANKED = listOf(Activity.Zealots::class)
+        val RANKED = listOf(Activity.Dragon::class, Activity.Zealots::class)
     }
 }

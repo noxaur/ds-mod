@@ -13,6 +13,7 @@ fun Observation.handTo(feeds: Feeds) = when (this) {
     is Observation.TabList -> feeds.tabList(rows)
     is Observation.Sidebar -> feeds.sidebar(lines)
     is Observation.Container -> feeds.container(title)
+    is Observation.Hit -> feeds.hit(entity)
     is Observation.Kill -> feeds.kill(name)
     is Observation.BossBars -> feeds.bossBars(bars)
     is Observation.Entities -> feeds.entities(seen)
