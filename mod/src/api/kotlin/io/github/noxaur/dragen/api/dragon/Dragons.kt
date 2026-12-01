@@ -250,7 +250,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     private fun dragon(entity: SeenEntity, now: Tick) {
         val dragon = dragons.getOrPut(entity.id) {
-            Tracked(DragonId(next++), entity.id, Kits.of(DragonType(chatType ?: "")).traits.map { it() }, now, generation).also {
+            Tracked(DragonId(next++), entity.id, Kits.of(DragonType(chatType ?: "")).traits.map { it() }, now, generation, clock).also {
                 val announced = chatSpawnAt?.let { at -> now - at <= MATCH } == true || phase is Phase.Arriving
                 if (announced) bus.later { DragonSpawned(now, it.view.get()) }
             }

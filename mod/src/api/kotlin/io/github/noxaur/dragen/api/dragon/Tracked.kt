@@ -2,6 +2,7 @@ package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.feed.SeenPart
 import io.github.noxaur.dragen.api.ExperimentalGameApi
+import io.github.noxaur.dragen.api.GameClock
 import io.github.noxaur.dragen.api.Generation
 import io.github.noxaur.dragen.api.frozen
 import io.github.noxaur.dragen.api.Memo
@@ -9,6 +10,7 @@ import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickSpan
 import io.github.noxaur.dragen.api.Vec3
 import kotlin.math.atan2
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -85,7 +87,8 @@ internal class Course(private val path: List<Vec3>, private val hovering: Boolea
 /** @keep The client never learns a dragon's velocity, which stays at what the last velocity packet set, so velocity is
  * the change in position over the last tick, and its path starts again after a tick it went unseen. Its yaw faces away from where it flies, so its facing is turned half a turn. */
 @OptIn(ExperimentalGameApi::class)
-internal class Tracked(val id: DragonId, val entity: Int, val traits: List<Trait>, val born: Tick, private val generation: Generation) {
+internal class Tracked(val id: DragonId, val entity: Int, val traits: List<Trait>, val born: Tick, private val generation: Generation, private val clock: GameClock) {
+    private val bornAt = clock.wallMillis()
     var type: DragonType? = null
     var health: Health = Health(0, 0)
     var position: Vec3 = Vec3.ZERO
@@ -138,7 +141,7 @@ internal class Tracked(val id: DragonId, val entity: Int, val traits: List<Trait
     }
 
     fun build(): Dragon = Dragon(
-        id, entity, born, type, health, position, velocity, facing,
+        id, entity, (clock.wallMillis() - bornAt).milliseconds, type, health, position, velocity, facing,
         parts.map { HitBox(DragonPart(it.name), it.box) }.frozen(), attack?.view?.get(), Course(path.toList(), movement is Hover, velocity, seen, position), movement,
     )
 

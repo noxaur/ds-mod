@@ -24,6 +24,8 @@ public class GameClock internal constructor(private val wall: () -> Long) {
             return ((ticks.last() - ticks.first()) * 1000.0 / span).coerceIn(0.0, TICKS_PER_SECOND)
         }
 
+    internal fun wallMillis(): Long = wall()
+
     public fun realTime(span: TickSpan): Duration = (span.ticks * 1000.0 / rate()).milliseconds
 
     public fun realTimeUntil(tick: Tick): Duration = realTime(tick - this.tick)

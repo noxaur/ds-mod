@@ -32,7 +32,7 @@ The API scans the world only while something reads it or listens, and stops two 
 
 ## Time is the world's game time, counted in ticks
 
-The server times its attacks in ticks, so the clock is the client world's game time, and real time comes from the ticks per second the server actually runs at, measured from its time packets. The rate the client is told was rejected, because dragsim.co lags without telling it, and milliseconds were rejected, because they drift from the server's ticks. The clock reads the wall time itself, so a reader can't pass a time that disagrees with it, and only the code that built it can move it.
+The server times its attacks in ticks, so the clock is the client world's game time, and real time comes from the ticks per second the server actually runs at, measured from its time packets. The rate the client is told was rejected, because dragsim.co lags without telling it. A dragon's time alive is the one span kept on the wall clock, from when the API first saw it, because minutes of ticks turned into time at the current rate drifted by minutes during lag. The clock reads the wall time itself, and only the code that built it can move it.
 
 ## The debug overlay is a reader like any feature
 

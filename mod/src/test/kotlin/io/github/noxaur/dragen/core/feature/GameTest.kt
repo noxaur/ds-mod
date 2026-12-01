@@ -12,6 +12,7 @@ import io.github.noxaur.dragen.core.feature.combat.bosses.bossbeacon.BossBeacon
 import io.github.noxaur.dragen.core.feature.combat.bosses.bosstracer.BossTracer
 import io.github.noxaur.dragen.core.feature.end.dragon.dragontimer.DragonTimer
 import io.github.noxaur.dragen.core.feature.end.dragon.eyeguard.EyeGuard
+import io.github.noxaur.dragen.core.feature.end.dragon.fireballalert.FireballAlert
 import io.github.noxaur.dragen.core.feature.end.protector.protectorstatus.ProtectorStatus
 import io.github.noxaur.dragen.core.feature.hud.equipmentdisplay.EquipmentDisplay
 import io.github.noxaur.dragen.core.feature.general.dragen.dragsimonly.DragSimOnly
@@ -316,20 +317,33 @@ class GameTest : Harness() {
         assertEquals(1 to 0, heard(off = false) to heard(off = true))
     }
 
-    @Test
-    fun `the dragon's time alive counts the wall clock, whatever rate the server last ran at`() {
+    private fun timeAlive(timerFromStart: Boolean): List<String>? {
         fun second(at: Long, gameTime: Long) {
             game.tick(at)
             game.feeds.time(gameTime)
             game.seeDragon(gameTime)
         }
+        val timer = tree.feature<DragonTimer>()
+        tree.feature<FireballAlert>().feature.enabled = true
+        timer.feature.enabled = timerFromStart
         game.post(0, TabList(listOf(text("Area: The End"))))
         game.feeds.chat("☠ The Young Dragon has spawned!")
         for (s in 0L..60L) second(s * 1_000, s * 20)
         second(62_000, 60 * 20 + 5)
+        timer.feature.enabled = true
         game.tick(62_050)
         game.tick(62_100)
-        assertEquals(listOf("Young Dragon: 1:01"), rows(tree.feature<DragonTimer>()))
+        return rows(timer)
+    }
+
+    @Test
+    fun `the dragon's time alive counts the wall clock, whatever rate the server last ran at`() {
+        assertEquals(listOf("Young Dragon: 1:02"), timeAlive(timerFromStart = true))
+    }
+
+    @Test
+    fun `a timer switched on mid-fight during lag shows the time since the API first saw the dragon`() {
+        assertEquals(listOf("Young Dragon: 1:02"), timeAlive(timerFromStart = false))
     }
 
     @Test

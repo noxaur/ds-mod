@@ -7,6 +7,7 @@ import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.world.ZoneName
+import kotlin.time.Duration
 
 /** @keep Reading the dragon keeps the API scanning the world for it, so there is nothing to open or close, and a reader that stops reading stops the scan two ticks later. */
 public class DragonFight internal constructor(private val owner: Dragons) {
@@ -65,7 +66,9 @@ public class Dragon internal constructor(
     public val id: DragonId,
     /** @keep The game's entity id, so a mark attached to it is drawn where the dragon is in each frame. */
     public val entity: Int,
-    public val spawnTick: Tick,
+    /** @keep Measured on the wall clock since the API first saw the dragon, because ticks turned into time at a lagging
+     * server's rate drift by minutes. */
+    public val alive: Duration,
     public val type: DragonType?,
     public val health: Health,
     public val position: Vec3,
