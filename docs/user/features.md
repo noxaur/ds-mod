@@ -127,7 +127,7 @@ Kills per Eye: 14.9
 [Lvl 1] Enderman: 1 (1 all-time)
 ```
 
-<sub>Eyes per Hour counts only time in The End. Kills are an estimate from your Combat XP, and can be a few off in a crowd. Zealot Bruisers are not counted.</sub>
+<sub>Shows from your first zealot kill until a minute after your last, so it stays hidden while you only stand in The End. Eyes per Hour counts only that time. Kills are an estimate from your Combat XP, and can be a few off in a crowd. Zealot Bruisers are not counted.</sub>
 
 ## Combat
 

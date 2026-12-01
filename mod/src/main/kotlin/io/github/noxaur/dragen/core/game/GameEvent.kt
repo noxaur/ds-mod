@@ -43,6 +43,11 @@ data class ActionBar(val text: ServerText) : FeatureEvent
 @SerialName("death")
 data class EntityDied(val entity: String, val name: ServerText, val x: Double, val y: Double, val z: Double) : FeatureEvent
 
+/** @keep The mod tells this from a death and the Combat XP bar behind it, so it is never captured, only read again from those two. */
+@Serializable
+@SerialName("killed")
+data class Killed(val name: ServerText) : FeatureEvent
+
 @Serializable
 @SerialName("head")
 data class HeadPlaced(val x: Int, val y: Int, val z: Int) : FeatureEvent

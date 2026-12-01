@@ -94,6 +94,10 @@ sealed interface Observation : JournalRecord {
     class Container(val title: String?) : Observation
 
     @Serializable
+    @SerialName("feed.kill")
+    class Kill(val name: String) : Observation
+
+    @Serializable
     @SerialName("feed.bossbars")
     class BossBars(val bars: List<SeenBossBar>) : Observation
 

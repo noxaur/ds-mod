@@ -28,6 +28,7 @@ import io.github.noxaur.dragen.core.game.FrameRate
 import io.github.noxaur.dragen.core.game.PingMeasured
 import io.github.noxaur.dragen.core.game.ServerTime
 import io.github.noxaur.dragen.core.game.Item
+import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.game.Sidebar
 import io.github.noxaur.dragen.core.game.SlotChanged
 import io.github.noxaur.dragen.core.game.SlotClicked
@@ -187,6 +188,7 @@ class FeatureReplayTest {
         is HeadPlaced -> "(head placed) at ${event.x}, ${event.y}, ${event.z}"
         is ActionBar -> "(action bar) ${event.text.plain}"
         is EntityDied -> "(died) ${event.name.plain}"
+        is Killed -> "(you killed) ${event.name.plain}"
         is EntitySeen -> "(seen) ${event.id} ${event.entity} ${event.name.plain}" + (event.head?.let { " wearing ${name(it)}" } ?: "")
         is EntityRenamed -> "(renamed) ${event.id} ${event.name.plain}"
         is EntityGone -> "(gone) ${event.id}"

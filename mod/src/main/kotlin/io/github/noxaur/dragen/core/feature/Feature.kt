@@ -122,8 +122,6 @@ class Feature(
 
     internal var worlds: () -> Int = { 0 }
 
-    val here: Boolean get() = inArea()
-
     val areaName: String? get() = named()
 
     internal var named: () -> String? = { null }
@@ -158,7 +156,22 @@ class Feature(
         listeners += { api -> api.dragon.on(type) { event -> if (runs) metrics.time(id) { handler(event) } } }
     }
 
-    internal fun listenWhile(runs: Boolean) {
+    private var heldSince = NEVER
+    private var heldBefore = 0L
+
+    /** @keep How long the feature has run, measured at each tick, so a tracker's rate leaves out the time its gate was closed. */
+    fun heldMillis(now: Long): Long = heldBefore + if (heldSince == NEVER) 0 else now - heldSince
+
+    internal fun held(runs: Boolean, now: Long) {
+        if (runs && heldSince == NEVER) heldSince = now
+        if (!runs && heldSince != NEVER) {
+            heldBefore += now - heldSince
+            heldSince = NEVER
+        }
+        listenWhile(runs)
+    }
+
+    private fun listenWhile(runs: Boolean) {
         if (listeners.isEmpty() || runs == listening.isNotEmpty()) return
         if (runs) listeners.mapTo(listening) { it(api) }
         else {
@@ -361,6 +374,7 @@ class Feature(
     ) = HudBlock(if (headed) header else text {}, HudBuilder().apply(rows).rows, look, dock, icon)
 
     private companion object {
+        const val NEVER = Long.MIN_VALUE
         val WORDS = mapOf("hud" to "HUD", "ui" to "UI", "dragsim" to "DragSim", "skyblock" to "SkyBlock", "hotd" to "HOTD", "afk" to "AFK")
     }
 }

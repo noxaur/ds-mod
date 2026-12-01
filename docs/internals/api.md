@@ -12,7 +12,7 @@ The world's edge hands the API what the game shows through one feed, which hands
 
 ## The player does one activity at a time
 
-The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon's details stay in the dragon, so the fight has one source. The player's container opens join the feed for it.
+The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon's details stay in the dragon, so the fight has one source. The player's container opens and own kills join the feed for it.
 
 ## An activity ends a minute after its last evidence
 

@@ -27,11 +27,13 @@ class ZealotTrackerTest : FabricClientGameTest {
 
         context.worldBuilder().create().use { world ->
             context.enterTheEnd()
-            world.server.runCommand("""tellraw @a "§6§lRARE DROP! §7(§5Summoning Eye§7) (§b✯ 90%§7)"""")
             listOf("Mine", "Theirs").forEach { world.server.runCommand("""execute at @a run summon pig ~ ~ ~3 {CustomName:"[Lv55] Zealot $it",NoAI:1b,Silent:1b}""") }
             context.waitTicks(20)
             world.server.runCommand("""kill @e[name="[Lv55] Zealot Mine"]""")
             world.server.runCommand("""title @a actionbar "+375.84 Combat (18.3%)"""")
+            // @keep The tracker runs only once the player kills a zealot, so the drop comes after the kill.
+            context.waitTicks(1)
+            world.server.runCommand("""tellraw @a "§6§lRARE DROP! §7(§5Summoning Eye§7) (§b✯ 90%§7)"""")
             context.waitTicks(10)
             world.server.runCommand("""kill @e[name="[Lv55] Zealot Theirs"]""")
             context.waitTicks(10)

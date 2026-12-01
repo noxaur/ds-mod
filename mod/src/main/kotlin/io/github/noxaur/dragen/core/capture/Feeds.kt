@@ -86,6 +86,11 @@ class Feeds(private val feed: GameFeed, private val clock: ClockFeed, private va
         feed.container(title)
     }
 
+    fun kill(name: String) {
+        record { Observation.Kill(name) }
+        feed.kill(name)
+    }
+
     fun bossBars(bars: List<SeenBossBar>) {
         record { Observation.BossBars(bars) }
         feed.bossBars(bars)

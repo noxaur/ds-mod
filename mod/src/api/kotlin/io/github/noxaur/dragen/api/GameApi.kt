@@ -24,7 +24,7 @@ public class GameSystem(wall: () -> Long) {
     private val measured = GameClock(wall)
     private val counts = Counts()
     private val dragons = Dragons(measured, counts)
-    private val activities = Activities()
+    private val activities = Activities(measured)
 
     public val api: GameApi = GameApi(measured, DragonFight(dragons), World(), Diagnostics(counts), activities)
 
