@@ -81,6 +81,11 @@ class Feeds(private val feed: GameFeed, private val clock: ClockFeed, private va
         feed.sidebar(lines)
     }
 
+    fun container(title: String?) {
+        record { Observation.Container(title) }
+        feed.container(title)
+    }
+
     fun bossBars(bars: List<SeenBossBar>) {
         record { Observation.BossBars(bars) }
         feed.bossBars(bars)

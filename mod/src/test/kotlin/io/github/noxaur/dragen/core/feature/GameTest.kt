@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.core.feature
 import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.dragon.DragonSpawned
 import io.github.noxaur.dragen.api.Vec3
+import io.github.noxaur.dragen.api.activity.Activity
 import io.github.noxaur.dragen.harness.Harness
 import io.github.noxaur.dragen.harness.chat
 import io.github.noxaur.dragen.harness.text
@@ -18,6 +19,7 @@ import io.github.noxaur.dragen.core.feature.hud.equipmentdisplay.EquipmentDispla
 import io.github.noxaur.dragen.core.feature.general.dragen.dragsimonly.DragSimOnly
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.Boss
+import io.github.noxaur.dragen.core.game.ContainerOpened
 import io.github.noxaur.dragen.core.game.EntityGone
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.LeftServer
@@ -26,6 +28,8 @@ import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.core.game.TabList
 import io.github.noxaur.dragen.core.game.WorldChanged
 import io.github.noxaur.dragen.core.text.Role
+import io.github.noxaur.dragen.core.text.text as styled
+import io.github.noxaur.dragen.core.hud.HudBlock
 import io.github.noxaur.dragen.core.world.EntityBeam
 import io.github.noxaur.dragen.core.world.Tracer
 import kotlin.test.Test
@@ -269,6 +273,37 @@ class GameTest : Harness() {
         tree.feature<ProtectorStatus>().feature.enabled = true
         game.tick(2_000)
         assertEquals(before, hud(tree.feature<ProtectorStatus>()))
+    }
+
+    @Test
+    fun `a feature hears a line and shows its readout only while its area and its activity both hold`() {
+        val afk = ContainerOpened(5, text("AFK Rewards · 15:00"), 90)
+        val closed = ContainerOpened(0, null, 46)
+        val end = TabList(listOf(text("Area: The End")))
+        val hub = TabList(listOf(text("Area: Hub")))
+        val gates = listOf("neither" to (Area.ANYWHERE to null), "area" to (Area.END to null), "activity" to (Area.ANYWHERE to Activity.Afk::class), "both" to (Area.END to Activity.Afk::class))
+        val heard = gates.map { (name, gate) ->
+            var lines = 0
+            val feature = Feature(config, "listener", gate.first, Store.END, "Hears a line in a test.", activity = gate.second, hud = { HudBlock(styled { body("shown") }, emptyList()) })
+            feature.line("ping") { lines++ }
+            val game = Game(listOf(feature), worker = Runnable::run)
+            val shown = listOf(hub to closed, end to closed, hub to afk, end to afk).joinToString(" ") { (area, menu) ->
+                game.post(0, listOf(area, menu, chat("ping")))
+                game.tick(0)
+                val readout = game.readouts.single().hud != null
+                "${if (lines > 0) "heard" else "-"}/${if (readout) "shown" else "-"}".also { lines = 0 }
+            }
+            "$name: $shown"
+        }
+        assertEquals(
+            listOf(
+                "neither: heard/shown heard/shown heard/shown heard/shown",
+                "area: -/- heard/shown -/- heard/shown",
+                "activity: -/- -/- heard/shown heard/shown",
+                "both: -/- -/- -/- heard/shown",
+            ),
+            heard,
+        )
     }
 
     @Test

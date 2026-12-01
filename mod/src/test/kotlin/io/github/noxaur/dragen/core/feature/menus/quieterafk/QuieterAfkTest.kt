@@ -40,14 +40,14 @@ class QuieterAfkTest : Harness(alone = QuieterAfk::class) {
 
     @Test
     fun `the screen is not quiet with the feature off`() {
-        post(ContainerOpened(5, text("${QuieterAfk.TITLE}15:00"), 90))
+        post(ContainerOpened(5, text("AFK Rewards · 15:00"), 90))
         afk.feature.enabled = false
         assertFalse(afk.quiet)
     }
 
     @Test
     fun `the menu stays lit for half a minute after the mouse last moved`() {
-        post(ContainerOpened(5, text("${QuieterAfk.TITLE}15:00"), 90))
+        post(ContainerOpened(5, text("AFK Rewards · 15:00"), 90))
         assertTrue(afk.lit(time, 10, 10))
         assertTrue(afk.lit(time + QuieterAfk.LIT_MILLIS - 1, 10, 10))
         assertFalse(afk.lit(time + QuieterAfk.LIT_MILLIS, 10, 10))
@@ -57,12 +57,12 @@ class QuieterAfkTest : Harness(alone = QuieterAfk::class) {
 
     @Test
     fun `the menu lights again on each visit, but not on the server's reopen each second`() {
-        post(ContainerOpened(5, text("${QuieterAfk.TITLE}15:00"), 90))
+        post(ContainerOpened(5, text("AFK Rewards · 15:00"), 90))
         afk.lit(time, 10, 10)
-        post(ContainerOpened(5, text("${QuieterAfk.TITLE}14:59"), 90))
+        post(ContainerOpened(5, text("AFK Rewards · 14:59"), 90))
         assertFalse(afk.lit(time + QuieterAfk.LIT_MILLIS, 10, 10))
         post(ContainerOpened(0, null, 46))
-        post(ContainerOpened(7, text("${QuieterAfk.TITLE}15:00"), 90))
+        post(ContainerOpened(7, text("AFK Rewards · 15:00"), 90))
         assertTrue(afk.lit(time + QuieterAfk.LIT_MILLIS, 10, 10))
     }
 }

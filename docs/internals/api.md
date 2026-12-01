@@ -4,11 +4,19 @@ How features read the game through one API. How it reads the dragon is in [the d
 
 ## Features read the game from one root
 
-A feature reads the game through one API with four areas, each under the name a reader would guess: the clock, the dragon, the world and the diagnostics. Before it, three dragon features each parsed chat with their own patterns and their own idea of the current dragon. A bosses area holding the dragon was rejected, because the dragon was its only boss and every read paid one more name for it. Each fact has one path, so two paths can't drift apart.
+A feature reads the game through one API with five areas, each under the name a reader would guess: the clock, the dragon, the world, the diagnostics and the activity. Before it, three dragon features each parsed chat with their own patterns and their own idea of the current dragon. A bosses area holding the dragon was rejected, because the dragon was its only boss and every read paid one more name for it. Each fact has one path, so two paths can't drift apart.
 
 ## The game has one feed, and each area reads from it
 
 The world's edge hands the API what the game shows through one feed, which hands each area only the entities and blocks it asked for and counts an area that fails without stopping the others. A feed per area was rejected, because chat and the tab list are seen once for the whole game, and with a second area each line would be handed, recorded and redacted twice. The clock keeps its own feed.
+
+## The player does one activity at a time
+
+The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon's details stay in the dragon, so the fight has one source. The player's container opens join the feed for it.
+
+## An activity ends a minute after its last evidence
+
+Each activity keeps its own clock and ends 60 seconds after its last evidence, so a lower one still live takes over when a higher one ends. AFK is the exception: it is the server's AFK menu and ends the moment the menu closes, so the screen comes back at once. A world change clears every activity, because a slayer quest can't be seen after a hop. Keeping one across the hop was rejected for the same reason.
 
 ## The API compiles alone, in plain Kotlin
 
@@ -28,7 +36,7 @@ A feature reads the phase and each dragon as state whenever it rebuilds, so one 
 
 ## Reading or listening keeps the API scanning
 
-The API scans the world only while something reads it or listens, and stops two ticks after the last read. The mod opens a feature's listeners only while it is on and in its area, and a listener names its event by type. A handle to open and close was rejected, because it was a second way in, and a declared read was rejected, because a forgotten one would fail silently. A method per event was rejected, because each new one took three edits.
+The API scans the world only while something reads it or listens, and stops two ticks after the last read. The mod opens a feature's listeners only while it is on and its gates hold, and a listener names its event by type. A handle to open and close was rejected, because it was a second way in, and a declared read was rejected, because a forgotten one would fail silently. A method per event was rejected, because each new one took three edits.
 
 ## Time is the world's game time, counted in ticks
 

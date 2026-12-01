@@ -26,9 +26,9 @@ A chat line or an alert a feature sends is held until the tick ends. Printed fro
 
 The tab list, the sidebar and the open container are folded into shared state before any feature sees the event. Twenty features that each parsed the tab list would pay twenty times and drift apart. A container arrives as one event per changed slot, as the server sends it, because a whole inventory per change would make an hour's capture too large to keep.
 
-## The area lock lives in the mod, not the feature
+## The area and activity gates live in the mod, not the feature
 
-A feature names its area, and the mod gives it events and a readout only there. Each feature checking the area for itself was rejected: four features had three different checks, and one kept saving loot from other areas. Before the server names an area the player is in none, because a wrong count is saved for good, while a late readout costs only a quarter of a second.
+A feature names its area, its activity, both or neither, and the mod gives it events, listeners and a readout only while every gate it named holds. An area says where the player stands and an activity what they are doing, so a zealot tracker gates on grinding zealots, not on standing in The End. Each feature checking the area for itself was rejected: four features had three different checks, and one kept saving loot from other areas. Before the server names an area the player is in none, because a wrong count is saved for good, while a late readout costs only a quarter of a second.
 
 ## A waypoint shows only in the area it was made in
 

@@ -12,6 +12,7 @@ fun Observation.handTo(feeds: Feeds) = when (this) {
     is Observation.Self -> feeds.self(name)
     is Observation.TabList -> feeds.tabList(rows)
     is Observation.Sidebar -> feeds.sidebar(lines)
+    is Observation.Container -> feeds.container(title)
     is Observation.BossBars -> feeds.bossBars(bars)
     is Observation.Entities -> feeds.entities(seen)
     Observation.Tick -> feeds.tick()

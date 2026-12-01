@@ -166,9 +166,9 @@ class Game(
     }
 
     fun wants(type: Class<out GameEvent>) =
-        tap != null || type == ServerTime::class.java || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
+        tap != null || type == ServerTime::class.java || type == ContainerOpened::class.java || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
 
-    fun reaches(type: Class<out GameEvent>) = active && features.any { it.enabled && type in it.handlers && it.area.holds(tab, sidebar) }
+    fun reaches(type: Class<out GameEvent>) = active && features.any { it.enabled && type in it.handlers && it.holds }
 
     fun entityFilters(): List<EntityFilter> {
         val all = tap != null
@@ -217,7 +217,10 @@ class Game(
                     places.value = places.value.with(tab, sidebar)
                 }
             }
-            is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
+            is ContainerOpened -> true.also {
+                metrics.time("container") { container.opened(event) }
+                feeds.container(event.title?.plain)
+            }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
             is ServerTime -> true.also { feeds.time(event.gameTime) }
             WorldChanged, LeftServer -> true.also {
@@ -241,7 +244,7 @@ class Game(
                 if (event == LeftServer) readouts[i].missedLeave = true
                 continue
             }
-            val reaches = event is TabList || event is Sidebar || event is WorldChanged || event is LeftServer || feature.area.holds(tab, sidebar)
+            val reaches = event is TabList || event is Sidebar || event is WorldChanged || event is LeftServer || feature.holds
             val heard = if (entity) feature.entityFilters.view(held.before, held.after, event) ?: continue else event
             val handler = if (reaches) feature.handlers[heard.javaClass] else null
             feature.forget(heard)
@@ -303,7 +306,7 @@ class Game(
         for (readout in readouts) {
             val feature = readout.feature
             val enabled = readout.on
-            feature.listenWhile(enabled && feature.area.holds(tab, sidebar))
+            feature.listenWhile(enabled && feature.holds)
             if (!readout.live && !readout.stale && readout.sharedSeen == sharedChanges && !feature.redrawn && enabled && time - readout.refreshedAt in 0 until REFRESH_MILLIS) continue
             readout.stale = !enabled
             readout.sharedSeen = sharedChanges
@@ -313,7 +316,7 @@ class Game(
             var slots = emptyMap<Int, SlotMark>()
             var marks = emptyList<Mark>()
             val reads = system.reads
-            if (enabled && feature.area.holds(tab, sidebar)) {
+            if (enabled && feature.holds) {
                 metrics.time(readout.metric) { hud = feature.hud?.invoke(time) }
                 metrics.time(readout.slotsMetric) { slots = feature.slots?.invoke(time) ?: emptyMap() }
                 metrics.time(readout.marksMetric) { marks = feature.marks?.invoke(time) ?: emptyList() }
