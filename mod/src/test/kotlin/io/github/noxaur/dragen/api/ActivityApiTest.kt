@@ -259,6 +259,27 @@ class ActivityApiTest {
         )
     }
 
+    private val revenant = spawn.first { (it.event as? EntitySeen)?.name?.plain?.startsWith("☠ Revenant Horror") == true }
+
+    @Test
+    fun `a revenant in view after the player's quest fails is another player's, and leaves Slayer's minute alone`() {
+        val failed = line(readCapture(Path.of("src/test/resources/features/slayer-tracker/failed-quest.jsonl")), "SLAYER QUEST FAILED")
+        watch(upTo(quests, "☠ SLAYER BOSS SPAWNING!"), at = 0)
+        post(1_000, failed)
+        post(2_000, revenant)
+        assertEquals(Activity.Slayer("Revenant Horror", null), game.api.activity)
+        game.tick(61_000)
+        assertNull(game.api.activity)
+    }
+
+    @Test
+    fun `a revenant in view after a new quest starts is not yet the player's`() {
+        watch(upTo(quests, "☠ SLAYER BOSS SPAWNING!"), at = 0)
+        post(1_000, line(quests, "SLAYER QUEST STARTED!"))
+        post(2_000, revenant)
+        assertEquals(Activity.Slayer(null, null), game.api.activity)
+    }
+
     private fun fight(fixture: Path, onFirstTick: (DragonRig) -> Unit = {}): List<String> {
         val rig = DragonRig()
         val seen = ArrayList<String>()

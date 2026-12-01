@@ -96,6 +96,7 @@ internal class Activities(private val clock: GameClock, private val bosses: (mob
     private fun quest(slayer: Activity.Slayer, running: Boolean) {
         saw(slayer)
         questRunning = running
+        spawningAt = null
     }
 
     override fun hit(entity: String) {
