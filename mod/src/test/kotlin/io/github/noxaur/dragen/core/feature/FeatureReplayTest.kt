@@ -51,13 +51,20 @@ import java.util.SortedMap
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
+import io.github.noxaur.dragen.core.capture.eventTypes
 import kotlinx.serialization.json.Json
 import io.github.noxaur.dragen.debug.capture.handTo
 import io.github.noxaur.dragen.debug.capture.expandJournal
 import io.github.noxaur.dragen.core.capture.readJournal
 import io.github.noxaur.dragen.core.capture.Observation
 import io.github.noxaur.dragen.core.capture.Journal
+import io.github.noxaur.dragen.core.capture.journalLine
+import io.github.noxaur.dragen.api.activity.Activity
+import io.github.noxaur.dragen.core.feature.end.trackers.zealottracker.ZealotDrops
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.io.path.createTempFile
 import java.util.Locale
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
@@ -74,14 +81,19 @@ private const val JOINED = Int.MIN_VALUE + 1
 class FeatureReplayTest {
     private val root = Path.of("src/test/resources/features")
 
-    private class Fed(val time: Long, val observation: Observation)
+    /** @keep `before` counts the events of its tick that the fixture holds above the record, which is the order the game handed them in. */
+    private class Fed(val time: Long, val observation: Observation, val before: Int)
 
-    private fun journal(fixture: Path): SortedMap<Int, List<Fed>> =
-        expandJournal(fixture.readLines().asSequence().filter(String::isNotBlank)).mapNotNull { line ->
+    private fun journal(fixture: Path): SortedMap<Int, List<Fed>> {
+        val events = HashMap<Int, Int>()
+        return expandJournal(fixture.readLines().asSequence().filter(String::isNotBlank)).mapNotNull { line ->
             val json = Json.parseToJsonElement(line).jsonObject
+            val tick = json["tick"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
+            if (json.getValue("type").jsonPrimitive.content in eventTypes) events.merge(tick, 1, Int::plus)
             val observation = readJournal(json) as? Observation ?: return@mapNotNull null
-            json.getValue("tick").jsonPrimitive.int to Fed(json.getValue("t").jsonPrimitive.long, observation)
+            tick to Fed(json.getValue("t").jsonPrimitive.long, observation, events[tick] ?: 0)
         }.groupBy({ it.first }, { it.second }).toSortedMap()
+    }
 
     /** @keep The journal of the ticks after the event before `events` through their last, so a replay cut in two hands each tick to the API once. */
     private fun SortedMap<Int, List<Fed>>.during(events: List<Captured>, after: Int? = null): SortedMap<Int, List<Fed>> {
@@ -101,26 +113,36 @@ class FeatureReplayTest {
             val byTick = events.groupBy { it.tick ?: Int.MIN_VALUE }
             val window = events.firstOrNull { it.tick == null || it.tick > JOINED }?.time ?: Long.MIN_VALUE
             var time = minOf(events.firstOrNull()?.time ?: Long.MAX_VALUE, fed.values.first().first().time)
-            fun hand(records: List<Fed>) {
-                for (record in records) {
-                    time = maxOf(time, record.time)
-                    game.wall = time
-                    record.observation.handTo(game.feeds)
-                }
+            // @keep Posting an event hands the API what the game made of it, such as a kill, and the journal holds that record too, so it is handed only when posting did not make it again
+            val made = ArrayList<String>()
+            var handing = false
+            val outer = game.feeds.journal
+            game.feeds.journal = Journal { at, record ->
+                if (!handing && record is Observation) made += journalLine(0, record, 0)
+                outer?.record(at, record)
+            }
+            fun hand(record: Fed) {
+                if (made.remove(journalLine(0, record.observation, 0))) return
+                time = maxOf(time, record.time)
+                game.wall = time
+                handing = true
+                record.observation.handTo(game.feeds)
+                handing = false
             }
             for (tick in (byTick.keys + fed.keys).toSortedSet()) {
-                // @keep The game hands the API a chat line before any feature hears it, and posting an event hands it the container, hit, kill or slayer boss before the features too, so those records are not handed again
-                val (chat, rest) = fed[tick].orEmpty().partition { it.observation is Observation.Chat }
-                hand(chat)
-                for (captured in byTick[tick].orEmpty()) {
+                val records = ArrayDeque(fed[tick].orEmpty())
+                for ((index, captured) in byTick[tick].orEmpty().withIndex()) {
+                    while (records.firstOrNull()?.let { it.before <= index } == true) hand(records.removeFirst())
                     posted(captured.time, captured.event, game.post(captured.time, captured.event))
                     time = captured.time
                 }
-                hand(rest.filter { it.observation !is Observation.Container && it.observation !is Observation.Hit && it.observation !is Observation.Kill && it.observation !is Observation.SlayerBoss })
+                records.forEach(::hand)
+                made.clear()
                 game.tick(time)
                 // @keep A journal starts at the last change of world before the window, and what a feature said or showed before the window is not the fixture's
                 if (time < window && byTick[tick] == null) game.messages.clear() else ticked(time)
             }
+            game.feeds.journal = outer
             return
         }
         if (events.none { it.tick != null }) {
@@ -486,17 +508,17 @@ class FeatureReplayTest {
         val kill = readCapture(root.resolve("zealot-tracker/kills.jsonl")).dropWhile { it.event !is EntityDied }.take(2)
         val boss = first("boss-tracer/slayer-boss.jsonl") { (it as? EntitySeen)?.name?.plain?.startsWith("☠ Revenant Horror") == true }
         val events = (listOf(slain, afk, Captured(slain.time, Hit("minecraft:ender_dragon"))) + kill + boss).map { it.copy(time = slain.time, tick = 7) }
-        // @keep The journal the game wrote for that tick, read from the five events above
+        // @keep The journal the game wrote for that tick, read from the five events above, each after as many of them as the game had posted
         val journal = listOf(
-            Observation.Chat((slain.event as SystemMessage).text.plain),
-            Observation.Container((afk.event as ContainerOpened).title?.plain),
-            Observation.Hit("minecraft:ender_dragon"),
-            Observation.Kill((kill.first().event as EntityDied).name.plain),
-            Observation.SlayerBoss((boss.event as EntitySeen).name.plain),
+            0 to Observation.Chat((slain.event as SystemMessage).text.plain),
+            2 to Observation.Container((afk.event as ContainerOpened).title?.plain),
+            3 to Observation.Hit("minecraft:ender_dragon"),
+            5 to Observation.Kill((kill.first().event as EntityDied).name.plain),
+            6 to Observation.SlayerBoss((boss.event as EntitySeen).name.plain),
         )
         val handed = ArrayList<String>()
         game.feeds.journal = Journal { _, record -> if (record is Observation) handed += record.javaClass.simpleName }
-        play(game, events, posted = { _, event, _ -> handed += "(posted) ${event.javaClass.simpleName}" }, fed = sortedMapOf(7 to journal.map { Fed(slain.time, it) }))
+        play(game, events, posted = { _, event, _ -> handed += "(posted) ${event.javaClass.simpleName}" }, fed = sortedMapOf(7 to journal.map { (before, record) -> Fed(slain.time, record, before) }))
         assertEquals(
             listOf(
                 "Chat", "(posted) SystemMessage", "Container", "(posted) ContainerOpened", "Hit", "(posted) Hit",
@@ -504,6 +526,42 @@ class FeatureReplayTest {
             ),
             handed,
         )
+    }
+
+    /** @keep A fixture of the given capture lines, retimed into one tick at the time of the first. */
+    private fun oneTick(lines: List<String>, tick: Int): Path {
+        val time = Json.parseToJsonElement(lines.first()).jsonObject.getValue("t")
+        val fixture = createTempFile("replay-order", ".jsonl")
+        fixture.writeText(lines.joinToString("\n", postfix = "\n") { line ->
+            JsonObject(Json.parseToJsonElement(line).jsonObject + mapOf("t" to time, "tick" to JsonPrimitive(tick))).toString()
+        })
+        return fixture
+    }
+
+    @Test
+    fun `play hands the API a tick's chat and events in the order the capture has them`() {
+        val shared = root.resolve("shared/activity-handovers.jsonl").readLines()
+        val death = shared.indices.first { "\"type\":\"death\"" in shared[it] && "Zealot" in shared[it] && "Combat" in shared[it + 1] }
+        val eye = shared.indexOfFirst { "\"type\":\"feed.chat\"" in it && "You placed a Summoning Eye" in it }
+        val fixture = oneTick(listOf(shared[death], shared[death + 1], shared[eye], shared[eye + 1]), tick = 9)
+        val session = fresh("zealot-tracker")
+        val feature = session.readout().feature
+        play(session.game, events(feature, fixture), fed = journal(fixture))
+        assertEquals(1, (feature.state!!.value as ZealotDrops).kills, "The zealot died before the player placed their eye, so it counts")
+    }
+
+    @Test
+    fun `play hands the API a journal record whose event the fixture left out`() {
+        val shared = root.resolve("shared/activity-handovers.jsonl").readLines()
+        val line = shared.first { "\"type\":\"system\"" in it }
+        val time = Json.parseToJsonElement(line).jsonObject.getValue("t").jsonPrimitive.long
+        val fixture = createTempFile("replay-order", ".jsonl")
+        // @keep The game journals a hit on the dragon as it posts the hit, and this cut kept the record but not the hit, ten seconds before its window
+        fixture.writeText(journalLine(time - 10_000, Observation.Hit("minecraft:ender_dragon"), 1) + "\n" + line + "\n")
+        val game = fresh(ciTree().features.first().id).game
+        val seen = ArrayList<Activity?>()
+        play(game, readCapture(fixture), posted = { _, _, _ -> seen += game.api.activity }, fed = journal(fixture))
+        assertEquals(listOf<Activity?>(Activity.Dragon), seen)
     }
 
     @Test
