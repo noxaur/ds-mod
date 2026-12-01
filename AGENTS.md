@@ -40,7 +40,7 @@ We can't compromise on these.
 
 ## Docs
 
-Before you change an area, read its page in `docs/internals/`. Most code changes need no doc change. Update the page when a change alters a decision it records, or how a player uses a feature.
+Before you change an area, read its page in `docs/internals/`. Most changes need no comment and no doc change, because a name, a type or a test says why. A fact the code can't show, such as how the server behaves, goes beside the one place it explains, and a page records only a decision that shapes its whole area. Update the page when a change alters one of those decisions, or how a player uses a feature.
 
 ## Checks
 

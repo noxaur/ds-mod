@@ -53,7 +53,7 @@ test("fails a page that records more decisions than a reader can take in", () =>
     "operations/release.md": "# Release\n",
   });
   assert.deepEqual(check(docs), [
-    "docs/internals/menus.md:1: this page records 21 decisions, and a page holds at most 20, so a reader can take in one topic. Split off a topic into its own page, merge decisions that share a reason, and drop a section that only says what a change did, since the commit says that.",
+    "docs/internals/menus.md:1: this page records 21 decisions, and a page holds at most 20, so a reader can take in one topic. Split off a topic into its own page, merge decisions that share a reason, drop a section that only says what a change did, since the commit says that, and move a reason that holds in one place into the code it explains.",
   ]);
 });
 
