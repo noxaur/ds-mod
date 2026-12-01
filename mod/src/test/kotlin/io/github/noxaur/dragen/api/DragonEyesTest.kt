@@ -1,23 +1,25 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.EyeEvent
-import io.github.noxaur.dragen.api.boss.dragon.EyeKind
+import io.github.noxaur.dragen.api.dragon.EyePlaced
+import io.github.noxaur.dragen.api.dragon.EyeRemoved
+import io.github.noxaur.dragen.api.dragon.Summoned
+import io.github.noxaur.dragen.api.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.EyeKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class DragonEyesTest {
     private val rig = DragonRig()
-    private val placed = ArrayList<EyeEvent>()
-    private val removed = ArrayList<EyeEvent>()
+    private val placed = ArrayList<EyePlaced>()
+    private val removed = ArrayList<EyeRemoved>()
     private val hold = rig.system.holdDragon()
     private val fight = rig.api
     private var gameTime = 0L
 
     init {
-        rig.api.events.onEyePlaced { placed += it }
-        rig.api.events.onEyeRemoved { removed += it }
+        rig.api.on<EyePlaced> { placed += it }
+        rig.api.on<EyeRemoved> { removed += it }
         rig.feed.self(SELF)
         RING.forEach { (x, z) -> frame(x, z, eye = false) }
         repeat(TOWER) { rig.feed.block(CENTER, Y + it, CENTER, "minecraft:glass") }
@@ -91,7 +93,7 @@ class DragonEyesTest {
     @Test
     fun `taking back every eye from a part-filled altar is no summon, and each removal is told`() {
         val summoned = ArrayList<Any>()
-        rig.api.events.onSummoned { summoned += it }
+        rig.api.on<Summoned> { summoned += it }
         frame(RING[0].first, RING[0].second, eye = true)
         tick()
         frame(RING[1].first, RING[1].second, eye = true)
@@ -120,7 +122,7 @@ class DragonEyesTest {
     @Test
     fun `an eye taken while nothing watched is not told when the watch reopens`() {
         val quiet = DragonRig()
-        val gone = ArrayList<EyeEvent>()
+        val gone = ArrayList<EyeRemoved>()
         val held = quiet.system.holdDragon()
         quiet.feed.wanted
         fun frames(taken: Boolean) = RING.forEachIndexed { i, (x, z) -> quiet.feed.block(x, Y, z, "minecraft:end_portal_frame[eye=${i == 0 && !taken}]") }
@@ -130,7 +132,7 @@ class DragonEyesTest {
         quiet.feed.wanted
         quiet.tick(2)
         quiet.system.holdDragon()
-        quiet.api.events.onEyeRemoved { gone += it }
+        quiet.api.on<EyeRemoved> { gone += it }
         quiet.feed.wanted
         frames(taken = true)
         quiet.tick(3)

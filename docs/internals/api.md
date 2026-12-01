@@ -68,7 +68,7 @@ An attack carries its steps, the ticks at which something is due, and its projec
 
 ## A feature listens only while it runs
 
-A listener keeps the API scanning, so the mod opens a feature's listeners while it is on and in its area and closes them when it stops. A listener added once for the session was rejected, because it would keep the scan on outside the End. Each kind of event has its own listener method, which a feature names, so the event's type is spelled at the call, and each returns a subscription that removes it, for a tool such as the debug overlay that listens on its own.
+A listener keeps the API scanning, so the mod opens a feature's listeners while it is on and in its area and closes them when it stops. A listener added once for the session was rejected, because it would keep the scan on outside the End. A listener names the kind of event it hears by its type, and naming the family hears them all. A method per kind was rejected, because each new event took a method, a channel and a list entry, and the debug overlay needed seventeen listeners.
 
 ## The debug overlay reads on the tick
 

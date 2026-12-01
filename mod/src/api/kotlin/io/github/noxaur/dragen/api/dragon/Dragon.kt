@@ -1,27 +1,26 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.Box
 import io.github.noxaur.dragen.api.ExperimentalGameApi
+import io.github.noxaur.dragen.api.Subscription
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.Attack
-import io.github.noxaur.dragen.api.boss.AttackId
-import io.github.noxaur.dragen.api.boss.BossId
-import io.github.noxaur.dragen.api.boss.Debuff
-import io.github.noxaur.dragen.api.boss.Health
-import io.github.noxaur.dragen.api.boss.Projectile
-import io.github.noxaur.dragen.api.boss.ProjectileId
 import io.github.noxaur.dragen.api.world.ZoneName
 
 /** @keep Reading the dragon keeps the API scanning the world for it, so there is nothing to open or close, and a reader that stops reading stops the scan two ticks later. */
-public class DragonBoss internal constructor(private val owner: Dragons, public val events: DragonEvents) {
+public class DragonFight internal constructor(private val owner: Dragons) {
+    /** @keep A listener keeps the API scanning until its subscription is closed. Listening to DragonEvent hears every kind. */
+    public fun <E : DragonEvent> on(type: Class<E>, listener: (E) -> Unit): Subscription = owner.bus.listen(type, listener)
+
+    public inline fun <reified E : DragonEvent> on(noinline listener: (E) -> Unit): Subscription = on(E::class.java, listener)
+
     /** @keep Null while the API can't tell where the fight stands, such as outside the End. */
     public val phase: DragonPhase? get() = owner.read { phase() }
 
     public val debuffs: List<Debuff> get() = owner.read { debuffs() }
 
-    public fun dragon(id: BossId): Dragon? = owner.read { dragon(id) }
+    public fun dragon(id: DragonId): Dragon? = owner.read { dragon(id) }
 
     public fun attack(id: AttackId): Attack? = owner.read { attack(id) }
 
@@ -63,7 +62,7 @@ public class HitBox internal constructor(public val part: DragonPart, public val
 
 @OptIn(ExperimentalGameApi::class)
 public class Dragon internal constructor(
-    public val id: BossId,
+    public val id: DragonId,
     /** @keep The game's entity id, so a mark attached to it is drawn where the dragon is in each frame. */
     public val entity: Int,
     public val spawnTick: Tick,
@@ -85,36 +84,34 @@ public class Dragon internal constructor(
 }
 
 @ExperimentalGameApi
-public abstract class Movement internal constructor(public val startTick: Tick, public val endTick: Tick?) {
-    internal abstract fun ended(at: Tick): Movement
+public sealed interface Movement {
+    public val startTick: Tick
+    public val endTick: Tick?
 }
 
 @ExperimentalGameApi
-public class Flight internal constructor(startTick: Tick, endTick: Tick?) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Flight(startTick, at)
-}
+public data class Flight(override val startTick: Tick, override val endTick: Tick?) : Movement
 
 @ExperimentalGameApi
-public class Hover internal constructor(startTick: Tick, endTick: Tick?) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Hover(startTick, at)
-}
+public data class Hover(override val startTick: Tick, override val endTick: Tick?) : Movement
 
 @ExperimentalGameApi
-public class Recovery internal constructor(startTick: Tick, endTick: Tick?) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Recovery(startTick, at)
-}
+public data class Recovery(override val startTick: Tick, override val endTick: Tick?) : Movement
 
 /** @keep The server warns of no dive, so one is told by the dragon's fall. It starts where the dragon was, and once it ends it knows where it bottomed and which purge zone it landed in or beside. */
 @ExperimentalGameApi
-public class Dive internal constructor(
-    startTick: Tick,
-    endTick: Tick?,
+public data class Dive(
+    override val startTick: Tick,
+    override val endTick: Tick?,
     public val from: Vec3,
     public val bottom: Vec3?,
     public val purgeZone: ZoneName?,
-) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Dive(startTick, at, from, bottom, purgeZone)
+) : Movement
 
-    internal fun landed(at: Tick, bottom: Vec3, purge: ZoneName?): Dive =
-        Dive(startTick, at, from, bottom, purge)
+@OptIn(ExperimentalGameApi::class)
+internal fun Movement.ended(at: Tick): Movement = when (this) {
+    is Flight -> copy(endTick = at)
+    is Hover -> copy(endTick = at)
+    is Recovery -> copy(endTick = at)
+    is Dive -> copy(endTick = at)
 }

@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.api
 
+import io.github.noxaur.dragen.api.dragon.DragonSpawned
 import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.core.capture.Feeds
@@ -27,7 +28,7 @@ class FeedJournalTest {
 
         fun open() {
             hold = rig.system.holdDragon()
-            spawns = rig.api.events.onSpawned { heard += "${it.tick.whole}: spawned ${it.dragon.id}" }
+            spawns = rig.api.on<DragonSpawned> { heard += "${it.tick.whole}: spawned ${it.dragon.id}" }
         }
 
         fun close() {

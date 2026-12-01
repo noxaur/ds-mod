@@ -1,10 +1,11 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.AttackEvent
-import io.github.noxaur.dragen.api.boss.AttackStep
-import io.github.noxaur.dragen.api.boss.ProjectileEvent
-import io.github.noxaur.dragen.api.boss.StepEvent
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.AttackEnded
+import io.github.noxaur.dragen.api.dragon.AttackStarted
+import io.github.noxaur.dragen.api.dragon.ProjectileGone
+import io.github.noxaur.dragen.api.dragon.StepReached
+import io.github.noxaur.dragen.api.dragon.AttackStep
+import io.github.noxaur.dragen.api.dragon.DragonPhase
 import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.world.Zone
 import kotlin.test.Test
@@ -15,12 +16,12 @@ import kotlin.test.assertNotEquals
 class DragonLifecycleTest {
     private val rig = DragonRig()
     private val feed = rig.feed
-    private val started = ArrayList<AttackEvent>()
-    private val ended = ArrayList<AttackEvent>()
+    private val started = ArrayList<AttackStarted>()
+    private val ended = ArrayList<AttackEnded>()
 
     init {
-        rig.api.events.onAttackStarted { started += it }
-        rig.api.events.onAttackEnded { ended += it }
+        rig.api.on<AttackStarted> { started += it }
+        rig.api.on<AttackEnded> { ended += it }
         feed.tabList(listOf("Area: The End"))
     }
 
@@ -54,8 +55,8 @@ class DragonLifecycleTest {
 
     @Test
     fun `a fireball that outlives its dragon is still told gone`() {
-        val gone = ArrayList<ProjectileEvent>()
-        rig.api.events.onProjectileGone { gone += it }
+        val gone = ArrayList<ProjectileGone>()
+        rig.api.on<ProjectileGone> { gone += it }
         rig.system.holdDragon()
         spawned()
         feed.chat("[BOSS] Protector Dragon: FIREBALL!!")
@@ -70,8 +71,8 @@ class DragonLifecycleTest {
 
     @Test
     fun `a clock set back a tick reaches no step twice`() {
-        val reached = ArrayList<StepEvent>()
-        rig.api.events.onStepReached { reached += it }
+        val reached = ArrayList<StepReached>()
+        rig.api.on<StepReached> { reached += it }
         rig.system.holdDragon()
         tick(1, dragon())
         feed.chat("[BOSS] Protector Dragon: I call upon the god of thunder")

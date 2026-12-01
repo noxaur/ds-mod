@@ -1,11 +1,11 @@
-package io.github.noxaur.dragen.api.boss
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
 
 @JvmInline
-public value class BossId internal constructor(private val number: Long) {
+public value class DragonId internal constructor(private val number: Long) {
     override fun toString(): String = "#$number"
 }
 
@@ -74,7 +74,7 @@ public class Projectile internal constructor(
 
 public class Attack internal constructor(
     public val id: AttackId,
-    public val bossId: BossId,
+    public val dragonId: DragonId,
     public val kind: AttackKind,
     public val startTick: Tick,
     public val endTick: Tick?,
@@ -92,16 +92,3 @@ public class Attack internal constructor(
 public class Debuff internal constructor(public val kind: DebuffKind, public val startTick: Tick, public val endTick: Tick?, public val cause: Attack?) {
     override fun toString(): String = "${kind.name} from ${startTick.whole}"
 }
-
-public abstract class BossEvent internal constructor(public val tick: Tick)
-
-public class AttackEvent internal constructor(tick: Tick, public val attack: Attack) : BossEvent(tick)
-
-public class StepEvent internal constructor(tick: Tick, public val step: AttackStep) : BossEvent(tick)
-
-public class ProjectileEvent internal constructor(tick: Tick, public val projectile: Projectile) : BossEvent(tick)
-
-public class DebuffEvent internal constructor(tick: Tick, public val debuff: Debuff) : BossEvent(tick)
-
-/** @keep One step can produce many strikes, and each links to the same step when the API finds one due. */
-public class Strike internal constructor(tick: Tick, public val position: Vec3, public val attackId: AttackId?, public val step: AttackStep?) : BossEvent(tick)

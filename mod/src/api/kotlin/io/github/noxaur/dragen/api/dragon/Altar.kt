@@ -1,4 +1,4 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.Player
 import io.github.noxaur.dragen.api.Progress

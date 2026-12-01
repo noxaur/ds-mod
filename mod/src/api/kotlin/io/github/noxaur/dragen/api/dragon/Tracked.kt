@@ -1,4 +1,4 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.feed.SeenPart
 import io.github.noxaur.dragen.api.ExperimentalGameApi
@@ -8,15 +8,6 @@ import io.github.noxaur.dragen.api.Memo
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickSpan
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.Attack
-import io.github.noxaur.dragen.api.boss.AttackId
-import io.github.noxaur.dragen.api.boss.AttackKind
-import io.github.noxaur.dragen.api.boss.AttackStep
-import io.github.noxaur.dragen.api.boss.BossId
-import io.github.noxaur.dragen.api.boss.Health
-import io.github.noxaur.dragen.api.boss.Projectile
-import io.github.noxaur.dragen.api.boss.ProjectileId
-import io.github.noxaur.dragen.api.boss.ProjectileKind
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -32,7 +23,7 @@ private fun facing(yaw: Double, pitch: Double): Vec3 {
 
 internal class AttackState(
     val id: AttackId,
-    val boss: BossId,
+    val boss: DragonId,
     val kind: AttackKind,
     val start: Tick,
     val planned: Tick?,
@@ -94,7 +85,7 @@ internal class Course(private val path: List<Vec3>, private val hovering: Boolea
 /** @keep The client never learns a dragon's velocity, which stays at what the last velocity packet set, so velocity is
  * the change in position over the last tick, and its path starts again after a tick it went unseen. Its yaw faces away from where it flies, so its facing is turned half a turn. */
 @OptIn(ExperimentalGameApi::class)
-internal class Tracked(val id: BossId, val entity: Int, val traits: List<Trait>, val born: Tick, private val generation: Generation) {
+internal class Tracked(val id: DragonId, val entity: Int, val traits: List<Trait>, val born: Tick, private val generation: Generation) {
     var type: DragonType? = null
     var health: Health = Health(0, 0)
     var position: Vec3 = Vec3.ZERO

@@ -1,13 +1,9 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickSpan
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.AttackKind
-import io.github.noxaur.dragen.api.boss.DebuffKind
-import io.github.noxaur.dragen.api.boss.ProjectileKind
-import io.github.noxaur.dragen.api.boss.StepKind
 import io.github.noxaur.dragen.api.ticks
 
 internal sealed interface Signal {

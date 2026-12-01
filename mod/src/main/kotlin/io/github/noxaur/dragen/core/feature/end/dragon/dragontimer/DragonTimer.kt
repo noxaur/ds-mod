@@ -1,7 +1,7 @@
 package io.github.noxaur.dragen.core.feature.end.dragon.dragontimer
 
 import io.github.noxaur.dragen.api.Tick
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.DragonPhase
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.Feature

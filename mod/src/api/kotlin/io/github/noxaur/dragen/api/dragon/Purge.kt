@@ -1,4 +1,4 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.world.Zone
