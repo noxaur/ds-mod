@@ -15,10 +15,12 @@ Internal docs record the decisions, the constraints and the traps that the code 
 - [Glossary](internals/glossary.md): the words the code and the docs use, each with one meaning.
 - [Features](internals/features.md): how a feature gets events and shared state, and why it never runs in a frame.
 - [Captures](internals/captures.md): what the recorder writes, why it ships in the release jar, and how a capture is redacted.
+- [Packet archive](internals/archive.md): what the debug build keeps of every packet in the developer's sessions, and how it is searched.
 - [Contributions](internals/contributions.md): requests, uploads, item sightings, and the one switch for everything the mod reports.
 - [Backend and website](internals/backend.md): the Effect API inside Void, the one file that touches the database, and the website on Vercel.
 - [Sign-in](internals/sign-in.md): why a player is their Minecraft account, and how the mod and the website sign in.
-- [Game API](internals/api.md): why features read the game through one API, what it exposes, how it reads the world, and how a dragon is composed.
+- [Game API](internals/api.md): why features read the game through one API, and how it is shaped, fed and kept scanning.
+- [The dragon](internals/dragon.md): how the API reads the dragon fight from the world, the server's tables and chat.
 - [Catalog](internals/catalog.md): what the mod knows about the game as data, how it ships and loads, and why a catalog never breaks an older release.
 - [Player data](internals/player-data.md): the one layer every feature reads the player's own data from, kept for each profile.
 - [Profiles](internals/profiles.md): how the backend looks players up and rebuilds item tooltips, and how the viewer draws them.

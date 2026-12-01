@@ -43,3 +43,16 @@ test("names the file, the line and the fix for each rule it breaks", () => {
     `docs/operations is read by an agent. The machine, desktop and accounts are the user's, so write "the user's".`,
   ]);
 });
+
+test("fails a page that records more decisions than a reader can take in", () => {
+  const decisions = Array.from({ length: 21 }, (_, index) => `## Decision ${index}\n\nThe mod decided ${index}.\n`).join("\n");
+  const docs = write(mkdtempSync(join(tmpdir(), "docs-")), {
+    "README.md": "- [Install](user/install.md)\n- [Menus](internals/menus.md)\n- [Release](operations/release.md)\n",
+    "user/install.md": "# Install\n",
+    "internals/menus.md": `# Menus\n\n${decisions}`,
+    "operations/release.md": "# Release\n",
+  });
+  assert.deepEqual(check(docs), [
+    "docs/internals/menus.md:1: this page records 21 decisions, and a page holds at most 20, so a reader can take in one topic. Split off a topic into its own page, merge decisions that share a reason, and drop a section that only says what a change did, since the commit says that.",
+  ]);
+});

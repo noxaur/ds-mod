@@ -26,6 +26,12 @@ export function check(docs: string): string[] {
     failures.push(...code, "docs/internals records decisions in the domain's words, so it names no code. Say what was decided and why, and let the source show how.");
   }
   for (const page of decisions) {
+    const sections = read(page).filter((line) => line.startsWith("## ")).length;
+    if (sections > 20) {
+      failures.push(
+        `docs/${page}:1: this page records ${sections} decisions, and a page holds at most 20, so a reader can take in one topic. Split off a topic into its own page, merge decisions that share a reason, and drop a section that only says what a change did, since the commit says that.`,
+      );
+    }
     let head = 1;
     let length = 0;
     const out = () => {
