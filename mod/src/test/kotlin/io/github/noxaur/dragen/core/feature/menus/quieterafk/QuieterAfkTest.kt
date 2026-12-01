@@ -65,4 +65,13 @@ class QuieterAfkTest : Harness(alone = QuieterAfk::class) {
         post(ContainerOpened(7, text("AFK Rewards · 15:00"), 90))
         assertTrue(afk.lit(time + QuieterAfk.LIT_MILLIS, 10, 10))
     }
+
+    @Test
+    fun `the menu lights again on a visit back from another menu under the same window id`() {
+        post(ContainerOpened(5, text("AFK Rewards · 15:00"), 90))
+        afk.lit(time, 10, 10)
+        post(ContainerOpened(5, text("Compensation Rewards"), 90))
+        post(ContainerOpened(5, text("AFK Rewards · 15:00"), 90))
+        assertTrue(afk.lit(time + QuieterAfk.LIT_MILLIS, 10, 10))
+    }
 }

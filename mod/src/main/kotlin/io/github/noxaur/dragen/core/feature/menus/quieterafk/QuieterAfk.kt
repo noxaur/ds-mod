@@ -25,6 +25,7 @@ class QuieterAfk(config: DragenConfig) : HasFeature {
             menu = opened.id
             mouseX = Int.MIN_VALUE
         }
+        feature.whenStopped { menu = NONE }
     }
 
     val quiet: Boolean get() = feature.runs

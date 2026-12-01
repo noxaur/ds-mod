@@ -162,11 +162,19 @@ class Feature(
     /** @keep How long the feature has run, measured at each tick, so a tracker's rate leaves out the time its gate was closed. */
     fun heldMillis(now: Long): Long = heldBefore + if (heldSince == NEVER) 0 else now - heldSince
 
+    private var onStop: () -> Unit = {}
+
+    /** @keep Runs at the first tick the feature stops running, as when its activity ends. */
+    fun whenStopped(run: () -> Unit) {
+        onStop = run
+    }
+
     internal fun held(runs: Boolean, now: Long) {
         if (runs && heldSince == NEVER) heldSince = now
         if (!runs && heldSince != NEVER) {
             heldBefore += now - heldSince
             heldSince = NEVER
+            onStop()
         }
         listenWhile(runs)
     }
