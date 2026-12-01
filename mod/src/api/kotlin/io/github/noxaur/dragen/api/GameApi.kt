@@ -1,5 +1,7 @@
 package io.github.noxaur.dragen.api
 
+import io.github.noxaur.dragen.api.activity.Activities
+import io.github.noxaur.dragen.api.activity.Activity
 import io.github.noxaur.dragen.api.dragon.DragonFight
 import io.github.noxaur.dragen.api.dragon.Dragons
 import io.github.noxaur.dragen.api.feed.GameFeed
@@ -10,16 +12,22 @@ public class GameApi internal constructor(
     public val dragon: DragonFight,
     public val world: World,
     public val diagnostics: Diagnostics,
-)
+    private val activities: Activities,
+) {
+    /** @keep Null while the player is doing nothing the API can tell. */
+    public val activity: Activity? get() = activities.current
+}
 
-public class GameSystem(wall: () -> Long) {
-    public constructor() : this(System::currentTimeMillis)
+/** @keep `bosses` names the slayer boss of a quest's mob kind, such as `Revenant Horror` for `Zombies`, from the mod's catalog, or null when the catalog doesn't know it. */
+public class GameSystem(bosses: (mobs: String) -> String? = { null }, wall: () -> Long) {
+    public constructor() : this(wall = System::currentTimeMillis)
 
     private val measured = GameClock(wall)
     private val counts = Counts()
     private val dragons = Dragons(measured, counts)
+    private val activities = Activities(measured, bosses)
 
-    public val api: GameApi = GameApi(measured, DragonFight(dragons), World(), Diagnostics(counts))
+    public val api: GameApi = GameApi(measured, DragonFight(dragons), World(), Diagnostics(counts), activities)
 
     public val clock: ClockFeed = ClockFeed(measured)
 
@@ -29,7 +37,7 @@ public class GameSystem(wall: () -> Long) {
     /** @keep Counts every read of the dragon, so the mod can tell which readouts read the game's live state. */
     public val reads: Long get() = dragons.reads
 
-    public val feed: GameFeed = GameFeed(listOf(dragons), counts)
+    public val feed: GameFeed = GameFeed(listOf(dragons, activities), counts)
 }
 
 /** @keep What the API saw that it could not read or that disagreed with itself, counted so a server change shows up rather than being settled quietly. */

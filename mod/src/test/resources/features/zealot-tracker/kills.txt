@@ -1,12 +1,9 @@
 +   0.0s > (tab list) Area: The End; Lobby: #3; Dragon: Spawned; Protector: Rising (Tier 2/5, 135); Purse: 526,384,539
-             Zealot Tracker
-               Eyes: 0
-               Eyes per Hour: -
-               All-Time Eyes: 0
 +   0.2s > [DRAGON] Player21: hello
 +   0.3s > [DRAGON] Player22: hello
 +   0.5s > (died) [Lv55] Zealot 0/13000
 +   0.5s > (action bar) 1,501/1,501❤      +376.36 Combat (23.4%)     ✎ Mana 3,043/3,143
+             (turned on)
              Zealot Tracker
                Eyes: 0
                Eyes per Hour: -

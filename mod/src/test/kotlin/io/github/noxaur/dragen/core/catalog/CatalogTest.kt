@@ -2,7 +2,9 @@ package io.github.noxaur.dragen.core.catalog
 
 import io.github.noxaur.dragen.core.feature.Game
 import io.github.noxaur.dragen.harness.fixtureEvents
+import io.github.noxaur.dragen.harness.fixtures as harnessFixtures
 import io.github.noxaur.dragen.core.game.Drop
+import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.Item
 import io.github.noxaur.dragen.core.game.SlotChanged
 import io.github.noxaur.dragen.core.game.SystemMessage
@@ -161,5 +163,42 @@ class CatalogTest {
         assertSame(Catalog.EMPTY, game.catalog, "The catalog is taken only on the tick thread")
         game.tick(0)
         assertTrue(game.catalog.knows("Golden Eye"))
+    }
+
+    private val quest = Regex("""   » Slay [\d,]+ Combat XP worth of (.+)\.""")
+
+    private fun unproven(slayers: Map<String, CatalogSlayer>): List<String> {
+        return slayers.mapNotNull { (mobs, slayer) ->
+            val proven = harnessFixtures.any { events ->
+                val from = events.indexOfFirst { it is SystemMessage && quest.matchEntire(it.text.plain)?.groupValues?.get(1) == mobs }
+                from >= 0 && events.drop(from).any { event ->
+                    val name = (event as? SystemMessage)?.text?.plain ?: (event as? EntitySeen)?.name?.plain
+                    name != null && "${slayer.boss} " in name
+                }
+            }
+            "$mobs: no fixture shows a quest for $mobs and then ${slayer.boss}".takeUnless { proven }
+        }
+    }
+
+    @Test
+    fun every_slayer_in_the_bundled_catalog_comes_from_a_fixture() {
+        val slayers = Catalog.bundled().slayers
+        assertEquals("Revenant Horror", slayers["Zombies"]?.boss)
+        assertEquals(emptyList(), unproven(slayers))
+    }
+
+    @Test
+    fun a_slayer_no_fixture_shows_is_refused() {
+        assertEquals(
+            listOf("Spiders: no fixture shows a quest for Spiders and then Tarantula Broodfather", "Zombies: no fixture shows a quest for Zombies and then Voidgloom Seraph"),
+            unproven(mapOf("Spiders" to CatalogSlayer("Tarantula Broodfather"), "Zombies" to CatalogSlayer("Voidgloom Seraph"))),
+        )
+    }
+
+    @Test
+    fun a_slayer_entry_with_a_blank_boss_is_skipped() {
+        val catalog = Catalog.read(mapOf("items.json" to "{}", "slayers.json" to """{"Zombies": {"boss": ""}, "Spiders": {}}""")::get)
+        assertEquals(setOf("Spiders"), catalog.slayers.keys)
+        assertEquals(1, catalog.skipped.size)
     }
 }

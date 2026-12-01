@@ -127,7 +127,7 @@ Kills per Eye: 14.9
 [Lvl 1] Enderman: 1 (1 all-time)
 ```
 
-<sub>Eyes per Hour counts only time in The End. Kills are an estimate from your Combat XP, and can be a few off in a crowd. Zealot Bruisers are not counted.</sub>
+<sub>Shows from your first zealot kill until a minute after your last, so it stays hidden while you only stand in The End. Eyes per Hour counts only that time. Kills are an estimate from your Combat XP, and can be a few off in a crowd. Zealot Bruisers are not counted.</sub>
 
 ## Combat
 
@@ -172,15 +172,17 @@ Hides the message that an ability is on cooldown. It sits under Ability Cooldown
 
 ### Slayer Tracker
 
+Shows from the start of a slayer quest until a minute after your last quest ends, so back-to-back runs and Auto-Slayer keep it up.
+
 ```
-Quest: 4,000 XP of Zombies
+Quest: Revenant Horror IV
 Zombie Slayer 5: 13,810 XP to go
 Slain: 3
 Spawn to Slain: 0:04
 All-Time: 12
 ```
 
-<sub>A failed quest is not counted.</sub>
+<sub>The boss's tier shows once it spawns. A failed quest is not counted.</sub>
 
 ### Slayer Boss Alert
 

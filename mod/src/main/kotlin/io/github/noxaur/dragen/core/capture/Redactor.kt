@@ -16,6 +16,7 @@ import io.github.noxaur.dragen.core.game.EntityRenamed
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.PingMeasured
 import io.github.noxaur.dragen.core.game.Item
+import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.game.ServerSpan
 import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.game.ServerTime
@@ -163,7 +164,7 @@ class Redactor(private val names: Set<String>) {
 
     fun redact(record: JournalRecord): JournalRecord = when (record) {
         is JournalRecord.Opened, is JournalRecord.Watched, is JournalRecord.Repeat -> record
-        is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World -> record
+        is Observation.Time, is Observation.ClockTick, Observation.Clear, is Observation.Block, Observation.Tick, is Observation.Forget, Observation.World, is Observation.Hit -> record
         is Observation.Chat -> Observation.Chat(coded(record.text, ::typed))
         is Observation.Self -> Observation.Self(alias(record.name))
         is Observation.TabList -> {
@@ -171,6 +172,9 @@ class Redactor(private val names: Set<String>) {
             Observation.TabList(record.rows.mapIndexed { i, row -> row.named { at[i] } })
         }
         is Observation.Sidebar -> Observation.Sidebar(record.lines.map { line -> line.named { listOfNotNull(PlayerNames.inSidebar(it)) } })
+        is Observation.Container -> Observation.Container(record.title?.named())
+        is Observation.Kill -> Observation.Kill(record.name.named())
+        is Observation.SlayerBoss -> Observation.SlayerBoss(record.name.named())
         is Observation.BossBars -> Observation.BossBars(record.bars.map { SeenBossBar(it.name.named(), it.progress) })
         is Observation.Entities -> Observation.Entities(record.seen.map(::entity))
     }
@@ -186,6 +190,7 @@ class Redactor(private val names: Set<String>) {
         is HeadPlaced, is Hit, is ServerTime, is PingMeasured, is FrameRate, is EntityGone, is SlotClicked, is BlockBroken -> event
         is ActionBar -> ActionBar(event.text.named())
         is EntityDied -> event.copy(name = event.name.named())
+        is Killed -> event.copy(name = event.name.named())
         is EntitySeen -> event.copy(name = event.name.named(), head = event.head?.let(::item))
         is EntityRenamed -> event.copy(name = event.name.named())
         is FloatingText -> FloatingText(event.text.named())

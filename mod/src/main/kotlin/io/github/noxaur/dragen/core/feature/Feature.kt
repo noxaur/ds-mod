@@ -2,6 +2,7 @@ package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
 import io.github.noxaur.dragen.api.Subscription
+import io.github.noxaur.dragen.api.activity.Activity
 import io.github.noxaur.dragen.api.dragon.DragonEvent
 import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.core.config.Bind
@@ -47,6 +48,7 @@ import io.github.noxaur.dragen.core.ui.Section
 import io.github.noxaur.dragen.core.world.Mark
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.serializer
+import kotlin.reflect.KClass
 
 interface HasFeature {
     val feature: Feature
@@ -68,6 +70,7 @@ class Feature(
     internal val slots: ((now: Long) -> Map<Int, SlotMark>)? = null,
     internal val marks: ((now: Long) -> List<Mark>)? = null,
     name: String? = null,
+    val activity: KClass<out Activity>? = null,
 ) {
     val title = name ?: id.split('-').joinToString(" ") { WORDS[it] ?: it.replaceFirstChar(Char::uppercase) }
     private val header = text { brand(title) }
@@ -90,7 +93,10 @@ class Feature(
 
     val on: Boolean get() = enabled && gate()
 
-    val runs: Boolean get() = on && inArea()
+    val runs: Boolean get() = on && holds
+
+    /** @keep A feature's gate is its area and its activity, and both must hold. */
+    internal val holds: Boolean get() = inArea() && activity?.isInstance(api.activity) != false
 
     internal var gate: () -> Boolean = { true }
 
@@ -115,8 +121,6 @@ class Feature(
     val worldNumber: Int get() = worlds()
 
     internal var worlds: () -> Int = { 0 }
-
-    val here: Boolean get() = inArea()
 
     val areaName: String? get() = named()
 
@@ -152,7 +156,30 @@ class Feature(
         listeners += { api -> api.dragon.on(type) { event -> if (runs) metrics.time(id) { handler(event) } } }
     }
 
-    internal fun listenWhile(runs: Boolean) {
+    private var heldSince = NEVER
+    private var heldBefore = 0L
+
+    /** @keep How long the feature has run, measured at each tick, so a tracker's rate leaves out the time its gate was closed. */
+    fun heldMillis(now: Long): Long = heldBefore + if (heldSince == NEVER) 0 else now - heldSince
+
+    private var onStop: () -> Unit = {}
+
+    /** @keep Runs at the first tick the feature stops running, as when its activity ends. */
+    fun whenStopped(run: () -> Unit) {
+        onStop = run
+    }
+
+    internal fun held(runs: Boolean, now: Long) {
+        if (runs && heldSince == NEVER) heldSince = now
+        if (!runs && heldSince != NEVER) {
+            heldBefore += now - heldSince
+            heldSince = NEVER
+            onStop()
+        }
+        listenWhile(runs)
+    }
+
+    private fun listenWhile(runs: Boolean) {
         if (listeners.isEmpty() || runs == listening.isNotEmpty()) return
         if (runs) listeners.mapTo(listening) { it(api) }
         else {
@@ -355,6 +382,7 @@ class Feature(
     ) = HudBlock(if (headed) header else text {}, HudBuilder().apply(rows).rows, look, dock, icon)
 
     private companion object {
+        const val NEVER = Long.MIN_VALUE
         val WORDS = mapOf("hud" to "HUD", "ui" to "UI", "dragsim" to "DragSim", "skyblock" to "SkyBlock", "hotd" to "HOTD", "afk" to "AFK")
     }
 }

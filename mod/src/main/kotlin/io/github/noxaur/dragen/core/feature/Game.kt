@@ -2,15 +2,20 @@ package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
 import io.github.noxaur.dragen.api.GameSystem
+import io.github.noxaur.dragen.api.activity.Activity
 import io.github.noxaur.dragen.core.capture.Feeds
 import io.github.noxaur.dragen.core.catalog.Catalog
 import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
 import io.github.noxaur.dragen.core.feature.general.dragen.dragsimonly.DragSimOnly
+import io.github.noxaur.dragen.core.game.ActionBar
+import io.github.noxaur.dragen.core.game.Boss
+import io.github.noxaur.dragen.core.game.BossKind
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.ContainerOpened
 import io.github.noxaur.dragen.core.game.ContainerState
+import io.github.noxaur.dragen.core.game.EntityDied
 import io.github.noxaur.dragen.core.game.EntityFilter
 import io.github.noxaur.dragen.core.game.EntityTable
 import io.github.noxaur.dragen.core.game.EntityGone
@@ -18,8 +23,12 @@ import io.github.noxaur.dragen.core.game.EntityRenamed
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.GameEvent
 import io.github.noxaur.dragen.core.game.InfoRows
+import io.github.noxaur.dragen.core.game.Hit
+import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.game.Metrics
+import io.github.noxaur.dragen.core.game.OwnKills
 import io.github.noxaur.dragen.core.game.Sidebar
+import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.core.game.SidebarState
 import io.github.noxaur.dragen.core.game.SlotChanged
 import io.github.noxaur.dragen.core.game.ServerTime
@@ -83,7 +92,7 @@ class Game(
     internal var wall = 0L
 
     /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
-    val system = GameSystem { wall }
+    val system = GameSystem({ mobs -> catalog.slayers[mobs]?.boss }) { wall }
 
     val feeds = Feeds(system) { wall }
 
@@ -124,12 +133,16 @@ class Game(
     private var worlds = 0
 
     private var sharedChanges = 0
+    private var activity: Activity? = null
     private val everyone = IntArray(features.size) { it }
     private val hearing = HashMap<Class<out GameEvent>, IntArray>()
+
+    private val kills = OwnKills()
 
     private val held = EntityTable()
     private val readers = features.filter { it.entityFilters.isNotEmpty() }.also { check(it.size <= Long.SIZE_BITS) }
     private var reading = 0L
+    private var bosses = false
     private var filters = emptyList<EntityFilter>()
 
     init {
@@ -166,18 +179,20 @@ class Game(
     }
 
     fun wants(type: Class<out GameEvent>) =
-        tap != null || type == ServerTime::class.java || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
+        tap != null || type in API_READS || active && (player.wants(type) ||features.any { it.enabled && (type == TabList::class.java || type == Sidebar::class.java || type in it.handlers) })
 
-    fun reaches(type: Class<out GameEvent>) = active && features.any { it.enabled && type in it.handlers && it.area.holds(tab, sidebar) }
+    fun reaches(type: Class<out GameEvent>) = active && features.any { it.enabled && type in it.handlers && it.holds }
 
     fun entityFilters(): List<EntityFilter> {
         val all = tap != null
         val on = all || active
         var mask = 0L
         for (i in readers.indices) if (all || on && readers[i].enabled) mask = mask or (1L shl i)
-        if (mask != reading) {
+        val api = system.feed.wantsSlayerBosses
+        if (mask != reading || api != bosses) {
             reading = mask
-            filters = readers.filterIndexed { i, _ -> mask and (1L shl i) != 0L }.flatMap { it.entityFilters }.distinct()
+            bosses = api
+            filters = (readers.filterIndexed { i, _ -> mask and (1L shl i) != 0L }.flatMap { it.entityFilters } + if (api) Feeds.ENTITIES else emptyList()).distinct()
         }
         return filters
     }
@@ -191,17 +206,27 @@ class Game(
         return deliver(time, event)
     }
 
+    /** @keep A server chat line reaches the API before any feature hears it, and is made into a message only when one listens. */
+    fun chat(time: Long, line: String, message: () -> SystemMessage): Boolean {
+        wall = time
+        feeds.chat(line)
+        return !wants(SystemMessage::class.java) || post(time, message())
+    }
+
     fun post(time: Long, events: List<GameEvent>) {
         wall = time
         sync(time)
         for (event in events) deliver(time, event)
     }
 
-    private fun deliver(time: Long, event: GameEvent): Boolean {
-        tap?.invoke(time, event)
+    private fun deliver(time: Long, event: GameEvent, tapped: Boolean = true): Boolean {
+        if (tapped) tap?.invoke(time, event)
         var shown = true
         replaced = null
         val entity = held.apply(event)
+        val killed = kills.read(time, event)
+        for (death in killed) feeds.kill(death.name.plain)
+        if (event is EntitySeen && Boss.parse(event)?.kind == BossKind.SLAYER) feeds.slayerBoss(event.name.plain)
         val shared = when (event) {
             is TabList -> true.also {
                 lastTab = event
@@ -217,9 +242,13 @@ class Game(
                     places.value = places.value.with(tab, sidebar)
                 }
             }
-            is ContainerOpened -> true.also { metrics.time("container") { container.opened(event) } }
+            is ContainerOpened -> true.also {
+                metrics.time("container") { container.opened(event) }
+                feeds.container(event.title?.plain)
+            }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
             is ServerTime -> true.also { feeds.time(event.gameTime) }
+            is Hit -> false.also { feeds.hit(event.entity) }
             WorldChanged, LeftServer -> true.also {
                 worlds++
                 lastTab = null
@@ -227,6 +256,7 @@ class Game(
                 tab.update(emptyList())
                 sidebar.update(Sidebar())
                 held.clear()
+                kills.clear()
                 for (feature in readers) feature.heldEntities.clear()
             }
             else -> false
@@ -241,7 +271,7 @@ class Game(
                 if (event == LeftServer) readouts[i].missedLeave = true
                 continue
             }
-            val reaches = event is TabList || event is Sidebar || event is WorldChanged || event is LeftServer || feature.area.holds(tab, sidebar)
+            val reaches = event is TabList || event is Sidebar || event is WorldChanged || event is LeftServer || feature.holds
             val heard = if (entity) feature.entityFilters.view(held.before, held.after, event) ?: continue else event
             val handler = if (reaches) feature.handlers[heard.javaClass] else null
             feature.forget(heard)
@@ -264,6 +294,9 @@ class Game(
             }
         }
         if (event == WorldChanged || event == LeftServer) feeds.clear()
+        val kept = replaced
+        for (death in killed) deliver(time, Killed(death.name), tapped = false)
+        replaced = kept
         return shown
     }
 
@@ -300,10 +333,16 @@ class Game(
         wall = time
         while (true) finished.poll()?.invoke() ?: break
         sync(time)
+        // @keep An activity can end on its clock with no event, and a feature gated on it must close on that tick.
+        val now = api.activity
+        if (now != activity) {
+            activity = now
+            sharedChanges++
+        }
         for (readout in readouts) {
             val feature = readout.feature
             val enabled = readout.on
-            feature.listenWhile(enabled && feature.area.holds(tab, sidebar))
+            feature.held(enabled && feature.holds, time)
             if (!readout.live && !readout.stale && readout.sharedSeen == sharedChanges && !feature.redrawn && enabled && time - readout.refreshedAt in 0 until REFRESH_MILLIS) continue
             readout.stale = !enabled
             readout.sharedSeen = sharedChanges
@@ -313,7 +352,7 @@ class Game(
             var slots = emptyMap<Int, SlotMark>()
             var marks = emptyList<Mark>()
             val reads = system.reads
-            if (enabled && feature.area.holds(tab, sidebar)) {
+            if (enabled && feature.holds) {
                 metrics.time(readout.metric) { hud = feature.hud?.invoke(time) }
                 metrics.time(readout.slotsMetric) { slots = feature.slots?.invoke(time) ?: emptyMap() }
                 metrics.time(readout.marksMetric) { marks = feature.marks?.invoke(time) ?: emptyList() }
@@ -330,6 +369,9 @@ class Game(
 
     internal companion object {
         const val REFRESH_MILLIS = 250L
+
+        /** @keep What the API reads to tell the clock and the activity, wanted whether or not a feature listens. */
+        private val API_READS = setOf(ServerTime::class.java, ContainerOpened::class.java, EntityDied::class.java, ActionBar::class.java, Hit::class.java)
 
         private val BACKGROUND: Executor = Executors.newSingleThreadExecutor { Thread(it, "dragen-background").apply { isDaemon = true } }
     }

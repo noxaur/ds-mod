@@ -28,6 +28,8 @@ class SavedFilesTest {
     private fun game() = object : Harness() {}.also { session ->
         session.tree.features.forEach { it.enabled = true }
         session.post(TabList(lines("Area: The End")))
+        // @keep Zealot Tracker counts drops only while the player kills zealots, and a kill told to the API alone leaves its count at zero.
+        session.game.feeds.kill("[Lv55] Zealot 0/13000")
     }
 
     private fun Harness.drop(line: String) = post(chat(line))

@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items
 import java.nio.file.Path
 
 class QuieterAfkTest : FabricClientGameTest {
-    private val title = "${QuieterAfk.TITLE}15:00"
+    private val title = "AFK Rewards · 15:00"
 
     private class Panel(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
