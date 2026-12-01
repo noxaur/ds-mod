@@ -145,6 +145,8 @@ class CaptureTest : FabricClientGameTest {
                 "say Hello from the server",
             ).forEach(world.server::runCommand)
             world.eggSpawns()
+            world.addTabRow("!area", "Area: The End")
+            world.addTabRow("!eyes", "Eyes Placed: 0/8")
             context.waitTicks(20)
             listOf(
                 "kill @e[name=Victim]",
