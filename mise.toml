@@ -2,7 +2,7 @@
 java = "temurin-25"
 node = "24"
 pnpm = "10.34.9"
-ast-grep = "0.51.1"
+ast-grep = "0.51.3"
 
 [hooks]
 postinstall = "git config core.hooksPath .githooks"
