@@ -3,17 +3,16 @@
 package io.github.noxaur.dragen.debug
 
 import io.github.noxaur.dragen.api.DragonRig
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.ExperimentalGameApi
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.Flight
-import io.github.noxaur.dragen.api.boss.dragon.HitBox
-import io.github.noxaur.dragen.api.boss.dragon.Hover
-import io.github.noxaur.dragen.api.boss.dragon.Movement
-import io.github.noxaur.dragen.api.boss.dragon.Recovery
-import io.github.noxaur.dragen.api.boss.dragon.Dive
+import io.github.noxaur.dragen.api.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.Flight
+import io.github.noxaur.dragen.api.dragon.HitBox
+import io.github.noxaur.dragen.api.dragon.Hover
+import io.github.noxaur.dragen.api.dragon.Movement
+import io.github.noxaur.dragen.api.dragon.Recovery
+import io.github.noxaur.dragen.api.dragon.Dive
 import io.github.noxaur.dragen.debug.dragon.center
 import io.github.noxaur.dragen.debug.dragon.Aimed
 import io.github.noxaur.dragen.debug.dragon.AimTracker
@@ -65,7 +64,6 @@ class Frame(
 
 class Launch(val id: String, val tick: Long, val origin: Vec3, val velocity: Vec3, val track: List<Pair<Long, Vec3>>)
 
-/** @keep The measurement behind `AimStudyTest`: it replays a dragon capture through the real API, the real `Forecast` and the real `AimTracker`, then scores them against what the dragon did next. */
 object AimStudy {
     val HORIZONS = intArrayOf(5, 10, 20, 30)
 
@@ -79,14 +77,15 @@ object AimStudy {
         val tracker = AimTracker()
         val frames = LinkedHashMap<Long, Frame>()
         var eye: Vec3? = null
-        val fight = rig.api.watch()
+        rig.system.holdDragon()
+        val fight = rig.api
         rig.replay { tick ->
             eye = eyes[tick] ?: eye
-            val dragon = (fight.phase.orNull() as? DragonPhase.Fighting)?.dragons?.firstOrNull() ?: return@replay
-            val movement = dragon.movement.orNull() ?: return@replay
+            val dragon = (fight.phase as? DragonPhase.Fighting)?.dragons?.firstOrNull() ?: return@replay
+            val movement = dragon.movement
             val now = Tick.of(tick)
             tracker.observe(listOf(dragon), now, eye)
-            val ends = dragon.attack?.endTick?.orNull()
+            val ends = dragon.attack?.endTick
             val since = (movement as? Recovery)?.let { (now - it.startTick).ticks.toInt() } ?: 0
             frames[tick] = Frame(
                 tick, dragon.position, dragon.hitBoxes, movement, Forecast.endsIn(now, ends), since,

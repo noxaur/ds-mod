@@ -1,13 +1,22 @@
     77 Unknown
     80 Respawning, egg at unknown
 762351   An eye was placed, 1/8
+762351   The egg is whole
+   147 Summoning, 1/8 eyes
 762354   An eye was placed, 2/8
+   150 Summoning, 2/8 eyes
 762373   An eye was placed, 3/8
+   169 Summoning, 3/8 eyes
 762375   An eye was placed, 4/8
+   171 Summoning, 4/8 eyes
 762399   An eye was placed, 5/8
+   195 Summoning, 5/8 eyes
 762402   An eye was placed, 6/8
+   198 Summoning, 6/8 eyes
 762422   An eye was placed, 7/8
+   219 Summoning, 7/8 eyes
 762423   An eye was placed, 8/8
+   220 Summoning, 8/8 eyes
 762424   The eyes summoned a dragon, due at 762593
    221 Arriving at 762593
 762595   A Unstable Dragon spawned

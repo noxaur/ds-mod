@@ -1,5 +1,7 @@
 package io.github.noxaur.dragen.api
 
+import io.github.noxaur.dragen.api.dragon.DragonSpawned
+import io.github.noxaur.dragen.api.dragon.EyePlaced
 import io.github.noxaur.dragen.api.feed.Watch
 import java.nio.file.Path
 import kotlin.test.Test
@@ -16,15 +18,15 @@ class DragonHandlersTest {
     fun `a handler hears events until it is closed, and then stops the API watching`() {
         val openRig = DragonRig()
         var heard = 0
-        openRig.api.events.onEyePlaced { heard++ }
-        openRig.api.events.onSpawned { heard++ }.close()
+        openRig.api.on<EyePlaced> { heard++ }
+        openRig.api.on<DragonSpawned> { heard++ }.close()
         play(openRig)
         assertTrue(heard > 0, "An open handler hears the fixture's events")
         assertNotEquals(Watch.NOTHING, openRig.feed.wanted, "An open handler keeps the API watching")
 
         val closedRig = DragonRig()
         var missed = 0
-        closedRig.api.events.onSpawned { missed++ }.close()
+        closedRig.api.on<DragonSpawned> { missed++ }.close()
         play(closedRig)
         assertEquals(0, missed, "A closed handler hears nothing")
         assertEquals(Watch.NOTHING, closedRig.feed.wanted, "With every handler closed, nothing watches")
@@ -36,12 +38,12 @@ class DragonHandlersTest {
         var placed = 0
         var all = 0
         lateinit var once: AutoCloseable
-        once = rig.api.events.onEyePlaced {
+        once = rig.api.on<EyePlaced> {
             placed++
             once.close()
         }
-        rig.api.events.onEyePlaced { all++ }
-        rig.api.events.onSpawned { all++ }
+        rig.api.on<EyePlaced> { all++ }
+        rig.api.on<DragonSpawned> { all++ }
         play(rig)
         assertEquals(1, placed, "A closed handler hears nothing after it closes")
         assertTrue(all > 1, "The other handlers still hear every event")

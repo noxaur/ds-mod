@@ -1,6 +1,5 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Player
 import io.github.noxaur.dragen.api.Vec3
 
@@ -16,6 +15,6 @@ public value class EyeKind internal constructor(public val name: String) {
 /** @keep The altar's frame shows that an eye sits in it, and the chat line on the same tick says who placed it and which eye.
  * An eye placed before the API saw it, or one of two placed on the same tick, has no known placer or kind, since which frame
  * each chat line filled can't be told. Its position is unknown when the API knows the eye only from chat. */
-public class PlacedEye internal constructor(public val position: Known<Vec3>, public val placer: Known<Player>, public val kind: Known<EyeKind>) {
-    override fun toString(): String = "Eye(${placer.orNull() ?: "unknown"}, ${kind.orNull()?.name ?: "unknown"})"
+public class PlacedEye internal constructor(public val position: Vec3?, public val placer: Player?, public val kind: EyeKind?) {
+    override fun toString(): String = "Eye(${placer ?: "unknown"}, ${kind?.name ?: "unknown"})"
 }

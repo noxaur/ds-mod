@@ -1,6 +1,6 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
+import io.github.noxaur.dragen.api.dragon.DragonFight
 import io.github.noxaur.dragen.api.feed.GameFeed
 import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.debug.capture.JournalReplay
@@ -8,7 +8,7 @@ import io.github.noxaur.dragen.debug.capture.JournalReplay
 class DragonRig {
     var wall = 0L
     val system = GameSystem { wall }
-    val api: DragonBoss get() = system.api.boss.dragon
+    val api: DragonFight get() = system.api.dragon
     val feed: GameFeed get() = system.feed
 
     fun tick(gameTime: Long) {

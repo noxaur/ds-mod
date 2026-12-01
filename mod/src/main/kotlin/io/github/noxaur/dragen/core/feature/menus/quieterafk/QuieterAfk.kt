@@ -25,7 +25,6 @@ class QuieterAfk(config: DragenConfig) : HasFeature {
 
     val quiet: Boolean get() = menu != NONE && menu == feature.container.id && feature.runs
 
-    /** @keep The menu lights up for a while after the mouse last moved, and the first frame in the menu counts as a move. */
     fun lit(now: Long, x: Int, y: Int): Boolean {
         if (x != mouseX || y != mouseY) {
             mouseX = x

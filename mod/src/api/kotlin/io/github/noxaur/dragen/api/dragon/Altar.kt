@@ -1,6 +1,5 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Player
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Vec3
@@ -21,10 +20,10 @@ private fun air(state: String) = state.startsWith("minecraft:air") || state.star
  * where it died. */
 internal class Altar {
     private class Frame(val x: Int, val y: Int, val z: Int, var eye: Boolean) {
-        var placer: Known<Player> = Known.Unknown
-        var kind: Known<EyeKind> = Known.Unknown
+        var placer: Player? = null
+        var kind: EyeKind? = null
 
-        fun view() = PlacedEye(Known.Value(Vec3(x + 0.5, y.toDouble(), z + 0.5)), placer, kind)
+        fun view() = PlacedEye(Vec3(x + 0.5, y.toDouble(), z + 0.5), placer, kind)
     }
 
     private val filled = ArrayList<Frame>()
@@ -60,10 +59,10 @@ internal class Altar {
     val placedEyes: List<PlacedEye> get() = ring.filter { it.eye }.map { it.view() }
 
     /** @keep Gives this tick's chat lines to the frames this tick filled. Only one of each says which eye is whose. */
-    fun claim(said: List<Pair<Known<Player>, EyeKind>>) {
+    fun claim(said: List<Pair<Player?, EyeKind>>) {
         val (placer, kind) = said.singleOrNull()?.takeIf { filled.size == 1 } ?: return
         filled[0].placer = placer
-        filled[0].kind = Known.Value(kind)
+        filled[0].kind = kind
     }
 
     val filledEyes: List<PlacedEye> get() = filled.map { it.view() }
@@ -137,8 +136,8 @@ internal class Altar {
         if (was && !eye) {
             removed++
             emptied += known.view()
-            known.placer = Known.Unknown
-            known.kind = Known.Unknown
+            known.placer = null
+            known.kind = null
         }
         if (!was && eye) {
             placed++

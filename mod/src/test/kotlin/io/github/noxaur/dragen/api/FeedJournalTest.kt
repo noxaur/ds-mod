@@ -1,7 +1,6 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.DragonFight
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.DragonSpawned
 import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.core.capture.Feeds
@@ -21,31 +20,28 @@ import kotlin.test.assertTrue
 
 class FeedJournalTest {
     private class Reader(private val rig: DragonRig) {
-        private var fight: DragonFight? = null
+        private var hold: AutoCloseable? = null
         private var spawns: AutoCloseable? = null
         val heard = ArrayList<String>()
 
-        val open get() = fight != null
+        val open get() = hold != null
 
         fun open() {
-            fight = rig.api.watch()
-            spawns = rig.api.events.onSpawned { heard += "${it.tick.whole}: spawned ${it.dragon.id}" }
+            hold = rig.system.holdDragon()
+            spawns = rig.api.on<DragonSpawned> { heard += "${it.tick.whole}: spawned ${it.dragon.id}" }
         }
 
         fun close() {
-            fight?.close()
+            hold?.close()
             spawns?.close()
-            fight = null
+            hold = null
             spawns = null
         }
 
         fun follow(watch: Watch?) = if (watch == null) close() else if (!open) open() else Unit
 
-        fun state(tick: Long): String {
-            val phase = fight?.phase?.orNull()
-            val dragons = (phase as? DragonPhase.Fighting)?.dragons?.joinToString { it.id.toString() }
-            return "$tick at ${rig.system.api.clock.tick.whole}: ${phase?.javaClass?.simpleName ?: "Unknown"} $dragons, tps ${rig.system.api.clock.tps.orNull()}"
-        }
+        /** @keep Reading the dragon would keep the scan two ticks past a close, so the reader holds it and tells what it heard instead. */
+        fun state(tick: Long): String = "$tick at ${rig.system.api.clock.tick.whole}: heard ${heard.size}, tps ${rig.system.api.clock.tps}"
     }
 
     private class Recorded(before: (Feeds) -> Unit = {}) {

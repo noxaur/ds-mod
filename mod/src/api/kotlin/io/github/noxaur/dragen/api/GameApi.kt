@@ -1,20 +1,17 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.Bosses
-import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
-import io.github.noxaur.dragen.api.boss.dragon.Dragons
+import io.github.noxaur.dragen.api.dragon.DragonFight
+import io.github.noxaur.dragen.api.dragon.Dragons
 import io.github.noxaur.dragen.api.feed.GameFeed
 import io.github.noxaur.dragen.api.world.World
 
-/** @keep One root, so a reader finds what it needs by its name: `api.clock.tps`, `api.boss.dragon.watch().phase`. A class with an internal constructor, so no reader can build or extend one. */
 public class GameApi internal constructor(
     public val clock: GameClock,
-    public val boss: Bosses,
+    public val dragon: DragonFight,
     public val world: World,
     public val diagnostics: Diagnostics,
 )
 
-/** @keep The code that builds the system holds its feeds, and hands readers only `api`. */
 public class GameSystem(wall: () -> Long) {
     public constructor() : this(System::currentTimeMillis)
 
@@ -22,9 +19,15 @@ public class GameSystem(wall: () -> Long) {
     private val counts = Counts()
     private val dragons = Dragons(measured, counts)
 
-    public val api: GameApi = GameApi(measured, Bosses(DragonBoss(dragons, dragons.events)), World(), Diagnostics(counts))
+    public val api: GameApi = GameApi(measured, DragonFight(dragons), World(), Diagnostics(counts))
 
     public val clock: ClockFeed = ClockFeed(measured)
+
+    /** @keep For a tool that needs the scan without reading the dragon, such as a capture that records what the API saw. */
+    public fun holdDragon(): AutoCloseable = dragons.hold()
+
+    /** @keep Counts every read of the dragon, so the mod can tell which readouts read the game's live state. */
+    public val reads: Long get() = dragons.reads
 
     public val feed: GameFeed = GameFeed(listOf(dragons), counts)
 }
@@ -57,7 +60,6 @@ internal class Counts {
     }
 }
 
-/** @keep Facts that may change in a minor release. Using one needs an opt-in, so a feature that relies on it says so. */
 @RequiresOptIn(level = RequiresOptIn.Level.WARNING)
 @Retention(AnnotationRetention.BINARY)
 public annotation class ExperimentalGameApi
@@ -77,7 +79,6 @@ internal class Held(private val release: () -> Unit) : Subscription() {
     }
 }
 
-/** @keep A snapshot is built at most once per fold and only when read, so this counts folds and a memo rebuilds when it moved. */
 internal class Generation {
     var folds = 0L
         private set

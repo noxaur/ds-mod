@@ -5,8 +5,8 @@ package io.github.noxaur.dragen.debug
 import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.dragon.Flight
-import io.github.noxaur.dragen.api.boss.dragon.Hover
+import io.github.noxaur.dragen.api.dragon.Flight
+import io.github.noxaur.dragen.api.dragon.Hover
 import io.github.noxaur.dragen.core.world.Cuboid
 import io.github.noxaur.dragen.core.world.Segment
 import io.github.noxaur.dragen.debug.AimStudy.quantile

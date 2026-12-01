@@ -8,7 +8,6 @@ import kotlin.io.path.readLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** @keep Each kind's line as its first format wrote it. The table only grows: a new kind adds its first shape, and no line is ever changed. */
 class JournalSchemaTest {
     private val shapes = Path.of("src/test/resources/api/journal-shapes.jsonl").readLines().filter(String::isNotBlank)
 

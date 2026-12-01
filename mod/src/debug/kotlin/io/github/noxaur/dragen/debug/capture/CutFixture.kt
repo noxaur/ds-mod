@@ -52,6 +52,7 @@ fun cutFixture(
     info: List<String> = emptyList(),
     system: Regex? = null,
     entities: List<EntityFilter> = emptyList(),
+    journal: Boolean = false,
 ): Pair<Int, Int> {
     val kept = types + buildSet {
         if ("container" in types) add("slot")
@@ -144,7 +145,8 @@ fun cutFixture(
     if (start == null) begin()
     val state = listOfNotNull(tab, sidebar, container) + checkNotNull(start) { "begin sets the slots the window starts with" }.map { (slot, item) -> SlotChanged(slot, item) } + heldAtStart
     val opened = origin + (seconds.start * 1000).toLong()
-    val lines = state.map { captureLine(opened, redactor.redact(it)) } + events.map { captureLine(it.time, redactor.redact(it.event), it.tick) }
+    val cut = state.map { captureLine(opened, redactor.redact(it)) } + events.map { captureLine(it.time, redactor.redact(it.event), it.tick) }
+    val lines = if (journal) (cut + journalLines(capture, seconds, redactor)).sortedBy { it.substringAfter("\"t\":").takeWhile(Char::isDigit).toLong() } else cut
     write(capture, fixture, lines)
     return lines.size to redactor.count
 }
@@ -162,6 +164,12 @@ private fun write(capture: Path, fixture: Path, lines: List<String>) {
 
 fun cutJournal(capture: Path, fixture: Path, seconds: ClosedFloatingPointRange<Double>): Pair<Int, Int> {
     val redactor = Redactor(PlayerNames.of(capture))
+    val lines = journalLines(capture, seconds, redactor)
+    write(capture, fixture, lines)
+    return lines.size to redactor.count
+}
+
+private fun journalLines(capture: Path, seconds: ClosedFloatingPointRange<Double>, redactor: Redactor): List<String> {
     val cut = JournalCut(seconds.start)
     var origin = -1L
     capture.useLines { lines ->
@@ -175,14 +183,13 @@ fun cutJournal(capture: Path, fixture: Path, seconds: ClosedFloatingPointRange<D
             cut.line(second, record, checkNotNull(redactor.line(line)) { "The Redactor keeps every journal line." })
         }
     }
-    val lines = compactJournal(cut.lines)
-    write(capture, fixture, lines)
-    return lines.size to redactor.count
+    return compactJournal(cut.lines)
 }
 
 fun main(args: Array<String>) {
     val (capture, feature, name, window) = args
-    val options = args.drop(4).chunked(2).associate { (flag, value) -> flag to value }
+    val journal = "--journal" in args
+    val options = args.drop(4).filter { it != "--journal" }.chunked(2).associate { (flag, value) -> flag to value }
     val (from, to) = window.split('-').map(String::toDouble)
     val types = (options["--types"] ?: "system,tablist").split(',').toSet()
     val (written, players) = if (feature.startsWith("api/")) {
@@ -198,6 +205,7 @@ fun main(args: Array<String>) {
             options["--info"]?.split(',').orEmpty(),
             options["--system"]?.let(::Regex),
             found.entityFilters,
+            journal,
         )
     }
     println("Wrote $written lines for $feature/$name, with $players players renamed.")

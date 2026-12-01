@@ -1,6 +1,8 @@
 package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.Subscription
+import io.github.noxaur.dragen.api.dragon.DragonEvent
 import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.core.config.Bind
 import io.github.noxaur.dragen.core.config.Canvas
@@ -138,6 +140,26 @@ class Feature(
 
     var api: GameApi = GameSystem().api
         internal set
+
+    private val listeners = ArrayList<(GameApi) -> Subscription>()
+    private val listening = ArrayList<Subscription>()
+
+    /** @keep A listener keeps the API scanning, so the mod opens it only while the feature runs and closes it when it stops. The API sends a tick's events before the mod's tick, so a listener also checks that its feature still runs. */
+    inline fun <reified E : DragonEvent> listen(noinline handler: (E) -> Unit) = listen(E::class.java, handler)
+
+    @PublishedApi
+    internal fun <E : DragonEvent> listen(type: Class<E>, handler: (E) -> Unit) {
+        listeners += { api -> api.dragon.on(type) { event -> if (runs) metrics.time(id) { handler(event) } } }
+    }
+
+    internal fun listenWhile(runs: Boolean) {
+        if (listeners.isEmpty() || runs == listening.isNotEmpty()) return
+        if (runs) listeners.mapTo(listening) { it(api) }
+        else {
+            listening.forEach(Subscription::close)
+            listening.clear()
+        }
+    }
 
     internal var worker: (work: () -> Unit) -> Unit = { it() }
     internal var handBack: (done: () -> Unit) -> Unit = { it() }
@@ -278,7 +300,6 @@ class Feature(
     fun <T : Any> line(head: Regex, parse: (String) -> T?, handler: (T, now: Long) -> Unit) =
         line({ head.matchesAt(it, 0) }, parse, handler)
 
-    /** @keep Hands over the line with its styling and counts it as read, so a feature that only listens never reports it as unread. */
     fun line(head: Regex, handler: (text: ServerText, now: Long) -> Unit) = read({ head.matchesAt(it, 0) }) { text, now -> handler(text, now); true }
 
     private fun <T : Any> line(head: (String) -> Boolean, parse: (String) -> T?, handler: (T, Long) -> Unit) =

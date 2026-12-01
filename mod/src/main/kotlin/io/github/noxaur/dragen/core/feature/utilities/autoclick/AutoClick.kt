@@ -16,7 +16,6 @@ class AutoClick(config: DragenConfig) : HasFeature {
     val right = Part("Right", "Left", MOUSE_RIGHT)
 
     init {
-        // @keep Versions up to 0.1.0-beta.16 had Auto Left Click and Auto Right Click, each with its own switch.
         if (listOf("autoLeftClick", "autoRightClick").map { feature.former<Boolean>(it) }.contains(true)) feature.enabled = true
     }
 

@@ -1,5 +1,8 @@
 package io.github.noxaur.dragen.core.feature
 
+import io.github.noxaur.dragen.api.feed.SeenEntity
+import io.github.noxaur.dragen.api.dragon.DragonSpawned
+import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.harness.Harness
 import io.github.noxaur.dragen.harness.chat
 import io.github.noxaur.dragen.harness.text
@@ -9,6 +12,7 @@ import io.github.noxaur.dragen.core.feature.combat.bosses.bossbeacon.BossBeacon
 import io.github.noxaur.dragen.core.feature.combat.bosses.bosstracer.BossTracer
 import io.github.noxaur.dragen.core.feature.end.dragon.dragontimer.DragonTimer
 import io.github.noxaur.dragen.core.feature.end.dragon.eyeguard.EyeGuard
+import io.github.noxaur.dragen.core.feature.end.dragon.fireballalert.FireballAlert
 import io.github.noxaur.dragen.core.feature.end.protector.protectorstatus.ProtectorStatus
 import io.github.noxaur.dragen.core.feature.hud.equipmentdisplay.EquipmentDisplay
 import io.github.noxaur.dragen.core.feature.general.dragen.dragsimonly.DragSimOnly
@@ -41,7 +45,24 @@ class GameTest : Harness() {
         }
     }
 
+    private inner class SpawnListener {
+        val feature = Feature(config, "spawn-listener", Area.END, Store.END, "Hears a dragon spawn in a test.")
+        var spawned by feature.world { false }
+
+        init {
+            feature.line("☠ The Young Dragon has spawned!") { spawned = true }
+        }
+
+        val game = Game(listOf(feature))
+    }
+
     private fun marks(feature: HasFeature) = readout(feature).marks
+
+    private fun Game.seeDragon(gameTime: Long) {
+        feeds.clockTick(gameTime)
+        feeds.entities(listOf(SeenEntity(9, "minecraft:ender_dragon", Vec3(0.0, 60.0, 0.0), 0.0, 0.0, "Young Dragon", emptyList())))
+        feeds.tick()
+    }
 
     private val protector = EntitySeen(36339, "minecraft:iron_golem", text("[Lv100] Endstone Protector 10M/10M"))
     private val stands = tree.feature<EquipmentDisplay>().feature.entityFilters
@@ -209,16 +230,6 @@ class GameTest : Harness() {
     }
 
     @Test
-    fun `a dragon that leaves leaves no egg timer behind`() {
-        game.post(0, TabList(listOf(text("Area: The End"))))
-        say(0, "The Dragon Egg is respawning in 30 seconds.")
-        say(60_000, "☠ The Young Dragon has spawned!")
-        say(61_000, "☠ The Young Dragon has de-spawned.")
-        game.tick(61_000)
-        assertNull(hud(tree.feature<DragonTimer>()))
-    }
-
-    @Test
     fun `a new world forgets every entity, since it numbers them again`() {
         tree.feature<BossBeacon>().feature.enabled = true
         game.post(0, protector)
@@ -232,18 +243,17 @@ class GameTest : Harness() {
 
     @Test
     fun `a feature that was switched off comes back knowing nothing of the world it left`() {
-        game.post(0, TabList(listOf(text("Area: The End"))))
-        say(0, "☠ The Young Dragon has spawned!")
-        game.tick(0)
-        assertNotNull(hud(tree.feature<DragonTimer>()))
+        val listener = SpawnListener()
+        listener.game.post(0, TabList(listOf(text("Area: The End"))))
+        listener.game.post(0, chat("☠ The Young Dragon has spawned!"))
+        listener.game.tick(0)
+        assertEquals(true, listener.spawned)
 
-        tree.feature<DragonTimer>().feature.enabled = false
-        game.tick(1_000)
-        assertNull(hud(tree.feature<DragonTimer>()))
-
-        tree.feature<DragonTimer>().feature.enabled = true
-        game.tick(2_000)
-        assertNull(hud(tree.feature<DragonTimer>()))
+        listener.feature.enabled = false
+        listener.game.tick(1_000)
+        listener.feature.enabled = true
+        listener.game.tick(2_000)
+        assertEquals(false, listener.spawned)
     }
 
     @Test
@@ -263,9 +273,10 @@ class GameTest : Harness() {
 
     @Test
     fun `a feature locked to an area hears nothing before the server names one`() {
-        say(0, "☠ The Young Dragon has spawned!")
-        game.tick(0)
-        assertNull(hud(tree.feature<DragonTimer>()))
+        val listener = SpawnListener()
+        listener.game.post(0, chat("☠ The Young Dragon has spawned!"))
+        listener.game.tick(0)
+        assertEquals(false, listener.spawned)
     }
 
     @Test
@@ -288,6 +299,51 @@ class GameTest : Harness() {
         listener.feature.enabled = true
         game.tick(2_000)
         assertEquals(2, listener.heard)
+    }
+
+    @Test
+    fun `a feature switched off hears no event the API sends before the mod's next tick`() {
+        fun heard(off: Boolean): Int {
+            var heard = 0
+            val listener = Feature(config, "spawn-listener", Area.END, Store.END, "Hears a dragon spawn from the API in a test.").apply { listen<DragonSpawned> { heard++ } }
+            val game = Game(listOf(listener))
+            game.post(0, TabList(listOf(text("Area: The End"))))
+            game.tick(0)
+            if (off) listener.enabled = false
+            game.feeds.chat("☠ The Young Dragon has spawned!")
+            game.seeDragon(1)
+            return heard
+        }
+        assertEquals(1 to 0, heard(off = false) to heard(off = true))
+    }
+
+    private fun timeAlive(timerFromStart: Boolean): List<String>? {
+        fun second(at: Long, gameTime: Long) {
+            game.tick(at)
+            game.feeds.time(gameTime)
+            game.seeDragon(gameTime)
+        }
+        val timer = tree.feature<DragonTimer>()
+        tree.feature<FireballAlert>().feature.enabled = true
+        timer.feature.enabled = timerFromStart
+        game.post(0, TabList(listOf(text("Area: The End"))))
+        game.feeds.chat("☠ The Young Dragon has spawned!")
+        for (s in 0L..60L) second(s * 1_000, s * 20)
+        second(62_000, 60 * 20 + 5)
+        timer.feature.enabled = true
+        game.tick(62_050)
+        game.tick(62_100)
+        return rows(timer)
+    }
+
+    @Test
+    fun `the dragon's time alive counts the wall clock, whatever rate the server last ran at`() {
+        assertEquals(listOf("Young Dragon: 1:02"), timeAlive(timerFromStart = true))
+    }
+
+    @Test
+    fun `a timer switched on mid-fight during lag shows the time since the API first saw the dragon`() {
+        assertEquals(listOf("Young Dragon: 1:02"), timeAlive(timerFromStart = false))
     }
 
     @Test
@@ -315,11 +371,12 @@ class GameTest : Harness() {
 
     @Test
     fun `the area of the world the player left does not outlive the hop`() {
-        game.post(0, TabList(listOf(text("Area: The End"))))
-        game.post(1, WorldChanged)
-        say(2, "☠ The Young Dragon has spawned!")
-        game.tick(2)
-        assertNull(hud(tree.feature<DragonTimer>()))
+        val listener = SpawnListener()
+        listener.game.post(0, TabList(listOf(text("Area: The End"))))
+        listener.game.post(1, WorldChanged)
+        listener.game.post(2, chat("☠ The Young Dragon has spawned!"))
+        listener.game.tick(2)
+        assertEquals(false, listener.spawned)
     }
 
     @Test

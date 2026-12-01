@@ -1,24 +1,16 @@
-package io.github.noxaur.dragen.api.boss.dragon
+package io.github.noxaur.dragen.api.dragon
 
 import io.github.noxaur.dragen.api.feed.SeenPart
 import io.github.noxaur.dragen.api.ExperimentalGameApi
+import io.github.noxaur.dragen.api.GameClock
 import io.github.noxaur.dragen.api.Generation
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.frozen
 import io.github.noxaur.dragen.api.Memo
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickSpan
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.Attack
-import io.github.noxaur.dragen.api.boss.AttackId
-import io.github.noxaur.dragen.api.boss.AttackKind
-import io.github.noxaur.dragen.api.boss.AttackStep
-import io.github.noxaur.dragen.api.boss.BossId
-import io.github.noxaur.dragen.api.boss.Health
-import io.github.noxaur.dragen.api.boss.Projectile
-import io.github.noxaur.dragen.api.boss.ProjectileId
-import io.github.noxaur.dragen.api.boss.ProjectileKind
 import kotlin.math.atan2
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -33,7 +25,7 @@ private fun facing(yaw: Double, pitch: Double): Vec3 {
 
 internal class AttackState(
     val id: AttackId,
-    val boss: BossId,
+    val boss: DragonId,
     val kind: AttackKind,
     val start: Tick,
     val planned: Tick?,
@@ -45,7 +37,7 @@ internal class AttackState(
     val reached = HashSet<Int>()
 
     fun build(): Attack = Attack(
-        id, boss, kind, start, (ended ?: planned)?.let { Known.Value(it) } ?: Known.Unknown, steps, projectiles.map { it.build() }.frozen(),
+        id, boss, kind, start, (ended ?: planned), steps, projectiles.map { it.build() }.frozen(),
     )
 
     val view = Memo(generation) { build() }
@@ -57,14 +49,13 @@ internal class ProjectileState(val id: ProjectileId, val entity: Int, val kind: 
     var velocity = Vec3.ZERO
     var seen = Tick(0.0)
 
-    fun build(): Projectile = Projectile(id, attack?.let { Known.Value(it.id) } ?: Known.Unknown, kind, entity, position, velocity, seen)
+    fun build(): Projectile = Projectile(id, attack?.let { it.id }, kind, entity, position, velocity, seen)
 
     val view = Memo(generation) { build() }
 }
 
 internal class PendingStep(val step: AttackStep, val attack: AttackState)
 
-/** @keep Where a dragon is forecast to be: straight on while it hovers or has too short a path, and otherwise around the turn of its last three positions. */
 internal class Course(private val path: List<Vec3>, private val hovering: Boolean, private val velocity: Vec3, val seen: Tick, private val here: Vec3) {
     fun at(ahead: Double): Vec3 {
         val last = path.lastOrNull() ?: return here
@@ -95,8 +86,9 @@ internal class Course(private val path: List<Vec3>, private val hovering: Boolea
 /** @keep The client never learns a dragon's velocity, which stays at what the last velocity packet set, so velocity is
  * the change in position over the last tick, and its path starts again after a tick it went unseen. Its yaw faces away from where it flies, so its facing is turned half a turn. */
 @OptIn(ExperimentalGameApi::class)
-internal class Tracked(val id: BossId, val entity: Int, val traits: List<Trait>, val born: Tick, private val generation: Generation) {
-    var type: Known<DragonType> = Known.Unknown
+internal class Tracked(val id: DragonId, val entity: Int, val traits: List<Trait>, val born: Tick, private val generation: Generation, private val clock: GameClock) {
+    private val bornAt = clock.wallMillis()
+    var type: DragonType? = null
     var health: Health = Health(0, 0)
     var position: Vec3 = Vec3.ZERO
         private set
@@ -106,7 +98,7 @@ internal class Tracked(val id: BossId, val entity: Int, val traits: List<Trait>,
         private set
     var parts: List<SeenPart> = emptyList()
         private set
-    var movement: Movement = Flight(born, Known.Unknown)
+    var movement: Movement = Flight(born, null)
         private set
     var attack: AttackState? = null
     val projectiles: MutableList<ProjectileState> = ArrayList()
@@ -139,16 +131,16 @@ internal class Tracked(val id: BossId, val entity: Int, val traits: List<Trait>,
         movement = when {
             path.size < 2 -> current
             current is Dive && change.y < DIVE_BOTTOM -> current
-            falling >= DIVE_TICKS -> if (current is Dive) current else Dive(now, Known.Unknown, at, Known.Unknown, Known.Unknown)
-            speed < HOVER_SPEED -> if (current is Hover) current else Hover(now, Known.Unknown)
-            current is Hover -> Recovery(now, Known.Unknown).also { hoverEnded = now }
+            falling >= DIVE_TICKS -> if (current is Dive) current else Dive(now, null, at, null, null)
+            speed < HOVER_SPEED -> if (current is Hover) current else Hover(now, null)
+            current is Hover -> Recovery(now, null).also { hoverEnded = now }
             current is Recovery && speed < CRUISE_SPEED && now - (hoverEnded ?: now) < RECOVERY -> current
-            else -> if (current is Flight) current else Flight(now, Known.Unknown)
+            else -> if (current is Flight) current else Flight(now, null)
         }
     }
 
     fun build(): Dragon = Dragon(
-        id, type, health, position, velocity, facing,
+        id, entity, (clock.wallMillis() - bornAt).milliseconds, type, health, position, velocity, facing,
         parts.map { HitBox(DragonPart(it.name), it.box) }.frozen(), attack?.view?.get(), Course(path.toList(), movement is Hover, velocity, seen, position), movement,
     )
 

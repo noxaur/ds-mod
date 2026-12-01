@@ -15,5 +15,5 @@ class BossBeacon(config: DragenConfig, claim: SlayerClaim) : HasFeature {
         config, "boss-beacon", Area.ANYWHERE, Store.SLAYER, "Show a beam over each boss you pick, with its name and distance.", default = false,
         marks = { bosses.marks() },
     )
-    val bosses = BossMarks(feature, claim, "beacon", "Mark") { EntityBeam(it.id, it.label, Role.BAD) }
+    val bosses = BossMarks(feature, claim, "beacon", "Mark") { entity, label -> EntityBeam(entity, label, Role.BAD) }
 }
