@@ -42,8 +42,6 @@ object GameFeeds {
 
     private fun id(state: BlockState) = BuiltInRegistries.BLOCK.getKey(state.block).toString()
 
-    fun chat(text: Component) = feeds.chat(text.string)
-
     fun tabList(rows: List<Component>) = feeds.tabList(rows.map { it.string })
 
     fun sidebar(lines: List<Component>) = feeds.sidebar(lines.map { it.string })

@@ -12,11 +12,15 @@ The world's edge hands the API what the game shows through one feed, which hands
 
 ## The player does one activity at a time
 
-The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon's details stay in the dragon, so the fight has one source. The player's container opens and own kills join the feed for it.
+The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon's details stay in the dragon, so the fight has one source. The player's container opens, own kills and the names of slayer bosses in view join the feed for it.
 
 ## An activity ends a minute after its last evidence
 
-Each activity keeps its own clock and ends 60 seconds after its last evidence, so a lower one still live takes over when a higher one ends. AFK is the exception: it is the server's AFK menu and ends the moment the menu closes, so the screen comes back at once. A world change clears every activity, because a slayer quest can't be seen after a hop. Keeping one across the hop was rejected for the same reason.
+Each activity keeps its own clock and ends 60 seconds after its last evidence, or for Slayer after its quest ends, so a lower one still live takes over when a higher one ends. AFK is the exception: it is the server's AFK menu and ends the moment the menu closes, so the screen comes back at once. A world change clears every activity, because a slayer quest can't be seen after a hop. Keeping one across the hop was rejected for the same reason.
+
+## The API reads a slayer quest, and features still read its tallies
+
+The API reads when a slayer quest starts and ends and which boss it is for, so a feature gated on Slayer never parses quest lines. The boss comes from the quest's mob kind through the catalog, which the mod hands the API, and the tier from the first slayer boss in view after the player's spawn line, since chat names neither. Lines that only count, such as a boss slain or the slayer level, stay with the features until one needs them in the API, because the API grows from its readers.
 
 ## The API compiles alone, in plain Kotlin
 

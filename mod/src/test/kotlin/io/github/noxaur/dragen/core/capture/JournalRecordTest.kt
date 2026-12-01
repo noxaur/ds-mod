@@ -36,6 +36,7 @@ class JournalRecordTest {
         Observation.Container("AFK Rewards · 15:00"),
         Observation.Container(null),
         Observation.Kill("[Lv55] Zealot 0/13000"),
+        Observation.SlayerBoss("☠ Revenant Horror I 1.5M/3.8M❤"),
         Observation.BossBars(listOf(SeenBossBar("Strong Dragon", 0.25))),
         Observation.Entities(listOf(SeenEntity(9, "minecraft:ender_dragon", Vec3(0.5, 60.0, -1.25), 1.5, -2.0, "Dragon", listOf(SeenPart("head", Box(Vec3(0.0, 1.0, 2.0), Vec3(3.0, 4.0, 5.0))))))),
         Observation.Tick,

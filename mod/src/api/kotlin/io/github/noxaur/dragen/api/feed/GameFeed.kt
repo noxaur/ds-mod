@@ -41,6 +41,9 @@ internal interface Area {
     /** @keep An area that never watches the world, such as the activity, is handed no blocks or entities, so the one that does keeps them unfiltered. */
     val scans: Boolean get() = true
 
+    /** @keep Whether the area wants the names of slayer bosses that come into view, which costs a scan of every named mob each tick. */
+    val slayerBosses: Boolean get() = false
+
     fun block(x: Int, y: Int, z: Int, state: String) = Unit
 
     fun chat(text: String) = Unit
@@ -56,6 +59,9 @@ internal interface Area {
 
     /** @keep The name of a mob the player just killed, as the server names it over its head. */
     fun kill(name: String) = Unit
+
+    /** @keep The name over a slayer boss that just came into view, any player's, as `☠ Revenant Horror I 1.5M/3.8M❤`. */
+    fun slayerBoss(name: String) = Unit
 
     fun bossBars(bars: List<SeenBossBar>) = Unit
 
@@ -137,6 +143,14 @@ public class GameFeed internal constructor(private val areas: List<Area>, privat
     public fun container(title: String?): Unit = each { it.container(title) }
 
     public fun kill(name: String): Unit = each { it.kill(name) }
+
+    public val wantsSlayerBosses: Boolean
+        get() {
+            for (area in areas) if (area.slayerBosses) return true
+            return false
+        }
+
+    public fun slayerBoss(name: String): Unit = each { it.slayerBoss(name) }
 
     public fun bossBars(bars: List<SeenBossBar>): Unit = each { it.bossBars(bars) }
 

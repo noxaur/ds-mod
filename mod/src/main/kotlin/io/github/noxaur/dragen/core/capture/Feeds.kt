@@ -91,6 +91,11 @@ class Feeds(private val feed: GameFeed, private val clock: ClockFeed, private va
         feed.kill(name)
     }
 
+    fun slayerBoss(name: String) {
+        record { Observation.SlayerBoss(name) }
+        feed.slayerBoss(name)
+    }
+
     fun bossBars(bars: List<SeenBossBar>) {
         record { Observation.BossBars(bars) }
         feed.bossBars(bars)

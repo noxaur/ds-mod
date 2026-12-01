@@ -56,4 +56,4 @@ Players with Report Game Data on propose what the catalog lacks, and a person ad
 
 ## The catalog stays out of the game API for now
 
-The catalog lives in the mod's pure logic rather than in the game API, because nothing the API exposes reads it yet, and a public name is a promise the API must keep. When drops move into the API, the catalog moves behind them.
+The catalog lives in the mod's pure logic rather than in the game API, because a public name is a promise the API must keep. The API asks the mod for the one fact it reads, the boss of a slayer quest's mob kind, so the catalog's shape stays private. When drops move into the API, the catalog moves behind them.

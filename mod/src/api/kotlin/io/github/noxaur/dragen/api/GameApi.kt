@@ -18,13 +18,14 @@ public class GameApi internal constructor(
     public val activity: Activity? get() = activities.current
 }
 
-public class GameSystem(wall: () -> Long) {
-    public constructor() : this(System::currentTimeMillis)
+/** @keep `bosses` names the slayer boss of a quest's mob kind, such as `Revenant Horror` for `Zombies`, from the mod's catalog, or null when the catalog doesn't know it. */
+public class GameSystem(bosses: (mobs: String) -> String? = { null }, wall: () -> Long) {
+    public constructor() : this(wall = System::currentTimeMillis)
 
     private val measured = GameClock(wall)
     private val counts = Counts()
     private val dragons = Dragons(measured, counts)
-    private val activities = Activities(measured)
+    private val activities = Activities(measured, bosses)
 
     public val api: GameApi = GameApi(measured, DragonFight(dragons), World(), Diagnostics(counts), activities)
 

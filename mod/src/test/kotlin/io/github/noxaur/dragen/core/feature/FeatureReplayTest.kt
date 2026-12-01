@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.core.feature
 
+import io.github.noxaur.dragen.harness.unjournaled
 import io.github.noxaur.dragen.harness.encode
 import io.github.noxaur.dragen.core.capture.Captured
 import io.github.noxaur.dragen.harness.readCapture
@@ -117,7 +118,7 @@ class FeatureReplayTest {
         }
         if (events.none { it.tick != null }) {
             for ((time, event) in events) {
-                posted(time, event, game.post(time, event))
+                posted(time, event, game.unjournaled(time, event))
                 game.tick(time)
                 ticked(time)
             }
@@ -129,7 +130,7 @@ class FeatureReplayTest {
             var time = events[index].time
             while (index < events.size && events[index].tick == tick) {
                 val captured = events[index]
-                posted(captured.time, captured.event, game.post(captured.time, captured.event))
+                posted(captured.time, captured.event, game.unjournaled(captured.time, captured.event))
                 time = captured.time
                 index++
             }

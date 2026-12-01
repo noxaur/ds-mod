@@ -10,10 +10,9 @@ data class Boss(val id: Int, val kind: BossKind, val label: String) {
     companion object {
         private val slayer = Regex("""^☠ (.+?) \S+/\S+❤""")
 
-        val FILTERS = listOf(
-            EntityFilter(setOf("minecraft:iron_golem"), "[Lv"),
-            EntityFilter(prefix = "☠"),
-        )
+        val SLAYERS = EntityFilter(prefix = "☠")
+
+        val FILTERS = listOf(EntityFilter(setOf("minecraft:iron_golem"), "[Lv"), SLAYERS)
 
         fun parse(seen: EntitySeen): Boss? {
             val name = seen.name.plain

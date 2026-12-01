@@ -11,6 +11,8 @@ One JSON file per kind of thing. Each file is an object whose keys are the entri
   - `rarity`: the item's rarity, from the same data.
   - `type`: the server's item type, from the same data.
   - `drops`: the drop tiers a drop line announced the item with, such as `RARE`.
+- `slayers.json`: slayer quests, keyed by the mob kind a quest line writes, such as `Zombies` in `» Slay 250 Combat XP worth of Zombies.`. Fields:
+  - `boss`: the slayer boss the quest spawns, without its tier, such as `Revenant Horror` for `☠ Revenant Horror IV`. `CatalogTest` fails unless a fixture shows a quest for the mob kind and then a boss with this name.
 
 ## Rules
 

@@ -6,7 +6,10 @@ import io.github.noxaur.dragen.core.feature.Game
 import io.github.noxaur.dragen.core.game.ActionBar
 import io.github.noxaur.dragen.core.game.ContainerOpened
 import io.github.noxaur.dragen.core.game.EntityDied
+import io.github.noxaur.dragen.core.game.EntitySeen
+import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.harness.readCapture
+import io.github.noxaur.dragen.harness.unjournaled
 import io.github.noxaur.dragen.harness.text
 import java.nio.file.Path
 import kotlin.test.Test
@@ -23,13 +26,38 @@ class ActivityApiTest {
         null -> "nothing"
         Activity.Afk -> "AFK"
         Activity.Zealots -> "Zealots"
+        is Activity.Slayer -> "Slayer(${activity.boss}, ${activity.tier})"
     }
 
     private fun kills(fromSeconds: Double, toSeconds: Double) = kills.filter { (it.time - start) / 1000.0 in fromSeconds..toSeconds }
 
     private fun replay(events: List<Captured>, at: Long = events.first().time) {
         val shift = at - events.first().time
-        for (captured in events) game.post(captured.time + shift, captured.event)
+        for (captured in events) post(captured.time + shift, captured)
+    }
+
+    private fun post(time: Long, captured: Captured) = game.unjournaled(time, captured.event)
+
+    private val quests = readCapture(Path.of("src/test/resources/features/slayer-tracker/quests.jsonl"))
+
+    private fun watch(events: List<Captured>, at: Long = events.first().time): List<String> {
+        val shift = at - events.first().time
+        game.tick(events.first().time + shift)
+        val seen = ArrayList<String>()
+        for (captured in events) {
+            post(captured.time + shift, captured)
+            val line = "${(captured.event as? SystemMessage)?.text?.plain?.trim() ?: captured.event.javaClass.simpleName}: ${said(game.api.activity)}"
+            if (seen.lastOrNull()?.substringAfterLast(": ") != line.substringAfterLast(": ")) seen += line
+        }
+        return seen
+    }
+
+    @Test
+    fun `a slayer quest's start reads its boss from the quest line, and its tier stays unknown`() {
+        assertEquals(
+            listOf("Auto-Slayer disabled.: nothing", "SLAYER QUEST STARTED!: Slayer(null, null)", "» Slay 250 Combat XP worth of Zombies.: Slayer(Revenant Horror, null)"),
+            watch(quests.take(3)),
+        )
     }
 
     @Test
@@ -119,5 +147,110 @@ class ActivityApiTest {
         assertEquals(Activity.Zealots, game.api.activity)
         game.tick(60_000)
         assertNull(game.api.activity)
+    }
+
+    private fun line(events: List<Captured>, text: String) = events.first { (it.event as? SystemMessage)?.text?.plain?.trim() == text }
+
+    private fun upTo(events: List<Captured>, text: String) = events.subList(0, events.indexOf(line(events, text)) + 1)
+
+    @Test
+    fun `back-to-back quests stay in Slayer from the first quest's start to a minute after the last one fails`() {
+        val states = watch(quests).map { it.substringAfterLast(": ") }
+        assertEquals("nothing", states.first())
+        assertEquals(setOf("Slayer(null, null)", "Slayer(Revenant Horror, null)"), states.drop(1).toSet(), "a new quest's start forgets the last quest's boss until its quest line")
+        val failed = line(quests, "SLAYER QUEST FAILED").time
+        game.tick(failed + 59_999)
+        assertEquals(Activity.Slayer("Revenant Horror", null), game.api.activity)
+        game.tick(failed + 60_000)
+        assertNull(game.api.activity)
+    }
+
+    @Test
+    fun `a running quest keeps Slayer past a minute with no slayer line`() {
+        val spawning = upTo(quests, "☠ SLAYER BOSS SPAWNING!")
+        watch(spawning)
+        game.tick(spawning.last().time + 10 * 60_000)
+        assertEquals(Activity.Slayer("Revenant Horror", null), game.api.activity)
+    }
+
+    @Test
+    fun `Slayer ends a minute after the quest completes`() {
+        val complete = upTo(quests, "SLAYER QUEST COMPLETE!")
+        watch(complete)
+        game.tick(complete.last().time + 59_999)
+        assertEquals(Activity.Slayer("Revenant Horror", null), game.api.activity)
+        game.tick(complete.last().time + 60_000)
+        assertNull(game.api.activity)
+    }
+
+    @Test
+    fun `Slayer ends a minute after the player's boss is slain`() {
+        val slain = upTo(quests, "☠ NICE! SLAYER BOSS SLAIN!")
+        watch(slain)
+        game.tick(slain.last().time + 60_000)
+        assertNull(game.api.activity)
+    }
+
+    @Test
+    fun `a quest seen first at its boss's spawn is Slayer with its boss unknown`() {
+        val failed = readCapture(Path.of("src/test/resources/features/slayer-tracker/failed-quest.jsonl"))
+        assertEquals(
+            listOf("⚠ Revenant Sycophant has appeared!: nothing", "☠ SLAYER BOSS SPAWNING!: Slayer(null, null)"),
+            watch(failed),
+        )
+        game.tick(line(failed, "SLAYER QUEST FAILED").time + 60_000)
+        assertNull(game.api.activity)
+    }
+
+    @Test
+    fun `a mob kind the catalog doesn't know leaves the boss unknown`() {
+        val (started, slay) = quests.subList(1, 3).map { it.event as SystemMessage }
+        // @keep No capture holds a quest for a mob kind the catalog lacks, so this is the real quest line with its mob kind renamed.
+        val unknown = slay.copy(text = text(*slay.text.spans.map { it.copy(text = it.text.replace("Zombies", "Spiders")) }.toTypedArray()))
+        game.tick(0)
+        for (message in listOf(started, unknown)) game.chat(0, message.text.plain) { message }
+        assertEquals(Activity.Slayer(null, null), game.api.activity)
+    }
+
+    @Test
+    fun `Slayer outranks Zealots, and after a world change mid-quest the player reads as Zealots until the next slayer line`() {
+        watch(upTo(quests, "» Slay 250 Combat XP worth of Zombies."), at = 0)
+        replay(kills(0.452, 0.452), at = 1_000)
+        assertEquals(Activity.Slayer("Revenant Horror", null), game.api.activity)
+        game.feeds.worldChanged()
+        replay(kills(0.452, 0.452), at = 2_000)
+        assertEquals(Activity.Zealots, game.api.activity)
+        post(3_000, line(quests, "☠ SLAYER BOSS SPAWNING!"))
+        assertEquals(Activity.Slayer(null, null), game.api.activity)
+    }
+
+    private val spawn = readCapture(Path.of("src/test/resources/features/boss-tracer/slayer-boss.jsonl"))
+
+    @Test
+    fun `the player's boss spawning fills in its tier`() {
+        watch(quests.take(3), at = 0)
+        assertEquals(
+            listOf("SLAYER QUEST STARTED!: Slayer(null, null)", "EntitySeen: Slayer(Revenant Horror, 1)", "SLAYER QUEST COMPLETE!: nothing"),
+            watch(spawn, at = 10_000).also { game.tick(spawn.last().time - spawn.first().time + 70_000) }.take(2) + "SLAYER QUEST COMPLETE!: ${said(game.api.activity)}",
+        )
+    }
+
+    @Test
+    fun `a boss spawning names the boss when the quest line didn't`() {
+        assertEquals(listOf("SLAYER QUEST STARTED!: Slayer(null, null)", "EntitySeen: Slayer(Revenant Horror, 1)"), watch(spawn).take(2))
+    }
+
+    @Test
+    fun `another player's slayer boss in view fills in nothing`() {
+        val beacon = readCapture(Path.of("src/test/resources/features/boss-beacon/end-and-slayer.jsonl"))
+        game.tick(beacon.first().time)
+        post(beacon.first().time, line(quests, "☠ SLAYER BOSS SPAWNING!"))
+        val seen = watch(beacon, at = beacon.first().time + 6_000)
+        assertEquals(listOf("☠ The Endstone Protector has emerged from the ground! (Tier 5/5): Slayer(null, null)", "EntitySeen: Slayer(Revenant Horror, 1)"), seen)
+        assertEquals(
+            listOf("☠ Voidgloom Seraph IV 2.5B/2.5B❤ 100 Hits", "☠ Revenant Horror I 1.5M/3.8M❤"),
+            beacon.mapNotNull { (it.event as? EntitySeen)?.name?.plain?.takeIf { name -> name.startsWith("☠") } },
+            "another player's boss came into view more than 5 s after the spawn line, and then the player's own",
+        )
     }
 }

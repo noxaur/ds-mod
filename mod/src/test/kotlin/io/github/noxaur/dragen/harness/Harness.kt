@@ -76,10 +76,15 @@ fun resource(path: String) = checkNotNull(Harness::class.java.getResource("/$pat
 
 fun readCapture(file: Path): List<Captured> = Files.readAllLines(file).filter { it.isNotBlank() }.mapNotNull(::readCaptureLine)
 
-val fixtureEvents: List<GameEvent> by lazy {
+val fixtures: List<List<GameEvent>> by lazy {
     Files.walk(Path.of("src/test/resources/features")).use { files -> files.asSequence().filter { it.extension == "jsonl" }.sorted().toList() }
-        .flatMap(::readCapture).map { it.event }
+        .map { fixture -> readCapture(fixture).map { it.event } }
 }
+
+val fixtureEvents: List<GameEvent> by lazy { fixtures.flatten() }
+
+/** @keep A capture without a journal holds no feed, so its chat reaches the API the way the edge hands it. */
+fun Game.unjournaled(time: Long, event: GameEvent) = if (event is SystemMessage) chat(time, event.text.plain) { event } else post(time, event)
 
 @Suppress("UNCHECKED_CAST")
 fun Saved<*>.encode(): String = (this as Saved<Any>).let { savedJson.encodeToString(it.serializer, it.value) }

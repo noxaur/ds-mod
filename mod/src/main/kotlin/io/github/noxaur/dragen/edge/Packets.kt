@@ -34,8 +34,7 @@ object Packets {
 
     fun systemChat(text: Component, overlay: Boolean) {
         if (overlay) return actionBar(text)
-        GameFeeds.chat(text)
-        shown = !game.wants(SystemMessage::class.java) || game.post(System.currentTimeMillis(), SystemMessage(text.toText()))
+        shown = game.chat(System.currentTimeMillis(), text.string) { SystemMessage(text.toText()) }
     }
 
     fun shows() = shown

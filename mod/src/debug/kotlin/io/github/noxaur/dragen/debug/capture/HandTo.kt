@@ -14,6 +14,7 @@ fun Observation.handTo(feeds: Feeds) = when (this) {
     is Observation.Sidebar -> feeds.sidebar(lines)
     is Observation.Container -> feeds.container(title)
     is Observation.Kill -> feeds.kill(name)
+    is Observation.SlayerBoss -> feeds.slayerBoss(name)
     is Observation.BossBars -> feeds.bossBars(bars)
     is Observation.Entities -> feeds.entities(seen)
     Observation.Tick -> feeds.tick()

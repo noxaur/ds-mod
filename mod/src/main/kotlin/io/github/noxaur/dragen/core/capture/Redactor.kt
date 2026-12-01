@@ -174,6 +174,7 @@ class Redactor(private val names: Set<String>) {
         is Observation.Sidebar -> Observation.Sidebar(record.lines.map { line -> line.named { listOfNotNull(PlayerNames.inSidebar(it)) } })
         is Observation.Container -> Observation.Container(record.title?.named())
         is Observation.Kill -> Observation.Kill(record.name.named())
+        is Observation.SlayerBoss -> Observation.SlayerBoss(record.name.named())
         is Observation.BossBars -> Observation.BossBars(record.bars.map { SeenBossBar(it.name.named(), it.progress) })
         is Observation.Entities -> Observation.Entities(record.seen.map(::entity))
     }

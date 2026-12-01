@@ -86,6 +86,17 @@ class GameTest : Harness() {
     }
 
     @Test
+    fun `the tracker reads slayer bosses for the API only in the 5 s after the player's spawn line`() {
+        tree.features.forEach { it.enabled = false }
+        game.chat(0, "☠ SLAYER BOSS SPAWNING!") { chat("☠ SLAYER BOSS SPAWNING!") }
+        assertEquals(listOf(Boss.SLAYERS), game.entityFilters())
+        game.tick(5_000)
+        assertEquals(listOf(Boss.SLAYERS), game.entityFilters())
+        game.tick(5_001)
+        assertEquals(emptyList(), game.entityFilters())
+    }
+
+    @Test
     fun `a feature marks the entities it reads until they are gone`() {
         tree.feature<BossBeacon>().feature.enabled = true
         game.post(0, pet)

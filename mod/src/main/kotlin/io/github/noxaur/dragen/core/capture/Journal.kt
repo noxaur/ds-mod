@@ -98,6 +98,10 @@ sealed interface Observation : JournalRecord {
     class Kill(val name: String) : Observation
 
     @Serializable
+    @SerialName("feed.slayerboss")
+    class SlayerBoss(val name: String) : Observation
+
+    @Serializable
     @SerialName("feed.bossbars")
     class BossBars(val bars: List<SeenBossBar>) : Observation
 

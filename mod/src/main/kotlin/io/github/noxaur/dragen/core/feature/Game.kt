@@ -10,6 +10,8 @@ import io.github.noxaur.dragen.core.container.SlotMark
 import io.github.noxaur.dragen.core.contribute.Places
 import io.github.noxaur.dragen.core.feature.general.dragen.dragsimonly.DragSimOnly
 import io.github.noxaur.dragen.core.game.ActionBar
+import io.github.noxaur.dragen.core.game.Boss
+import io.github.noxaur.dragen.core.game.BossKind
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.ContainerOpened
 import io.github.noxaur.dragen.core.game.ContainerState
@@ -25,6 +27,7 @@ import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.core.game.OwnKills
 import io.github.noxaur.dragen.core.game.Sidebar
+import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.core.game.SidebarState
 import io.github.noxaur.dragen.core.game.SlotChanged
 import io.github.noxaur.dragen.core.game.ServerTime
@@ -88,7 +91,7 @@ class Game(
     internal var wall = 0L
 
     /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
-    val system = GameSystem { wall }
+    val system = GameSystem({ mobs -> catalog.slayers[mobs]?.boss }) { wall }
 
     val feeds = Feeds(system) { wall }
 
@@ -138,6 +141,7 @@ class Game(
     private val held = EntityTable()
     private val readers = features.filter { it.entityFilters.isNotEmpty() }.also { check(it.size <= Long.SIZE_BITS) }
     private var reading = 0L
+    private var bosses = false
     private var filters = emptyList<EntityFilter>()
 
     init {
@@ -183,9 +187,11 @@ class Game(
         val on = all || active
         var mask = 0L
         for (i in readers.indices) if (all || on && readers[i].enabled) mask = mask or (1L shl i)
-        if (mask != reading) {
+        val api = system.feed.wantsSlayerBosses
+        if (mask != reading || api != bosses) {
             reading = mask
-            filters = readers.filterIndexed { i, _ -> mask and (1L shl i) != 0L }.flatMap { it.entityFilters }.distinct()
+            bosses = api
+            filters = (readers.filterIndexed { i, _ -> mask and (1L shl i) != 0L }.flatMap { it.entityFilters } + if (api) API_ENTITIES else emptyList()).distinct()
         }
         return filters
     }
@@ -197,6 +203,13 @@ class Game(
         wall = time
         sync(time)
         return deliver(time, event)
+    }
+
+    /** @keep A server chat line reaches the API before any feature hears it, and is made into a message only when one listens. */
+    fun chat(time: Long, line: String, message: () -> SystemMessage): Boolean {
+        wall = time
+        feeds.chat(line)
+        return !wants(SystemMessage::class.java) || post(time, message())
     }
 
     fun post(time: Long, events: List<GameEvent>) {
@@ -212,6 +225,7 @@ class Game(
         val entity = held.apply(event)
         val killed = kills.read(time, event)
         for (death in killed) feeds.kill(death.name.plain)
+        if (event is EntitySeen && Boss.parse(event)?.kind == BossKind.SLAYER) feeds.slayerBoss(event.name.plain)
         val shared = when (event) {
             is TabList -> true.also {
                 lastTab = event
@@ -353,6 +367,9 @@ class Game(
 
     internal companion object {
         const val REFRESH_MILLIS = 250L
+
+        /** @keep The API reads which slayer boss the player's quest spawned from the name over it, and only while that boss is due. */
+        private val API_ENTITIES = listOf(Boss.SLAYERS)
 
         /** @keep What the API reads to tell the clock and the activity, wanted whether or not a feature listens. */
         private val API_READS = setOf(ServerTime::class.java, ContainerOpened::class.java, EntityDied::class.java, ActionBar::class.java)
