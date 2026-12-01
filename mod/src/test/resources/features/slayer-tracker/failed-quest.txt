@@ -2,6 +2,7 @@
 +   0.1s > ⚠ Deformed Revenant has appeared!
 +   1.4s > ⚠ Revenant Champion has appeared!
 +   1.4s > ☠ SLAYER BOSS SPAWNING!
+             (turned on)
              Slayer Tracker
                Slain: 0
                Spawn to Slain: -

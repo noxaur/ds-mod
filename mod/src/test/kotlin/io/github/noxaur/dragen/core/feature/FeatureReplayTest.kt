@@ -151,7 +151,11 @@ class FeatureReplayTest {
 
     private fun fixtures(feature: Feature): List<Path> {
         val dir = root.resolve(feature.id)
-        val fixtures = if (dir.isDirectory()) dir.listDirectoryEntries("*.jsonl").sorted() else emptyList()
+        val own = if (dir.isDirectory()) dir.listDirectoryEntries("*.jsonl") else emptyList()
+        val shared = if (dir.isDirectory()) dir.listDirectoryEntries("*.txt").filter { !it.resolveSibling(it.nameWithoutExtension + ".jsonl").exists() }.map { transcript ->
+            root.resolve("shared/${transcript.nameWithoutExtension}.jsonl").also { assertTrue(it.exists(), "$transcript has no fixture beside it or at $it.") }
+        } else emptyList()
+        val fixtures = (own + shared).sortedBy { it.fileName }
         if (fixtures.isNotEmpty()) return fixtures
         assertTrue(
             feature.handlers.isEmpty() && !feature.hasHud,
@@ -214,6 +218,7 @@ class FeatureReplayTest {
         private var marked = emptyMap<Int, SlotMark>()
         private var drawn = emptyList<Mark>()
         private val infoRows = HashSet<String>()
+        private var running = false
 
         fun play(events: List<Captured>, fed: SortedMap<Int, List<Fed>>) = play(game, events, posted = ::posted, ticked = { readout() }, fed = fed)
 
@@ -236,6 +241,12 @@ class FeatureReplayTest {
 
         fun readout() = with(text) {
             said()
+            // @keep A feature gated on the player's activity may show nothing while it runs, so its transcript says when it turns on and off
+            val feature = session.readout().feature
+            if (feature.activity != null && feature.runs != running) {
+                running = feature.runs
+                appendLine("             (turned ${if (running) "on" else "off"})")
+            }
             val lines = session.readout().hud?.let { block -> listOfNotNull(block.header.plain.ifEmpty { null }, block.icon?.let { "  (icon) ${name(it)}" }) + block.rows.map { "  " + it.text.plain } }
                 ?: emptyList()
             if (lines != shown) {
@@ -299,8 +310,8 @@ class FeatureReplayTest {
                 recorded.saved()
                 val transcript = recorded.text.toString()
 
-                val expected = fixture.resolveSibling(fixture.nameWithoutExtension + ".txt")
-                if (!expected.exists()) {
+                val expected = root.resolve("${feature.id}/${fixture.nameWithoutExtension}.txt")
+                if (!expected.exists() || expected.readText().isEmpty()) {
                     expected.writeText(transcript)
                     written.add(expected)
                     return@eachFixture

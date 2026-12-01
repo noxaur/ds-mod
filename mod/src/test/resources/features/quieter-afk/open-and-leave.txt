@@ -88,6 +88,7 @@
 +   1.0s > (slot 86) 1 x Auspicious Obsidian Drill OD-455
 +   1.0s > (slot 87) 1 x InfiniEye™
 +   1.0s > (slot 89) 1 x SkyBlock Menu (Right Click)
+             (turned on)
 +   2.0s > (opened "AFK Rewards · 14:59", 90 slots)
 +   2.0s > (slot 0) 1 x minecraft:purple_stained_glass_pane
 +   2.0s > (slot 1) 1 x minecraft:purple_stained_glass_pane
@@ -504,6 +505,7 @@
 +   6.3s > (slot 86) 1 x Auspicious Obsidian Drill OD-455
 +   6.3s > (slot 87) 1 x InfiniEye™
 +   6.3s > (slot 89) 1 x SkyBlock Menu (Right Click)
+             (turned off)
 +   9.1s > (slot 45) emptied
 +   9.3s > (opened "Compensation Rewards", 90 slots)
 +   9.3s > (slot 0) 1 x minecraft:black_stained_glass_pane
@@ -790,6 +792,7 @@
 +  10.8s > (slot 86) 1 x Auspicious Obsidian Drill OD-455
 +  10.8s > (slot 87) 1 x InfiniEye™
 +  10.8s > (slot 89) 1 x SkyBlock Menu (Right Click)
+             (turned on)
 +  11.9s > (opened "AFK Rewards · 14:59", 90 slots)
 +  11.9s > (slot 0) 1 x minecraft:purple_stained_glass_pane
 +  11.9s > (slot 1) 1 x minecraft:purple_stained_glass_pane
@@ -1582,6 +1585,7 @@
 +  22.4s > (slot 41) 1 x Auspicious Obsidian Drill OD-455
 +  22.4s > (slot 42) 1 x InfiniEye™
 +  22.4s > (slot 44) 1 x SkyBlock Menu (Right Click)
+             (turned off)
 +  22.5s > AFK rewards stopped. Open /afk in the Hub to start a new timer.
 +  24.0s > (opened "Dragon's Rest · AFK Rewards", 90 slots)
 +  24.0s > (slot 0) 1 x minecraft:purple_stained_glass_pane
@@ -1723,6 +1727,7 @@
 +  24.1s > (slot 86) 1 x Auspicious Obsidian Drill OD-455
 +  24.1s > (slot 87) 1 x InfiniEye™
 +  24.1s > (slot 89) 1 x SkyBlock Menu (Right Click)
+             (turned on)
 +  24.6s > (opened your inventory, 46 slots)
 +  24.6s > (slot 5) 1 x Necrotic Storm Helmet
 +  24.6s > (slot 6) 1 x Necrotic Storm Chestplate
@@ -1742,4 +1747,5 @@
 +  24.6s > (slot 41) 1 x Auspicious Obsidian Drill OD-455
 +  24.6s > (slot 42) 1 x InfiniEye™
 +  24.6s > (slot 44) 1 x SkyBlock Menu (Right Click)
+             (turned off)
 +  24.8s > AFK rewards stopped. Open /afk in the Hub to start a new timer.

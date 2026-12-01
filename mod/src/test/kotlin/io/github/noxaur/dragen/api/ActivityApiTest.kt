@@ -311,6 +311,21 @@ class ActivityApiTest {
         assertNull(game.api.activity)
     }
 
+    @Test
+    fun `Dragon outranks Slayer, and Slayer takes over again after the fight inside its minute`() {
+        val spawning = upTo(quests, "☠ SLAYER BOSS SPAWNING!")
+        val complete = upTo(quests, "SLAYER QUEST COMPLETE!")
+        watch(spawning)
+        val hit = spawning.last().time
+        game.post(hit, Hit(DRAGON))
+        assertEquals(Activity.Dragon, game.api.activity)
+        assertEquals(setOf("Dragon"), watch(complete.drop(spawning.size)).map { it.substringAfterLast(": ") }.toSet(), "the boss slain and the quest complete leave Dragon on top")
+        game.tick(hit + 60_000)
+        assertEquals(Activity.Slayer("Revenant Horror", null), game.api.activity, "the quest completed after the hit, so Slayer's minute outlasts the fight's")
+        game.tick(complete.last().time + 60_000)
+        assertNull(game.api.activity)
+    }
+
     private companion object {
         // @keep The capture of 1 December 2026 records the player's hits on a slayer boss as minecraft:zombie, and their swings at the dragon aim at minecraft:ender_dragon.
         const val ZOMBIE = "minecraft:zombie"

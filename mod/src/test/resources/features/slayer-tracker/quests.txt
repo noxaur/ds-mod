@@ -1,5 +1,6 @@
 +   0.0s > Auto-Slayer disabled.
 +   1.0s >   SLAYER QUEST STARTED!
+             (turned on)
              Slayer Tracker
                Slain: 0
                Spawn to Slain: -

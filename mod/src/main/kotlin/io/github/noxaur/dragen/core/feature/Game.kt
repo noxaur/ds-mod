@@ -192,7 +192,7 @@ class Game(
         if (mask != reading || api != bosses) {
             reading = mask
             bosses = api
-            filters = (readers.filterIndexed { i, _ -> mask and (1L shl i) != 0L }.flatMap { it.entityFilters } + if (api) API_ENTITIES else emptyList()).distinct()
+            filters = (readers.filterIndexed { i, _ -> mask and (1L shl i) != 0L }.flatMap { it.entityFilters } + if (api) Feeds.ENTITIES else emptyList()).distinct()
         }
         return filters
     }
@@ -369,9 +369,6 @@ class Game(
 
     internal companion object {
         const val REFRESH_MILLIS = 250L
-
-        /** @keep The API reads which slayer boss the player's quest spawned from the name over it, and only while that boss is due. */
-        private val API_ENTITIES = listOf(Boss.SLAYERS)
 
         /** @keep What the API reads to tell the clock and the activity, wanted whether or not a feature listens. */
         private val API_READS = setOf(ServerTime::class.java, ContainerOpened::class.java, EntityDied::class.java, ActionBar::class.java, Hit::class.java)

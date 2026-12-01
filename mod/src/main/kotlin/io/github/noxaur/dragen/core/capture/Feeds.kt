@@ -7,10 +7,16 @@ import io.github.noxaur.dragen.api.feed.SeenBossBar
 import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.api.world.BlockArea
+import io.github.noxaur.dragen.core.game.Boss
 
 /** @keep The client thread only keeps what was handed, which the edge never changes after the call, and the writer's thread encodes it. */
 class Feeds(private val feed: GameFeed, private val clock: ClockFeed, private val wall: () -> Long) {
     constructor(system: GameSystem, wall: () -> Long) : this(system.feed, system.clock, wall)
+
+    companion object {
+        /** @keep The API reads which slayer boss the player's quest spawned from the name over it, and only while that boss is due. */
+        val ENTITIES = listOf(Boss.SLAYERS)
+    }
 
     private var journaled: Map<String, Watch>? = null
     private var handed = false
