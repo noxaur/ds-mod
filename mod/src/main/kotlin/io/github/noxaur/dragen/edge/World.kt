@@ -90,16 +90,20 @@ object World {
         }
     }
 
-    class FrameBox(box: AABB, role: Role, style: BoxStyle, width: Float, internal val onTop: Boolean, label: String?) {
+    class FrameBox(box: AABB, val color: Int, style: BoxStyle, width: Float, internal val onTop: Boolean, label: String?) {
+        constructor(box: AABB, role: Role, style: BoxStyle, width: Float, onTop: Boolean, label: String?) : this(box, role.argb(FILL_ALPHA), style, width, onTop, label)
+
         // @keep A box drawn behind the world lies on the block's faces, and would flicker against them.
         val box: AABB = if (onTop) box else box.inflate(0.002)
+        private val solid = Colors.rgb(color) or (Colors.OPAQUE shl 24)
+        private val fill = color
         internal val style: GizmoStyle = when (style) {
-            BoxStyle.OUTLINE -> GizmoStyle.stroke(role.argb(), width)
-            BoxStyle.FILLED -> GizmoStyle.fill(role.argb(FILL_ALPHA))
-            BoxStyle.BOTH -> GizmoStyle.strokeAndFill(role.argb(), width, role.argb(FILL_ALPHA))
+            BoxStyle.OUTLINE -> GizmoStyle.stroke(solid, width)
+            BoxStyle.FILLED -> GizmoStyle.fill(fill)
+            BoxStyle.BOTH -> GizmoStyle.strokeAndFill(solid, width, fill)
         }
         internal val top = Vec3(box.center.x, box.maxY, box.center.z)
-        internal val label = label?.let { WorldLabel(it, role.argb(), distance = false) }
+        internal val label = label?.let { WorldLabel(it, solid, distance = false) }
     }
 
     private val marks = LinkedHashMap<String, List<Shown>>()

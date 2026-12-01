@@ -208,6 +208,19 @@ The panel's bottom box shows your Ender and Void Powder. A number turns red when
 
 The first time, scroll through every tier once so the mod can read them, and it remembers them after that. Open the Dragon Sim Menu with your mining tool held, so the plan uses your mining stats.
 
+### Break Signal
+
+While you hold down attack on a block, it is filled with a see-through tint in the Digging color. The tint turns to the Broken color once the server is far enough into the block that moving on can no longer stop the break, which is before your screen shows it. That is your cue to move to the next block. The mod counts from the last time your client told the server to start the block, which it also does after each break, because the server updates your drill. It only shows you when to move. It never mines or clicks for you.
+
+It works with no setup. The first time you dig each kind of block, the mod watches the server's cracks on it and learns how many ticks it takes, so the signal is right from the next block on. That count already includes your tool, perks and abilities. If you dig a new kind of block and the mod knows your Mining Speed, from the Dragon Sim Menu or your tab list, it times that first block from the wiki's formula. Otherwise the tint stays in the Digging color until the mod has seen one break.
+
+| Setting | What it does |
+| --- | --- |
+| Digging | The tint's color while the server is still digging |
+| Broken | The tint's color once the server has broken the block |
+| Reaction Time | Turns the tint early by your own reaction time, so a move the moment you see it still lands in time. The mod learns that time from your first 10 moves after the tint turns, and keeps learning while the switch is off |
+| Sound | Also plays a sound the moment the server breaks the block |
+
 ### Forge Craft
 
 Craft an item at the forge once the usual way, and the mod remembers it until you leave the server. From then on, each press of the Craft Key (R) clicks the next button of that craft: Forge Queue, the category, the item, then Confirm. A repeat is four presses, one click each, and it works only in the forge's menus.

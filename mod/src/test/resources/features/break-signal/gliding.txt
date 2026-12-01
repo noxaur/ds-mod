@@ -1,0 +1,223 @@
++   0.0s > (tab list) Area: The End; Lobby: #2; Eyes Placed: 0/8; Protector: Rising (Tier 1/5, 159); Purse: 2,150,108,160 | Bits: 16,000
++   0.0s > (server time) tick 469940
++   0.5s > (tab list) Protector: Rising (Tier 1/5, 158)
++   1.0s > (server time) tick 469960
++   1.6s > (cracked) minecraft:amethyst_block at -701, -6, -259 to stage 0
++   1.7s > (cracked) minecraft:amethyst_block at -701, -6, -259 to stage 2
++   1.7s > (cracked) minecraft:amethyst_block at -701, -6, -259 to stage 5
++   1.8s > (broken) minecraft:amethyst_block at -701, -6, -259 by you
++   1.9s > (cracked) minecraft:amethyst_block at -700, -7, -259 to stage 0
++   2.0s > (cracked) minecraft:amethyst_block at -700, -7, -259 to stage 2
++   2.0s > (server time) tick 469980
++   2.0s > (cracked) minecraft:amethyst_block at -700, -7, -259 to stage 5
++   2.1s > (broken) minecraft:amethyst_block at -700, -7, -259 by you
++   2.2s > (cracked) minecraft:amethyst_block at -700, -8, -260 to stage 0
++   2.3s > (cracked) minecraft:amethyst_block at -700, -8, -260 to stage 2
++   2.3s > (cracked) minecraft:amethyst_block at -700, -8, -260 to stage 5
++   2.4s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 0
++   2.4s > (broken) minecraft:amethyst_block at -700, -8, -260 by you
++   2.5s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 2
++   2.5s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 5
++   2.5s > (tab list) Protector: Rising (Tier 1/5, 156)
++   2.5s > (broken) minecraft:amethyst_block at -701, -7, -260 by you
++   2.7s > (cracked) minecraft:amethyst_block at -702, -6, -260 to stage 0
++   2.7s > (cracked) minecraft:amethyst_block at -702, -6, -260 to stage 2
++   2.8s > (cracked) minecraft:amethyst_block at -702, -6, -260 to stage 5
++   2.8s > (broken) minecraft:amethyst_block at -702, -6, -260 by you
++   3.0s > (cracked) minecraft:amethyst_block at -702, -5, -259 to stage 0
++   3.0s > (server time) tick 470000
++   3.0s > (cracked) minecraft:amethyst_block at -702, -5, -259 to stage 2
++   3.1s > (cracked) minecraft:amethyst_block at -702, -5, -259 to stage 5
++   3.1s > (broken) minecraft:amethyst_block at -702, -5, -259 by you
++   3.2s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 0
++   3.3s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 2
++   3.4s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 5
++   3.4s > (broken) minecraft:amethyst_block at -703, -5, -260 by you
++   3.5s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 0
++   3.5s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 2
++   3.6s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 5
++   3.6s > (broken) minecraft:amethyst_block at -703, -4, -260 by you
++   3.7s > (cracked) minecraft:amethyst_block at -703, -4, -259 to stage 0
++   3.8s > (cracked) minecraft:amethyst_block at -703, -4, -259 to stage 2
++   3.9s > (cracked) minecraft:amethyst_block at -703, -4, -259 to stage 5
++   3.9s > (broken) minecraft:amethyst_block at -703, -4, -259 by you
++   4.0s > (cracked) minecraft:amethyst_block at -702, -4, -258 to stage 0
++   4.0s > (server time) tick 470020
++   4.0s > (cracked) minecraft:amethyst_block at -702, -4, -258 to stage 2
++   4.1s > (cracked) minecraft:amethyst_block at -702, -4, -258 to stage 0
++   4.2s > (cracked) minecraft:amethyst_block at -702, -4, -258 to stage 2
++   4.2s > (cracked) minecraft:amethyst_block at -702, -4, -258 to stage 5
++   4.2s > (cracked) minecraft:amethyst_block at -703, -3, -259 to stage 0
++   4.2s > (broken) minecraft:amethyst_block at -702, -4, -258 by you
++   4.3s > (cracked) minecraft:amethyst_block at -703, -3, -259 to stage 2
++   4.3s > (cracked) minecraft:amethyst_block at -703, -3, -259 to stage 5
++   4.4s > (broken) minecraft:amethyst_block at -703, -3, -259 by you
++   4.5s > (tab list) Protector: Rising (Tier 1/5, 151)
++   4.5s > (cracked) minecraft:amethyst_block at -703, -3, -260 to stage 0
++   4.6s > (cracked) minecraft:amethyst_block at -703, -3, -260 to stage 2
++   4.6s > (cracked) minecraft:amethyst_block at -703, -3, -260 to stage 5
++   4.7s > (broken) minecraft:amethyst_block at -703, -3, -260 by you
++   4.8s > (cracked) minecraft:amethyst_block at -702, -4, -261 to stage 0
++   4.9s > (cracked) minecraft:amethyst_block at -702, -4, -261 to stage 2
++   4.9s > (cracked) minecraft:amethyst_block at -702, -4, -261 to stage 5
++   5.0s > (broken) minecraft:amethyst_block at -702, -4, -261 by you
++   5.0s > (server time) tick 470040
++   5.3s > (cracked) minecraft:amethyst_block at -702, -5, -261 to stage 0
++   5.3s > (cracked) minecraft:amethyst_block at -702, -5, -261 to stage 2
++   5.4s > (cracked) minecraft:amethyst_block at -702, -5, -261 to stage 5
++   5.4s > (broken) minecraft:amethyst_block at -702, -5, -261 by you
++   5.5s > (cracked) minecraft:amethyst_block at -701, -6, -261 to stage 0
++   5.6s > (cracked) minecraft:amethyst_block at -701, -6, -261 to stage 2
++   5.7s > (cracked) minecraft:amethyst_block at -701, -6, -261 to stage 5
++   5.8s > (broken) minecraft:amethyst_block at -701, -6, -261 by you
++   5.8s > (cracked) minecraft:amethyst_block at -700, -7, -261 to stage 0
++   5.8s > (cracked) minecraft:amethyst_block at -700, -7, -261 to stage 2
++   5.9s > (cracked) minecraft:amethyst_block at -700, -7, -261 to stage 0
++   5.9s > (cracked) minecraft:amethyst_block at -699, -7, -261 to stage 0
++   6.0s > (cracked) minecraft:amethyst_block at -699, -7, -261 to stage 2
++   6.0s > (server time) tick 470060
++   6.0s > (cracked) minecraft:amethyst_block at -699, -7, -261 to stage 5
++   6.1s > (broken) minecraft:amethyst_block at -699, -7, -261 by you
++   6.2s > (cracked) minecraft:amethyst_block at -699, -6, -262 to stage 0
++   6.3s > (cracked) minecraft:amethyst_block at -699, -6, -262 to stage 2
++   6.3s > (cracked) minecraft:amethyst_block at -699, -6, -262 to stage 5
++   6.4s > (broken) minecraft:amethyst_block at -699, -6, -262 by you
++   6.5s > (cracked) minecraft:amethyst_block at -700, -6, -262 to stage 0
++   6.5s > (tab list) Protector: Rising (Tier 2/5, 149)
++   6.5s > (cracked) minecraft:amethyst_block at -700, -7, -261 to stage 0
++   6.6s > (cracked) minecraft:amethyst_block at -700, -7, -261 to stage 2
++   6.6s > (cracked) minecraft:amethyst_block at -700, -7, -261 to stage 5
++   6.7s > (broken) minecraft:amethyst_block at -700, -7, -261 by you
++   6.9s > (cracked) minecraft:amethyst_block at -700, -6, -262 to stage 0
++   6.9s > (cracked) minecraft:amethyst_block at -700, -6, -262 to stage 2
++   7.0s > (cracked) minecraft:amethyst_block at -700, -6, -262 to stage 5
++   7.0s > (server time) tick 470080
++   7.1s > (broken) minecraft:amethyst_block at -700, -6, -262 by you
++   7.2s > (cracked) minecraft:amethyst_block at -700, -5, -262 to stage 0
++   7.2s > (cracked) minecraft:amethyst_block at -700, -5, -262 to stage 2
++   7.3s > (cracked) minecraft:amethyst_block at -700, -5, -262 to stage 5
++   7.3s > (broken) minecraft:amethyst_block at -700, -5, -262 by you
++   7.5s > (cracked) minecraft:amethyst_block at -701, -5, -262 to stage 0
++   7.5s > (cracked) minecraft:amethyst_block at -701, -5, -262 to stage 2
++   7.6s > (cracked) minecraft:amethyst_block at -701, -5, -262 to stage 5
++   7.6s > (broken) minecraft:amethyst_block at -701, -5, -262 by you
++   7.7s > (cracked) minecraft:amethyst_block at -701, -4, -262 to stage 0
++   7.7s > (cracked) minecraft:amethyst_block at -701, -4, -262 to stage 2
++   7.8s > (cracked) minecraft:amethyst_block at -701, -4, -262 to stage 0
++   7.8s > (cracked) minecraft:amethyst_block at -701, -4, -262 to stage 2
++   7.9s > (cracked) minecraft:amethyst_block at -701, -4, -262 to stage 5
++   7.9s > (broken) minecraft:amethyst_block at -701, -4, -262 by you
++   8.0s > (cracked) minecraft:amethyst_block at -700, -4, -263 to stage 0
++   8.0s > (server time) tick 470100
++   8.0s > (cracked) minecraft:amethyst_block at -700, -4, -263 to stage 2
++   8.1s > (cracked) minecraft:amethyst_block at -700, -4, -263 to stage 0
++   8.1s > (cracked) minecraft:amethyst_block at -700, -4, -263 to stage 2
++   8.2s > (cracked) minecraft:amethyst_block at -700, -4, -263 to stage 5
++   8.2s > (cracked) minecraft:amethyst_block at -699, -4, -263 to stage 0
++   8.2s > (broken) minecraft:amethyst_block at -700, -4, -263 by you
++   8.3s > (cracked) minecraft:amethyst_block at -699, -4, -263 to stage 2
++   8.3s > (cracked) minecraft:amethyst_block at -699, -4, -263 to stage 5
++   8.4s > (broken) minecraft:amethyst_block at -699, -4, -263 by you
++   8.5s > (cracked) minecraft:amethyst_block at -699, -5, -263 to stage 0
++   8.5s > (tab list) Protector: Rising (Tier 2/5, 146)
++   8.6s > (cracked) minecraft:amethyst_block at -699, -5, -263 to stage 2
++   8.7s > (cracked) minecraft:amethyst_block at -699, -5, -263 to stage 5
++   8.7s > (broken) minecraft:amethyst_block at -699, -5, -263 by you
++   9.0s > (cracked) minecraft:amethyst_block at -699, -3, -264 to stage 0
++   9.0s > (server time) tick 470120
++   9.0s > (cracked) minecraft:amethyst_block at -699, -3, -264 to stage 2
++   9.1s > (broken) minecraft:amethyst_block at -699, -3, -264 by you
++   9.2s > (cracked) minecraft:amethyst_block at -700, -3, -264 to stage 0
++   9.3s > (cracked) minecraft:amethyst_block at -700, -3, -264 to stage 2
++   9.4s > (cracked) minecraft:amethyst_block at -700, -3, -264 to stage 5
++   9.4s > (broken) minecraft:amethyst_block at -700, -3, -264 by you
++   9.7s > (cracked) minecraft:amethyst_block at -701, -3, -263 to stage 0
++  10.0s > (cracked) minecraft:amethyst_block at -702, -3, -262 to stage 0
++  10.0s > (server time) tick 470140
++  10.0s > (cracked) minecraft:amethyst_block at -702, -3, -262 to stage 2
++  10.1s > (cracked) minecraft:amethyst_block at -702, -3, -262 to stage 5
++  10.1s > (broken) minecraft:amethyst_block at -702, -3, -262 by you
++  10.3s > (cracked) minecraft:amethyst_block at -703, -3, -261 to stage 0
++  10.3s > (cracked) minecraft:amethyst_block at -703, -3, -261 to stage 2
++  10.4s > (cracked) minecraft:amethyst_block at -703, -3, -261 to stage 5
++  10.4s > (broken) minecraft:amethyst_block at -703, -3, -261 by you
++  10.5s > (tab list) Protector: Rising (Tier 2/5, 143)
++  10.6s > (cracked) minecraft:amethyst_block at -703, -2, -261 to stage 0
++  10.6s > (cracked) minecraft:amethyst_block at -703, -2, -261 to stage 2
++  10.7s > (cracked) minecraft:amethyst_block at -703, -2, -261 to stage 5
++  10.7s > (broken) minecraft:amethyst_block at -703, -2, -261 by you
++  10.8s > (cracked) minecraft:amethyst_block at -703, -2, -260 to stage 0
++  10.8s > (cracked) minecraft:amethyst_block at -703, -2, -260 to stage 2
++  11.0s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 0
++  11.0s > (server time) tick 470160
++  11.0s > (cracked) minecraft:amethyst_block at -702, -5, -259 to stage 0
++  11.1s > (cracked) minecraft:amethyst_block at -702, -5, -259 to stage 2
++  11.1s > (cracked) minecraft:amethyst_block at -702, -5, -259 to stage 5
++  11.2s > (broken) minecraft:amethyst_block at -702, -5, -259 by you
++  11.2s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 0
++  11.3s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 2
++  11.3s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 0
++  11.4s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 2
++  11.4s > (cracked) minecraft:amethyst_block at -703, -5, -260 to stage 5
++  11.5s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 0
++  11.5s > (broken) minecraft:amethyst_block at -703, -5, -260 by you
++  11.5s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 2
++  11.6s > (cracked) minecraft:amethyst_block at -703, -4, -260 to stage 5
++  11.6s > (broken) minecraft:amethyst_block at -703, -4, -260 by you
++  11.7s > (cracked) minecraft:amethyst_block at -703, -4, -259 to stage 0
++  11.7s > (cracked) minecraft:amethyst_block at -703, -4, -259 to stage 2
++  11.8s > (cracked) minecraft:amethyst_block at -703, -4, -259 to stage 0
++  12.0s > (cracked) minecraft:amethyst_block at -701, -6, -259 to stage 0
++  12.0s > (server time) tick 470180
++  12.0s > (cracked) minecraft:amethyst_block at -701, -6, -259 to stage 2
++  12.1s > (cracked) minecraft:amethyst_block at -701, -6, -259 to stage 5
++  12.1s > (broken) minecraft:amethyst_block at -701, -6, -259 by you
++  12.3s > (cracked) minecraft:amethyst_block at -702, -6, -260 to stage 0
++  12.3s > (cracked) minecraft:amethyst_block at -702, -6, -260 to stage 2
++  12.4s > (cracked) minecraft:amethyst_block at -702, -6, -260 to stage 5
++  12.4s > (broken) minecraft:amethyst_block at -702, -6, -260 by you
++  12.5s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 0
++  12.5s > (tab list) no info row changed
++  12.6s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 2
++  12.6s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 0
++  12.7s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 2
++  12.7s > (cracked) minecraft:amethyst_block at -701, -7, -260 to stage 5
++  12.7s > (cracked) minecraft:amethyst_block at -700, -7, -259 to stage 0
++  12.7s > (broken) minecraft:amethyst_block at -701, -7, -260 by you
++  12.8s > (cracked) minecraft:amethyst_block at -700, -7, -259 to stage 2
++  12.8s > (cracked) minecraft:amethyst_block at -700, -7, -259 to stage 5
++  12.9s > (broken) minecraft:amethyst_block at -700, -7, -259 by you
++  13.0s > (server time) tick 470200
++  13.3s > (cracked) minecraft:amethyst_block at -701, -6, -261 to stage 0
++  13.3s > (cracked) minecraft:amethyst_block at -701, -6, -261 to stage 2
++  13.4s > (cracked) minecraft:amethyst_block at -701, -6, -261 to stage 5
++  13.4s > (broken) minecraft:amethyst_block at -701, -6, -261 by you
++  13.6s > (cracked) minecraft:amethyst_block at -700, -8, -260 to stage 0
++  13.6s > (cracked) minecraft:amethyst_block at -700, -8, -260 to stage 2
++  13.7s > (cracked) minecraft:amethyst_block at -700, -8, -260 to stage 5
++  13.7s > (broken) minecraft:amethyst_block at -700, -8, -260 by you
++  13.8s > (cracked) minecraft:bedrock at -700, -7, -261 to stage 0
++  14.0s > (server time) tick 470220
++  14.5s > (tab list) Protector: Rising (Tier 2/5, 134)
++  15.0s > (server time) tick 470240
++  16.0s > (server time) tick 470260
++  16.5s > (tab list) Protector: Rising (Tier 2/5, 133)
++  17.0s > (server time) tick 470280
++  18.0s > (server time) tick 470300
++  18.5s > (tab list) Protector: Rising (Tier 2/5, 129)
++  19.0s > (server time) tick 470320
++  20.0s > (server time) tick 470340
++  20.5s > (tab list) Protector: Rising (Tier 2/5, 126)
++  21.0s > (server time) tick 470360
++  22.0s > (server time) tick 470380
++  22.5s > (tab list) Protector: Rising (Tier 2/5, 124)
++  23.0s > (server time) tick 470400
++  24.0s > (server time) tick 470420
++  24.5s > (tab list) Protector: Rising (Tier 2/5, 120)
++  25.0s > (server time) tick 470440
++  26.0s > (server time) tick 470460
++  26.5s > (tab list) Protector: Rising (Tier 2/5, 117)
++  27.0s > (server time) tick 470480
++  28.0s > (server time) tick 470500
++  28.5s > (tab list) Protector: Rising (Tier 2/5, 112)
++  29.0s > (server time) tick 470520

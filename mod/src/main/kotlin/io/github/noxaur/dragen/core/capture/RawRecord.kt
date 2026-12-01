@@ -32,6 +32,12 @@ enum class RawRecord {
 
     DIGGING,
 
+    // @keep A dig action the client sent: `action` is START_DESTROY_BLOCK, ABORT_DESTROY_BLOCK or STOP_DESTROY_BLOCK, at `x`, `y`, `z`.
+    ACTION,
+
+    // @keep A look the client sent with its movement, in degrees.
+    LOOK,
+
     SWING,
 
     USE,

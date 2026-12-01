@@ -25,6 +25,8 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
@@ -243,6 +245,21 @@ class CaptureSession(dir: Path, private val game: Game, wide: Boolean = false) :
                 position(packet.pos.x, packet.pos.y, packet.pos.z)
                 put("data", packet.data)
                 if (packet.type == LevelEvent.PARTICLES_DESTROY_BLOCK) put("block", name(Block.stateById(packet.data)))
+            }
+        }
+    }
+
+    /** @keep Called as the client hands a packet to the network, so the line's time is when it left. */
+    fun sent(packet: Packet<*>) {
+        if (!Minecraft.getInstance().isSameThread) return
+        when (packet) {
+            is ServerboundPlayerActionPacket -> recordNow(RawRecord.ACTION) {
+                put("action", packet.action.name)
+                position(packet.pos.x, packet.pos.y, packet.pos.z)
+            }
+            is ServerboundMovePlayerPacket -> if (packet.hasRotation()) recordNow(RawRecord.LOOK) {
+                put("yaw", packet.getYRot(0f).toDouble().round2())
+                put("pitch", packet.getXRot(0f).toDouble().round2())
             }
         }
     }

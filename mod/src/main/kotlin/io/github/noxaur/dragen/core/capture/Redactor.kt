@@ -4,6 +4,7 @@ import io.github.noxaur.dragen.api.feed.SeenBossBar
 import io.github.noxaur.dragen.api.feed.SeenEntity
 import io.github.noxaur.dragen.core.game.ActionBar
 import io.github.noxaur.dragen.core.game.BlockBroken
+import io.github.noxaur.dragen.core.game.BlockCracked
 import io.github.noxaur.dragen.core.game.ContainerOpened
 import io.github.noxaur.dragen.core.game.EntityDied
 import io.github.noxaur.dragen.core.game.FrameRate
@@ -183,7 +184,7 @@ class Redactor(private val names: Set<String>) {
         is SlotChanged -> event.copy(item = event.item?.let(::item))
         WorldChanged -> event
         LeftServer -> event
-        is HeadPlaced, is Hit, is ServerTime, is PingMeasured, is FrameRate, is EntityGone, is SlotClicked, is BlockBroken -> event
+        is HeadPlaced, is Hit, is ServerTime, is PingMeasured, is FrameRate, is EntityGone, is SlotClicked, is BlockBroken, is BlockCracked -> event
         is ActionBar -> ActionBar(event.text.named())
         is EntityDied -> event.copy(name = event.name.named())
         is EntitySeen -> event.copy(name = event.name.named(), head = event.head?.let(::item))

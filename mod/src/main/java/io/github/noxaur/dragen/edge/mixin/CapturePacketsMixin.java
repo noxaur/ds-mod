@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.edge.mixin;
 
+import io.github.noxaur.dragen.edge.Packets;
 import io.github.noxaur.dragen.edge.capture.Recorder;
 import io.github.noxaur.dragen.edge.input.InputApproved;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** @keep Each handler runs twice, and only the client-thread pass reaches TAIL or the point after the thread check. */
-@InputApproved(by = "noxaur", hash = "a54d780856cb")
+@InputApproved(by = "noxaur", hash = "93b0ad8b3f26")
 @Mixin(ClientPacketListener.class)
 abstract class CapturePacketsMixin {
     private static final String ON_CLIENT_THREAD = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V";
@@ -42,7 +43,7 @@ abstract class CapturePacketsMixin {
 
     @Inject(method = "handleBlockDestruction", at = @At("TAIL"))
     private void dragen$breaking(ClientboundBlockDestructionPacket packet, CallbackInfo ci) {
-        Recorder.INSTANCE.onPacket(packet);
+        Packets.INSTANCE.breaking(packet);
     }
 
     @Inject(method = "handleLevelEvent", at = @At("TAIL"))
