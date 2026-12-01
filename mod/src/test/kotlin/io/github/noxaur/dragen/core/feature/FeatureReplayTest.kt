@@ -97,6 +97,7 @@ class FeatureReplayTest {
     ) {
         if (fed.isNotEmpty()) {
             val byTick = events.groupBy { it.tick ?: Int.MIN_VALUE }
+            val window = events.mapNotNull { it.tick }.filter { it > JOINED }.minOrNull() ?: Int.MIN_VALUE
             var time = events.firstOrNull()?.time ?: fed.values.first().first().time
             for (tick in (byTick.keys + fed.keys).toSortedSet()) {
                 for (captured in byTick[tick].orEmpty()) {
@@ -109,7 +110,8 @@ class FeatureReplayTest {
                     record.observation.handTo(game.feeds)
                 }
                 game.tick(time)
-                ticked(time)
+                // @keep A journal starts at the last change of world before the window, and what a feature said or showed before the window is not the fixture's
+                if (tick < window && byTick[tick] == null) game.messages.clear() else ticked(time)
             }
             return
         }

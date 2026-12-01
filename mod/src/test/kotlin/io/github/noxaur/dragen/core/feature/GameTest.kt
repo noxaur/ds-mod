@@ -1,5 +1,8 @@
 package io.github.noxaur.dragen.core.feature
 
+import io.github.noxaur.dragen.api.feed.SeenEntity
+import io.github.noxaur.dragen.api.dragon.DragonSpawned
+import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.harness.Harness
 import io.github.noxaur.dragen.harness.chat
 import io.github.noxaur.dragen.harness.text
@@ -288,6 +291,24 @@ class GameTest : Harness() {
         listener.feature.enabled = true
         game.tick(2_000)
         assertEquals(2, listener.heard)
+    }
+
+    @Test
+    fun `a feature switched off hears no event the API sends before the mod's next tick`() {
+        fun heard(off: Boolean): Int {
+            var heard = 0
+            val listener = Feature(config, "spawn-listener", Area.END, Store.END, "Hears a dragon spawn from the API in a test.").apply { listen<DragonSpawned> { heard++ } }
+            val game = Game(listOf(listener))
+            game.post(0, TabList(listOf(text("Area: The End"))))
+            game.tick(0)
+            if (off) listener.enabled = false
+            game.feeds.chat("☠ The Young Dragon has spawned!")
+            game.feeds.entities(listOf(SeenEntity(9, "minecraft:ender_dragon", Vec3(0.0, 60.0, 0.0), 0.0, 0.0, "Young Dragon", emptyList())))
+            game.feeds.clockTick(1)
+            game.feeds.tick()
+            return heard
+        }
+        assertEquals(1 to 0, heard(off = false) to heard(off = true))
     }
 
     @Test

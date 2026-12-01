@@ -144,12 +144,12 @@ class Feature(
     private val listeners = ArrayList<(GameApi) -> Subscription>()
     private val listening = ArrayList<Subscription>()
 
-    /** @keep A listener keeps the API scanning, so the mod opens it only while the feature runs and closes it when it stops. */
+    /** @keep A listener keeps the API scanning, so the mod opens it only while the feature runs and closes it when it stops. The API sends a tick's events before the mod's tick, so a listener also checks that its feature still runs. */
     inline fun <reified E : DragonEvent> listen(noinline handler: (E) -> Unit) = listen(E::class.java, handler)
 
     @PublishedApi
     internal fun <E : DragonEvent> listen(type: Class<E>, handler: (E) -> Unit) {
-        listeners += { api -> api.dragon.on(type) { event -> metrics.time(id) { handler(event) } } }
+        listeners += { api -> api.dragon.on(type) { event -> if (runs) metrics.time(id) { handler(event) } } }
     }
 
     internal fun listenWhile(runs: Boolean) {

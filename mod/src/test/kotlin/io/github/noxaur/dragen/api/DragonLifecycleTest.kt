@@ -7,6 +7,7 @@ import io.github.noxaur.dragen.api.dragon.StepReached
 import io.github.noxaur.dragen.api.dragon.AttackStep
 import io.github.noxaur.dragen.api.dragon.DragonPhase
 import io.github.noxaur.dragen.api.feed.SeenEntity
+import io.github.noxaur.dragen.api.feed.Watch
 import io.github.noxaur.dragen.api.world.Zone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -124,5 +125,16 @@ class DragonLifecycleTest {
         quiet.feed.entities(emptyList())
         quiet.tick(100)
         assertNotEquals<Any?>(DragonPhase.Fighting::class, again.phase?.let { it::class })
+    }
+
+    @Test
+    fun `a read before a warp to a world whose clock is earlier stops the scan`() {
+        val quiet = DragonRig()
+        quiet.tick(30_000)
+        quiet.api.phase
+        assertNotEquals(Watch.NOTHING, quiet.feed.wanted)
+        quiet.feed.worldChanged()
+        quiet.tick(100)
+        assertEquals(Watch.NOTHING, quiet.feed.wanted)
     }
 }

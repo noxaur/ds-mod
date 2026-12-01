@@ -144,7 +144,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
 
     override val wanted: Watch
         get() {
-            val wanted = holds > 0 || bus.listening || readAt?.let { clock.tick - it <= READ_LASTS } == true
+            val wanted = holds > 0 || bus.listening || readAt?.let { clock.tick - it in TickSpan(0.0)..READ_LASTS } == true
             val area = altar.area
             if (!wanted && watching !== Watch.NOTHING) unseen()
             if (!wanted) watching = Watch.NOTHING
