@@ -97,3 +97,7 @@ The API uses the language's own shapes: a phase is a sealed family of data class
 ## A guess needs an opt-in
 
 What the API guesses rather than reads, a dragon's movement today, needs an opt-in, so a feature that relies on it says so and each one can be found. Marking nothing was rejected, because a guess would read like a fact.
+
+## A feature takes from the API only what it knows better
+
+Boss Beacon and Boss Tracer mark the dragon through the API, which names its type where the entity's name holds only its level and health, and mark the Protector and slayer bosses from entities, since the API has no area for them. Boss Fight Tracker stays on chat: the DOWN summary names every boss with the player's damage, and the loot header names no dragon, so moving the dragon alone would leave two paths and no new fact.

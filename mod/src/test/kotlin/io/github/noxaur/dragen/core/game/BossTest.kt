@@ -9,8 +9,9 @@ class BossTest {
     private fun seen(entity: String, name: String) = EntitySeen(1, "minecraft:$entity", text(name))
 
     @Test
-    fun `every dragon is a Dragon, since its name holds only its level and health`() {
-        assertEquals(Boss(1, BossKind.DRAGON, "Dragon"), Boss.parse(seen("ender_dragon", "[Lv100]  9M/9M")))
+    fun `a dragon is no boss, since the game API names it`() {
+        assertNull(Boss.parse(seen("ender_dragon", "[Lv100]  9M/9M")))
+        assertEquals(false, Boss.FILTERS.any { it.matches(seen("ender_dragon", "")) })
     }
 
     @Test
@@ -34,7 +35,7 @@ class BossTest {
 
     @Test
     fun `every boss passes the filters the tracker runs before it reads a name`() {
-        for (boss in listOf(seen("ender_dragon", ""), seen("iron_golem", "[Lv100] Endstone Protector 10M/10M"), seen("zombie", "☠ Revenant Horror I 1.5M/3.8M❤"))) {
+        for (boss in listOf(seen("iron_golem", "[Lv100] Endstone Protector 10M/10M"), seen("zombie", "☠ Revenant Horror I 1.5M/3.8M❤"))) {
             assertEquals(true, Boss.FILTERS.any { it.matches(boss) }, "$boss")
         }
     }
