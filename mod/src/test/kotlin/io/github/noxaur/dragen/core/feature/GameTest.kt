@@ -10,6 +10,7 @@ import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.combat.bosses.bossbeacon.BossBeacon
 import io.github.noxaur.dragen.core.feature.combat.bosses.bosstracer.BossTracer
+import io.github.noxaur.dragen.core.feature.end.dragon.dragontimer.DragonTimer
 import io.github.noxaur.dragen.core.feature.end.dragon.eyeguard.EyeGuard
 import io.github.noxaur.dragen.core.feature.end.protector.protectorstatus.ProtectorStatus
 import io.github.noxaur.dragen.core.feature.hud.equipmentdisplay.EquipmentDisplay
@@ -55,6 +56,12 @@ class GameTest : Harness() {
     }
 
     private fun marks(feature: HasFeature) = readout(feature).marks
+
+    private fun Game.seeDragon(gameTime: Long) {
+        feeds.clockTick(gameTime)
+        feeds.entities(listOf(SeenEntity(9, "minecraft:ender_dragon", Vec3(0.0, 60.0, 0.0), 0.0, 0.0, "Young Dragon", emptyList())))
+        feeds.tick()
+    }
 
     private val protector = EntitySeen(36339, "minecraft:iron_golem", text("[Lv100] Endstone Protector 10M/10M"))
     private val stands = tree.feature<EquipmentDisplay>().feature.entityFilters
@@ -303,12 +310,26 @@ class GameTest : Harness() {
             game.tick(0)
             if (off) listener.enabled = false
             game.feeds.chat("☠ The Young Dragon has spawned!")
-            game.feeds.entities(listOf(SeenEntity(9, "minecraft:ender_dragon", Vec3(0.0, 60.0, 0.0), 0.0, 0.0, "Young Dragon", emptyList())))
-            game.feeds.clockTick(1)
-            game.feeds.tick()
+            game.seeDragon(1)
             return heard
         }
         assertEquals(1 to 0, heard(off = false) to heard(off = true))
+    }
+
+    @Test
+    fun `the dragon's time alive counts the wall clock, whatever rate the server last ran at`() {
+        fun second(at: Long, gameTime: Long) {
+            game.tick(at)
+            game.feeds.time(gameTime)
+            game.seeDragon(gameTime)
+        }
+        game.post(0, TabList(listOf(text("Area: The End"))))
+        game.feeds.chat("☠ The Young Dragon has spawned!")
+        for (s in 0L..60L) second(s * 1_000, s * 20)
+        second(62_000, 60 * 20 + 5)
+        game.tick(62_050)
+        game.tick(62_100)
+        assertEquals(listOf("Young Dragon: 1:01"), rows(tree.feature<DragonTimer>()))
     }
 
     @Test

@@ -198,9 +198,9 @@
              Dragon Timer
                Unstable Dragon: 0:32
 +  48.0s > (tab list) Protector: Rising (Tier 4/5, 45)
++  48.6s > [BOSS] Unstable Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
              Dragon Timer
                Unstable Dragon: 0:33
-+  48.6s > [BOSS] Unstable Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
              Dragon Timer
                Unstable Dragon: 0:34
 +  50.0s > (tab list) Protector: Rising (Tier 4/5, 40)
@@ -210,24 +210,24 @@
 +  51.0s > This ability is on cooldown for 4.8s
 +  51.2s > This ability is on cooldown for 4.6s
 +  51.4s > This ability is on cooldown for 4.4s
++  51.6s > This ability is on cooldown for 4.2s
              Dragon Timer
                Unstable Dragon: 0:36
-+  51.6s > This ability is on cooldown for 4.2s
 +  51.8s > This ability is on cooldown for 4s
 +  52.0s > (tab list) Protector: Rising (Tier 4/5, 37)
 +  52.0s > This ability is on cooldown for 3.8s
 +  52.2s > This ability is on cooldown for 3.6s
 +  52.4s > This ability is on cooldown for 3.4s
++  52.6s > This ability is on cooldown for 3.2s
              Dragon Timer
                Unstable Dragon: 0:37
-+  52.6s > This ability is on cooldown for 3.2s
 +  52.8s > This ability is on cooldown for 3s
 +  53.0s > This ability is on cooldown for 2.8s
 +  53.2s > This ability is on cooldown for 2.6s
 +  53.4s > This ability is on cooldown for 2.4s
++  53.6s > This ability is on cooldown for 2.2s
              Dragon Timer
                Unstable Dragon: 0:38
-+  53.6s > This ability is on cooldown for 2.2s
 +  53.7s > ☠ The Unstable Dragon has de-spawned.
 +  53.7s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
                          UNSTABLE DRAGON DOWN!

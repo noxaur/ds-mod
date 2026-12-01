@@ -12,13 +12,14 @@ class DragonTimerTest : FabricClientGameTest {
         context.worldBuilder().create().use { world ->
             val seen = ArrayList<GameEvent>()
             context.runOnClient<Nothing> { DragenClient.game.tap = { _, event -> seen += event } }
-            context.showDragonTimer(world)
+            val eyes = context.showDragonTimer(world)
             context.waitTicks(5)
             check(context.readout(DRAGON_TIMER) == listOf("Eyes: 0/8")) { "Expected Eyes: 0/8, got ${context.readout(DRAGON_TIMER)}" }
 
             world.server.runCommand(
                 """tellraw @a {"text":"§5» ","extra":[{"text":"[VIP] ","extra":[{"text":"Dlnzs","color":"green"}],"color":"green"}," §dplaced a Summoning Eye! §7(§e1§7/§a8§7)"]}""",
             )
+            world.setTabRow(eyes, "Eyes Placed: 1/8")
             context.waitTicks(5)
             context.runOnClient<Nothing> { DragenClient.game.tap = null }
 
