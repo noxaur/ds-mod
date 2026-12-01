@@ -300,7 +300,6 @@ class Feature(
     fun <T : Any> line(head: Regex, parse: (String) -> T?, handler: (T, now: Long) -> Unit) =
         line({ head.matchesAt(it, 0) }, parse, handler)
 
-    /** @keep Hands over the line with its styling and counts it as read, so a feature that only listens never reports it as unread. */
     fun line(head: Regex, handler: (text: ServerText, now: Long) -> Unit) = read({ head.matchesAt(it, 0) }) { text, now -> handler(text, now); true }
 
     private fun <T : Any> line(head: (String) -> Boolean, parse: (String) -> T?, handler: (T, Long) -> Unit) =

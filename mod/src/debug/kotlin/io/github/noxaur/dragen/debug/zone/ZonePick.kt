@@ -21,7 +21,6 @@ class ZonePick {
         selected = which
     }
 
-    // @keep Like Litematica, a scroll moves the selected corner one block along the axis the player looks down most.
     fun nudge(lookX: Double, lookY: Double, lookZ: Double, steps: Int): Boolean {
         val at = (if (selected == 1) first else second) ?: return false
         val ax = abs(lookX)

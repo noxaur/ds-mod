@@ -59,7 +59,6 @@ internal interface Area {
     fun worldChanged()
 }
 
-/** @keep With one area, what the edge filtered is already that area's, so it is handed on without filtering again. */
 public class GameFeed internal constructor(private val areas: List<Area>, private val counts: Counts) {
     private val seen = arrayOfNulls<Watch>(areas.size)
     private var union = Watch.NOTHING

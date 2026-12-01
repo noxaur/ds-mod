@@ -45,7 +45,6 @@ object StorageOverlays {
 
     private val covered = BitSet()
 
-    /** @keep The screen is held weakly, so a closed one does not keep its world after the player leaves. */
     private class Original(screen: ContainerScreen, val width: Int, val height: Int, val x: IntArray, val y: IntArray) {
         val screen = WeakReference(screen)
     }

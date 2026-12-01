@@ -146,7 +146,6 @@ fun cutFixture(
     val state = listOfNotNull(tab, sidebar, container) + checkNotNull(start) { "begin sets the slots the window starts with" }.map { (slot, item) -> SlotChanged(slot, item) } + heldAtStart
     val opened = origin + (seconds.start * 1000).toLong()
     val cut = state.map { captureLine(opened, redactor.redact(it)) } + events.map { captureLine(it.time, redactor.redact(it.event), it.tick) }
-    // @keep A feature that reads the API needs what the API read, so its journal goes in beside the events, in the order they happened.
     val lines = if (journal) (cut + journalLines(capture, seconds, redactor)).sortedBy { it.substringAfter("\"t\":").takeWhile(Char::isDigit).toLong() } else cut
     write(capture, fixture, lines)
     return lines.size to redactor.count

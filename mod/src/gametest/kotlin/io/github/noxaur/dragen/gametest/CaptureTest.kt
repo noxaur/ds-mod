@@ -187,7 +187,6 @@ class CaptureTest : FabricClientGameTest {
             context.waitTicks(2)
             world.server.runOnServer<Nothing> { it.playerList.broadcastAll(ClientboundTabListPacket(Component.literal("Dragon Sim"), Component.literal("dragsim.co"))) }
             context.waitTicks(40)
-            // @keep Leaving the chunks behind unloads them, which the dragon feed is told as a forgotten area.
             world.server.runCommand("tp @a ~ ~ ~10000")
             context.waitTicks(20)
             world.server.runCommand("execute in minecraft:the_nether run tp @a 0 100 0")

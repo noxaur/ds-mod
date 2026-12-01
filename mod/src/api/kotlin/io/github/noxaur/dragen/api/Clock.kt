@@ -3,7 +3,6 @@ package io.github.noxaur.dragen.api
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/** @keep The clock reads the wall time itself, so a reader can't pass one that disagrees, and a test hands it its own. Only the feed built beside it can move it. */
 public class GameClock internal constructor(private val wall: () -> Long) {
     private val arrived = ArrayDeque<Long>()
     private val ticks = ArrayDeque<Long>()
@@ -73,7 +72,6 @@ public class GameClock internal constructor(private val wall: () -> Long) {
     }
 }
 
-/** @keep A separate object from the clock, so a reader can't cast the clock to its feed. */
 public class ClockFeed internal constructor(private val clock: GameClock) {
     public fun time(gameTime: Long): Unit = clock.time(gameTime)
 

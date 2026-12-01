@@ -64,7 +64,6 @@ class Frame(
 
 class Launch(val id: String, val tick: Long, val origin: Vec3, val velocity: Vec3, val track: List<Pair<Long, Vec3>>)
 
-/** @keep The measurement behind `AimStudyTest`: it replays a dragon capture through the real API, the real `Forecast` and the real `AimTracker`, then scores them against what the dragon did next. */
 object AimStudy {
     val HORIZONS = intArrayOf(5, 10, 20, 30)
 

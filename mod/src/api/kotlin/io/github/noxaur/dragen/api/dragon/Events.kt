@@ -8,7 +8,6 @@ import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Unread
 import io.github.noxaur.dragen.api.Vec3
 
-/** @keep Every listener takes one event object, so a fact can be added to an event without breaking anyone. */
 public sealed interface DragonEvent {
     public val tick: Tick
 }

@@ -71,7 +71,6 @@ private const val JOINED = Int.MIN_VALUE + 1
 class FeatureReplayTest {
     private val root = Path.of("src/test/resources/features")
 
-    /** @keep What the API read on one tick of a fixture, which the edge hands to the API beside the events it posts. */
     private class Fed(val time: Long, val observation: Observation)
 
     private fun journal(fixture: Path): SortedMap<Int, List<Fed>> =

@@ -56,7 +56,6 @@ internal class ProjectileState(val id: ProjectileId, val entity: Int, val kind: 
 
 internal class PendingStep(val step: AttackStep, val attack: AttackState)
 
-/** @keep Where a dragon is forecast to be: straight on while it hovers or has too short a path, and otherwise around the turn of its last three positions. */
 internal class Course(private val path: List<Vec3>, private val hovering: Boolean, private val velocity: Vec3, val seen: Tick, private val here: Vec3) {
     fun at(ahead: Double): Vec3 {
         val last = path.lastOrNull() ?: return here

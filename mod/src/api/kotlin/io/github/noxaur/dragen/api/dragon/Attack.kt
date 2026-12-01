@@ -88,7 +88,6 @@ public class Attack internal constructor(
     override fun toString(): String = "${kind.name} from ${startTick.whole}"
 }
 
-/** @keep A debuff keeps a snapshot of the attack that caused it, since the debuff outlives the attack. */
 public class Debuff internal constructor(public val kind: DebuffKind, public val startTick: Tick, public val endTick: Tick?, public val cause: Attack?) {
     override fun toString(): String = "${kind.name} from ${startTick.whole}"
 }

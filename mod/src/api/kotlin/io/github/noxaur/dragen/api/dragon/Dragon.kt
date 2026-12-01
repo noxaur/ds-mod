@@ -47,7 +47,6 @@ public value class DragonType internal constructor(public val name: String) {
     }
 }
 
-/** @keep These are the part names the game reports for a dragon's hit boxes. */
 @JvmInline
 public value class DragonPart internal constructor(public val name: String) {
     public companion object {
@@ -64,7 +63,6 @@ public class HitBox internal constructor(public val part: DragonPart, public val
 @OptIn(ExperimentalGameApi::class)
 public class Dragon internal constructor(
     public val id: DragonId,
-    /** @keep The game's entity id, so a mark attached to it is drawn where the dragon is in each frame. */
     public val entity: Int,
     /** @keep Measured on the wall clock since the API first saw the dragon, because ticks turned into time at a lagging
      * server's rate drift by minutes. */

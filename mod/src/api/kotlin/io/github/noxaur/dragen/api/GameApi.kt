@@ -5,7 +5,6 @@ import io.github.noxaur.dragen.api.dragon.Dragons
 import io.github.noxaur.dragen.api.feed.GameFeed
 import io.github.noxaur.dragen.api.world.World
 
-/** @keep One root, so a reader finds what it needs by its name: `api.clock.tps`, `api.dragon.phase`. A class with an internal constructor, so no reader can build or extend one. */
 public class GameApi internal constructor(
     public val clock: GameClock,
     public val dragon: DragonFight,
@@ -13,7 +12,6 @@ public class GameApi internal constructor(
     public val diagnostics: Diagnostics,
 )
 
-/** @keep The code that builds the system holds its feeds, and hands readers only `api`. */
 public class GameSystem(wall: () -> Long) {
     public constructor() : this(System::currentTimeMillis)
 
@@ -62,7 +60,6 @@ internal class Counts {
     }
 }
 
-/** @keep Facts that may change in a minor release. Using one needs an opt-in, so a feature that relies on it says so. */
 @RequiresOptIn(level = RequiresOptIn.Level.WARNING)
 @Retention(AnnotationRetention.BINARY)
 public annotation class ExperimentalGameApi
@@ -82,7 +79,6 @@ internal class Held(private val release: () -> Unit) : Subscription() {
     }
 }
 
-/** @keep A snapshot is built at most once per fold and only when read, so this counts folds and a memo rebuilds when it moved. */
 internal class Generation {
     var folds = 0L
         private set

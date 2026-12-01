@@ -232,7 +232,6 @@ private fun earlier(file: Path, part: Int, entities: Entities): String? {
     return null
 }
 
-/** @keep A gap lies between the frames around it, and only once both are read is it known whether it falls in a search's range. */
 private class OpenGap(val text: String, val fromMillis: Long, val fromTick: Int?, val notesOnly: Boolean) {
     var toMillis: Long? = null
     var toTick: Int? = null

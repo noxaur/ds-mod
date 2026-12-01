@@ -4,8 +4,6 @@ import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.world.Zone
 import io.github.noxaur.dragen.api.world.Zones
 
-/** @keep A purge is named for what a player sees it dive at. The gate purge lands on the den's spawn, beside the gate, so
- * calling it a spawn purge read as the dragon diving at where it spawned. */
 internal enum class Purge(val zone: Zone) {
     ALTAR(Zones.DRAGON_ALTAR),
     GATE(Zones.DRAGONS_DEN_SPAWN),

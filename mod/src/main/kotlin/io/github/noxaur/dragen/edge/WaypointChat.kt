@@ -168,7 +168,6 @@ object WaypointChat {
     @InputApproved(by = "noxaur", reaches = ["PlayerCommands.chat", "PlayerCommands.send"])
     private fun share(context: CommandContext<FabricClientCommandSource>, channel: Channel, player: String?, name: String) = ready(context) { client ->
         if (player != null && !Profile.validName(player)) return@ready Chat.send(text { bad("$player is not a Minecraft name.") })
-        // @keep A name that matches no saved waypoint is refused, so a typo never says where the player stands.
         val waypoint = if (name.isBlank()) {
             waypoints.here() ?: return@ready Chat.send(text { bad("Join a world first.") })
         } else {
