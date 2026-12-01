@@ -33,6 +33,7 @@ import net.minecraft.network.chat.Style
 import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
@@ -40,6 +41,9 @@ import org.joml.Vector3f
 import kotlin.math.sqrt
 
 private const val BEAM_HEIGHT = 64.0
+
+/** @keep A dragon's box is 8 blocks tall, while its wings top out 4 blocks above its feet in every reading of the boss-beacon fixture, so a mark sits on the wings. */
+private const val DRAGON_HEIGHT = 4.0
 private const val LINE_WIDTH = 2f
 
 private const val TRACER_AHEAD = 1.0
@@ -193,11 +197,11 @@ object World {
             val entity = mark.found ?: continue
             if (entity.isRemoved) continue
             val at = entity.getPosition(partial)
-            val top = at.add(0.0, entity.bbHeight.toDouble(), 0.0)
             mark.label.at(eye.distanceTo(at).toInt())
+            val top = at.add(0.0, height(entity), 0.0)
             mark.labelAt = top
-            val start = above(mark.label, top, eye, false) ?: continue
-            beam(start, mark.label.color).setAlwaysOnTop()
+            Gizmos.line(at.add(0.0, height(entity) / 2, 0.0), top, mark.label.color, LINE_WIDTH * 2)
+            beam(top, mark.label.color).setAlwaysOnTop()
         }
         if (tracersShown.isEmpty()) return
         val forward = camera.forwardVector()
@@ -206,7 +210,7 @@ object World {
             val mark = tracersShown[i]
             val entity = mark.found ?: continue
             if (entity.isRemoved) continue
-            Gizmos.line(start, entity.getPosition(partial).add(0.0, entity.bbHeight / 2.0, 0.0), mark.color, LINE_WIDTH).setAlwaysOnTop()
+            Gizmos.line(start, entity.getPosition(partial).add(0.0, height(entity) / 2, 0.0), mark.color, LINE_WIDTH).setAlwaysOnTop()
         }
     }
 
@@ -278,6 +282,8 @@ object World {
         val depth = (at.x - eye.x) * forward.x + (at.y - eye.y) * forward.y + (at.z - eye.z) * forward.z
         return (pixel * depth.toFloat()).coerceAtLeast(NAME_TAG_SCALE)
     }
+
+    private fun height(entity: Entity) = if (entity is EnderDragon) DRAGON_HEIGHT else entity.bbHeight.toDouble()
 
     private fun beam(start: Vec3, color: Int) = Gizmos.line(start, start.add(0.0, BEAM_HEIGHT, 0.0), color, LINE_WIDTH * 2)
 
