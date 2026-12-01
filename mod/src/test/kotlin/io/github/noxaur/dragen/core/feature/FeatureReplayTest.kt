@@ -98,7 +98,7 @@ class FeatureReplayTest {
         if (fed.isNotEmpty()) {
             val byTick = events.groupBy { it.tick ?: Int.MIN_VALUE }
             val window = events.firstOrNull { it.tick == null || it.tick > JOINED }?.time ?: Long.MIN_VALUE
-            var time = events.firstOrNull()?.time ?: fed.values.first().first().time
+            var time = minOf(events.firstOrNull()?.time ?: Long.MAX_VALUE, fed.values.first().first().time)
             for (tick in (byTick.keys + fed.keys).toSortedSet()) {
                 for (captured in byTick[tick].orEmpty()) {
                     posted(captured.time, captured.event, game.post(captured.time, captured.event))
