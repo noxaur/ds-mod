@@ -119,16 +119,16 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     }
 
     private val phaseView = Memo(generation) { Optional.ofNullable(buildPhase()) }
-    private val debuffView = Memo(generation) { debuffList.toList() }
+    private val debuffView = Memo(generation) { debuffList.toList().frozen() }
 
     /** @keep Every reader of a tick shares one phase and one list of debuffs, so a readout rebuilt each tick allocates nothing new. */
     fun phase(): DragonPhase? = phaseView.get().orElse(null)
 
     private fun buildPhase(): DragonPhase? = when (val now = phase) {
         Phase.Unknown -> null
-        is Phase.Summoning -> DragonPhase.Summoning(now.eyes, now.needed, if (altar.known) altar.placedEyes else emptyList())
+        is Phase.Summoning -> DragonPhase.Summoning(now.eyes, now.needed, if (altar.known) altar.placedEyes.frozen() else emptyList())
         is Phase.Arriving -> DragonPhase.Arriving(now.spawns, now.tower)
-        Phase.Fighting -> DragonPhase.Fighting(dragons.values.map { it.view.get() })
+        Phase.Fighting -> DragonPhase.Fighting(dragons.values.map { it.view.get() }.frozen())
         is Phase.Respawning -> DragonPhase.Respawning(now.egg, now.rebuilt, now.deathSite)
     }
 
@@ -560,6 +560,7 @@ internal class Dragons(private val clock: GameClock, private val counts: Counts)
     }
 
     override fun worldChanged() {
+        readAt = null
         altar = Altar()
         dragons.clear()
         attacks.clear()

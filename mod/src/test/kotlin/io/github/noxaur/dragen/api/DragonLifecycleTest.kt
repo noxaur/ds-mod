@@ -136,5 +136,7 @@ class DragonLifecycleTest {
         quiet.feed.worldChanged()
         quiet.tick(100)
         assertEquals(Watch.NOTHING, quiet.feed.wanted)
+        quiet.tick(30_001)
+        assertEquals(Watch.NOTHING, quiet.feed.wanted, "a read from the world before the warp does not count once the new world's clock reaches it")
     }
 }
