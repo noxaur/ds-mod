@@ -15,8 +15,14 @@ export function check(docs: string): string[] {
   const failures: string[] = [];
   const readme = readFileSync(join(docs, "README.md"), "utf8");
   for (const page of ["user", "internals", "operations"].flatMap((folder) => pages(folder, true))) {
-    if (!readme.includes(`(${page})`)) failures.push(`docs/README.md:1: link ${page} here with one line on what it covers`);
+    if (!readme.includes(`(${page})`)) failures.push(`docs/README.md:1: link ${page} here with a few words on what it is for`);
   }
+  readme.split(/\r?\n/).forEach((line, index) => {
+    const said = /^- \[[^\]]+\]\([^)]+\): (.*)$/.exec(line)?.[1];
+    if (said !== undefined && said.length > 50) {
+      failures.push(`docs/README.md:${index + 1}: say in at most 50 characters what this page is for. The page's own sections list what it covers, and a list here goes stale when they change.`);
+    }
+  });
   const internals = pages("internals");
   const recipes = internals.flatMap((page) => matches(page, (line) => recipe.test(line)));
   if (recipes.length > 0) failures.push(...recipes, "docs/internals records why, not steps. Move the recipe to docs/operations/.");

@@ -33,7 +33,7 @@ test("names the file, the line and the fix for each rule it breaks", () => {
     "operations/release.md": "# Release\n\nTag your commit.\n",
   });
   assert.deepEqual(check(docs), [
-    "docs/README.md:1: link user/install.md here with one line on what it covers",
+    "docs/README.md:1: link user/install.md here with a few words on what it is for",
     "docs/internals/menus.md:3:## How to read a menu",
     "docs/internals records why, not steps. Move the recipe to docs/operations/.",
     "docs/internals/menus.md:4:Call `Menus.open`.",
@@ -54,5 +54,17 @@ test("fails a page that records more decisions than a reader can take in", () =>
   });
   assert.deepEqual(check(docs), [
     "docs/internals/menus.md:1: this page records 21 decisions, and a page holds at most 20, so a reader can take in one topic. Split off a topic into its own page, merge decisions that share a reason, and drop a section that only says what a change did, since the commit says that.",
+  ]);
+});
+
+test("fails an index line that lists a page's contents", () => {
+  const docs = write(mkdtempSync(join(tmpdir(), "docs-")), {
+    "README.md": "- [Install](user/install.md): what the mod needs, where the jar goes, and how to open settings.\n- [Menus](internals/menus.md): redrawing menus.\n- [Release](operations/release.md)\n",
+    "user/install.md": "# Install\n",
+    "internals/menus.md": "# Menus\n",
+    "operations/release.md": "# Release\n",
+  });
+  assert.deepEqual(check(docs), [
+    "docs/README.md:1: say in at most 50 characters what this page is for. The page's own sections list what it covers, and a list here goes stale when they change.",
   ]);
 });
