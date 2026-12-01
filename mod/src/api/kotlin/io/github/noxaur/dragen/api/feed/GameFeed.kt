@@ -57,6 +57,9 @@ internal interface Area {
     /** @keep The title of the container the player just opened, or null for their own inventory, which is how a menu closes. */
     fun container(title: String?) = Unit
 
+    /** @keep The type of an entity the player just hit, such as `minecraft:ender_dragon` for any part of the dragon. */
+    fun hit(entity: String) = Unit
+
     /** @keep The name of a mob the player just killed, as the server names it over its head. */
     fun kill(name: String) = Unit
 
@@ -141,6 +144,8 @@ public class GameFeed internal constructor(private val areas: List<Area>, privat
     public fun sidebar(lines: List<String>): Unit = each { it.sidebar(lines) }
 
     public fun container(title: String?): Unit = each { it.container(title) }
+
+    public fun hit(entity: String): Unit = each { it.hit(entity) }
 
     public fun kill(name: String): Unit = each { it.kill(name) }
 

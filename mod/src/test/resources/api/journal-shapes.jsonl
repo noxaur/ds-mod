@@ -10,6 +10,7 @@
 {"t":0,"tick":0,"type":"feed.tablist","data":{"rows":["Area: The End"]}}
 {"t":0,"tick":0,"type":"feed.sidebar","data":{"lines":["DRAGON SIM"]}}
 {"t":0,"tick":0,"type":"feed.container","data":{"title":"AFK Rewards · 15:00"}}
+{"t":0,"tick":0,"type":"feed.hit","data":{"entity":"minecraft:ender_dragon"}}
 {"t":0,"tick":0,"type":"feed.kill","data":{"name":"[Lv55] Zealot 0/13000"}}
 {"t":0,"tick":0,"type":"feed.slayerboss","data":{"name":"☠ Revenant Horror I 1.5M/3.8M❤"}}
 {"t":0,"tick":0,"type":"feed.bossbars","data":{"bars":[{"name":"Strong Dragon","progress":0.25}]}}

@@ -7,11 +7,15 @@ import io.github.noxaur.dragen.core.game.ActionBar
 import io.github.noxaur.dragen.core.game.ContainerOpened
 import io.github.noxaur.dragen.core.game.EntityDied
 import io.github.noxaur.dragen.core.game.EntitySeen
+import io.github.noxaur.dragen.core.game.Hit
 import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.harness.readCapture
 import io.github.noxaur.dragen.harness.unjournaled
 import io.github.noxaur.dragen.harness.text
+import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.readLines
+import kotlin.io.path.writeLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -25,6 +29,7 @@ class ActivityApiTest {
     private fun said(activity: Activity?) = when (activity) {
         null -> "nothing"
         Activity.Afk -> "AFK"
+        Activity.Dragon -> "Dragon"
         Activity.Zealots -> "Zealots"
         is Activity.Slayer -> "Slayer(${activity.boss}, ${activity.tier})"
     }
@@ -252,5 +257,63 @@ class ActivityApiTest {
             beacon.mapNotNull { (it.event as? EntitySeen)?.name?.plain?.takeIf { name -> name.startsWith("☠") } },
             "another player's boss came into view more than 5 s after the spawn line, and then the player's own",
         )
+    }
+
+    private fun fight(fixture: Path, onFirstTick: (DragonRig) -> Unit = {}): List<String> {
+        val rig = DragonRig()
+        val seen = ArrayList<String>()
+        rig.replay { tick ->
+            if (seen.isEmpty()) onFirstTick(rig)
+            val now = "$tick: ${said(rig.system.api.activity)}"
+            if (seen.isEmpty() || seen.last().substringAfter(": ") != now.substringAfter(": ")) seen += now
+        }.play(fixture)
+        return seen
+    }
+
+    @Test
+    fun `the player's own eye starts Dragon, another player's eye doesn't, and Dragon ends a minute after the player's last eye`() {
+        // @keep The player places eyes 2, 3 and 5 by wall 1795822086869, Player1 and Player5 the rest, tick 26097 is the first a minute later, and the other players' eyes at 26238 start nothing.
+        assertEquals(listOf("0: nothing", "24883: Dragon", "26097: nothing"), fight(Path.of("src/test/resources/api/dragon/strong-dragon-dives.jsonl")))
+    }
+
+    @Test
+    fun `a dragon the player never touches leaves the activity as it was`() {
+        // @keep No fixture holds a fight the player took no part in, so this one is a real fight whose eyes the player placed, written as another player's.
+        val fixture = Files.createTempFile("others-fight", ".jsonl")
+        fixture.writeLines(Path.of("src/test/resources/api/dragon/protector-dragon.jsonl").readLines().map { it.replace("» You placed", "» Player2 placed") })
+        // @keep The kill lands at wall 1795796371411, the Protector Dragon fights from tick 233 to 1852, and tick 1199 is the first a minute after the kill.
+        assertEquals(listOf("0: Zealots", "1199: nothing"), fight(fixture) { it.feed.kill("[Lv55] Zealot 0/13000") })
+        Files.delete(fixture)
+    }
+
+    @Test
+    fun `the player's hit on a dragon starts Dragon, a hit on anything else doesn't, and Dragon ends a minute after the last hit`() {
+        game.post(0, Hit(ZOMBIE))
+        assertNull(game.api.activity)
+        game.post(1_000, Hit(DRAGON))
+        game.post(5_000, Hit(DRAGON))
+        assertEquals(Activity.Dragon, game.api.activity)
+        game.tick(64_999)
+        assertEquals(Activity.Dragon, game.api.activity)
+        game.tick(65_000)
+        assertNull(game.api.activity)
+    }
+
+    @Test
+    fun `Dragon outranks Zealots, and Zealots takes over again after the fight inside its minute`() {
+        replay(kills(0.0, 30.0), at = 0)
+        assertEquals(Activity.Zealots, game.api.activity)
+        game.post(5_000, Hit(DRAGON))
+        assertEquals(Activity.Dragon, game.api.activity)
+        game.tick(65_000)
+        assertEquals(Activity.Zealots, game.api.activity, "the last zealot kill at 29.951 s keeps Zealots live")
+        game.tick(89_951)
+        assertNull(game.api.activity)
+    }
+
+    private companion object {
+        // @keep The capture of 1 December 2026 records the player's hits on a slayer boss as minecraft:zombie, and their swings at the dragon aim at minecraft:ender_dragon.
+        const val ZOMBIE = "minecraft:zombie"
+        const val DRAGON = "minecraft:ender_dragon"
     }
 }

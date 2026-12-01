@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.api.activity
 
 import io.github.noxaur.dragen.api.GameClock
+import io.github.noxaur.dragen.api.dragon.CODES
 import io.github.noxaur.dragen.api.feed.Area
 import io.github.noxaur.dragen.api.feed.Watch
 
@@ -10,6 +11,9 @@ private val ROMAN = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX
 public sealed interface Activity {
     /** @keep The server's `/afk` rewards menu is open. */
     public data object Afk : Activity
+
+    /** @keep The player takes part in a dragon fight, by placing an eye or hitting the dragon. The fight itself is `api.dragon`. */
+    public data object Dragon : Activity
 
     /** @keep The player is on a slayer quest. Its boss, such as `Revenant Horror`, is null when the quest's mob kind is not in the catalog, and its tier until the boss spawns. */
     public data class Slayer(val boss: String?, val tier: Int?) : Activity {
@@ -64,6 +68,7 @@ internal class Activities(private val clock: GameClock, private val bosses: (mob
         val line = text.replace(CODES, "")
         val slayer = seen[SLAYER] as Activity.Slayer?
         when {
+            line.startsWith(OWN_EYE) -> saw(Activity.Dragon)
             line == QUEST_STARTED -> quest(Activity.Slayer(null, null), running = true)
             line == SPAWNING -> {
                 quest(slayer ?: Activity.Slayer(null, null), running = true)
@@ -93,6 +98,10 @@ internal class Activities(private val clock: GameClock, private val bosses: (mob
         questRunning = running
     }
 
+    override fun hit(entity: String) {
+        if (entity == DRAGON) saw(Activity.Dragon)
+    }
+
     override fun kill(name: String) {
         if (Activity.Zealots.isZealot(name)) saw(Activity.Zealots)
     }
@@ -112,13 +121,16 @@ internal class Activities(private val clock: GameClock, private val bosses: (mob
         const val SPAWNING = "☠ SLAYER BOSS SPAWNING!"
         const val SLAIN = "☠ NICE! SLAYER BOSS SLAIN!"
         val QUEST = Regex("""   » Slay [\d,]+ Combat XP worth of (.+)\.""")
-        val CODES = Regex("§.")
         val BOSS = Regex("""^☠ (.+) ([IVX]+) \S+/\S+❤""")
         const val OWN_MILLIS = 5_000L
         const val ENDS_AFTER_MILLIS = 60_000L
+        const val DRAGON = "minecraft:ender_dragon"
+
+        /** @keep The server writes the player's own eye as `» You placed a Summoning Eye! (1/8)`, and another player's with their name. */
+        const val OWN_EYE = "» You placed a"
 
         /** @keep Highest first. AFK outranks them all and is left out, since it ends when its menu closes rather than on a clock. */
-        val RANKED = listOf(Activity.Slayer::class, Activity.Zealots::class)
+        val RANKED = listOf(Activity.Dragon::class, Activity.Slayer::class, Activity.Zealots::class)
         val SLAYER = RANKED.indexOf(Activity.Slayer::class)
     }
 }

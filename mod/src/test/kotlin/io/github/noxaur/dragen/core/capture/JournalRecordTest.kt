@@ -35,6 +35,7 @@ class JournalRecordTest {
         Observation.Sidebar(listOf("DRAGON SIM", "Health: 5M")),
         Observation.Container("AFK Rewards · 15:00"),
         Observation.Container(null),
+        Observation.Hit("minecraft:ender_dragon"),
         Observation.Kill("[Lv55] Zealot 0/13000"),
         Observation.SlayerBoss("☠ Revenant Horror I 1.5M/3.8M❤"),
         Observation.BossBars(listOf(SeenBossBar("Strong Dragon", 0.25))),

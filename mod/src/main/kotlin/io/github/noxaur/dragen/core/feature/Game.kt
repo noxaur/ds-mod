@@ -23,6 +23,7 @@ import io.github.noxaur.dragen.core.game.EntityRenamed
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.GameEvent
 import io.github.noxaur.dragen.core.game.InfoRows
+import io.github.noxaur.dragen.core.game.Hit
 import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.core.game.OwnKills
@@ -247,6 +248,7 @@ class Game(
             }
             is SlotChanged -> true.also { metrics.time("container") { container.changed(event) } }
             is ServerTime -> true.also { feeds.time(event.gameTime) }
+            is Hit -> false.also { feeds.hit(event.entity) }
             WorldChanged, LeftServer -> true.also {
                 worlds++
                 lastTab = null
@@ -372,7 +374,7 @@ class Game(
         private val API_ENTITIES = listOf(Boss.SLAYERS)
 
         /** @keep What the API reads to tell the clock and the activity, wanted whether or not a feature listens. */
-        private val API_READS = setOf(ServerTime::class.java, ContainerOpened::class.java, EntityDied::class.java, ActionBar::class.java)
+        private val API_READS = setOf(ServerTime::class.java, ContainerOpened::class.java, EntityDied::class.java, ActionBar::class.java, Hit::class.java)
 
         private val BACKGROUND: Executor = Executors.newSingleThreadExecutor { Thread(it, "dragen-background").apply { isDaemon = true } }
     }

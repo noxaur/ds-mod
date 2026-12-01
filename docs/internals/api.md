@@ -12,11 +12,11 @@ The world's edge hands the API what the game shows through one feed, which hands
 
 ## The player does one activity at a time
 
-The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon's details stay in the dragon, so the fight has one source. The player's container opens, own kills and the names of slayer bosses in view join the feed for it.
+The activity, what the player is doing, sits at the API's root beside the dragon, since flat reads better than nested. It is one activity or none, picked by a fixed priority when several hold: AFK, Dragon, Slayer, then Zealots or Mining by latest action. A set was rejected, because many features gate on it and each would have to choose. Dragon carries no details and points to the dragon, so the fight has one source. The player's container opens, own hits, own kills and the names of slayer bosses in view join the feed for it.
 
 ## An activity ends a minute after its last evidence
 
-Each activity keeps its own clock and ends 60 seconds after its last evidence, or for Slayer after its quest ends, so a lower one still live takes over when a higher one ends. AFK is the exception: it is the server's AFK menu and ends the moment the menu closes, so the screen comes back at once. A world change clears every activity, because a slayer quest can't be seen after a hop. Keeping one across the hop was rejected for the same reason.
+Each activity keeps its own clock and ends 60 seconds after its last evidence, or for Slayer after its quest ends, so a lower one still live takes over when a higher one ends. AFK is the exception: it is the server's AFK menu and ends the moment the menu closes, so the screen comes back at once. Dragon's evidence is the player's own eye or hit, so a fight they only watch never counts. A world change clears every activity, because a slayer quest can't be seen after a hop. Keeping one across the hop was rejected for the same reason.
 
 ## The API reads a slayer quest, and features still read its tallies
 
