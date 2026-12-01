@@ -8,7 +8,7 @@ const noVoid = {
 };
 
 const noWebsiteInside = {
-  regex: "/web/(?!shared/[^/]+$)",
+  group: ["**/web/**", "!**/web/shared/*"],
   message: "The backend shares only web/shared/ with the website. Put what both need there, with no imports.",
 };
 

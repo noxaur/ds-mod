@@ -191,7 +191,7 @@ const suites: { readonly [Name in keyof Stores]: Cases<Stores[Name]> } = {
           run(contrib.insertSubmission(submission("s1", "r1", "ann"), gzipped(1), 100)),
           run(contrib.insertSubmission(submission("s2", "r1", "ann"), gzipped(2), 100)),
         ]);
-        expect(results.toSorted()).toEqual([false, true]);
+        expect(results.toSorted((a, b) => Number(a) - Number(b))).toEqual([false, true]);
         const kept = await run(contrib.submissionsOf("r1"));
         expect(kept).toHaveLength(1);
         expect(await run(contrib.capture(kept[0]?.id ?? ""))).not.toBeNull();
@@ -202,7 +202,7 @@ const suites: { readonly [Name in keyof Stores]: Cases<Stores[Name]> } = {
           run(contrib.insertSubmission(submission("s1", "r1", "bob"), gzipped(2), 2)),
           run(contrib.insertSubmission(submission("s2", "r1", "cat"), gzipped(3), 2)),
         ]);
-        expect(results.toSorted()).toEqual([false, true]);
+        expect(results.toSorted((a, b) => Number(a) - Number(b))).toEqual([false, true]);
         expect((await run(contrib.submissionsOf("r1"))).map(({ id }) => id)).toEqual(["s0", "s1"]);
         expect(await run(contrib.capture("s2"))).toBeNull();
       },
