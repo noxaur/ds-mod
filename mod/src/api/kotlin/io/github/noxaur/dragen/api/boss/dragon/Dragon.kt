@@ -2,7 +2,6 @@ package io.github.noxaur.dragen.api.boss.dragon
 
 import io.github.noxaur.dragen.api.Box
 import io.github.noxaur.dragen.api.ExperimentalGameApi
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
@@ -15,54 +14,30 @@ import io.github.noxaur.dragen.api.boss.Projectile
 import io.github.noxaur.dragen.api.boss.ProjectileId
 import io.github.noxaur.dragen.api.world.ZoneName
 
+/** @keep Reading the dragon keeps the API scanning the world for it, so there is nothing to open or close, and a reader that stops reading stops the scan two ticks later. */
 public class DragonBoss internal constructor(private val owner: Dragons, public val events: DragonEvents) {
-    /** @keep The API scans the world only while something watches it or listens, so asking for the fight starts that, and closing it stops it. */
-    public fun watch(): DragonFight = owner.watch()
+    /** @keep Null while the API can't tell where the fight stands, such as outside the End. */
+    public val phase: DragonPhase? get() = owner.read { phase() }
+
+    public val debuffs: List<Debuff> get() = owner.read { debuffs() }
+
+    public fun dragon(id: BossId): Dragon? = owner.read { dragon(id) }
+
+    public fun attack(id: AttackId): Attack? = owner.read { attack(id) }
+
+    public fun projectile(id: ProjectileId): Projectile? = owner.read { projectile(id) }
 }
 
-/** @keep The only way to read the dragon's state, so forgetting to watch doesn't compile. A closed fight reads as unknown, empty and none. */
-public class DragonFight internal constructor(private val owner: Dragons) : AutoCloseable {
-    private var open = true
-
-    public val phase: Known<DragonPhase> get() = if (open) owner.phase() else Known.Unknown
-
-    public val debuffs: List<Debuff> get() = if (open) owner.debuffs() else emptyList()
-
-    public fun dragon(id: BossId): Dragon? = if (open) owner.dragon(id) else null
-
-    public fun attack(id: AttackId): Attack? = if (open) owner.attack(id) else null
-
-    public fun projectile(id: ProjectileId): Projectile? = if (open) owner.projectile(id) else null
-
-    override fun close() {
-        if (!open) return
-        open = false
-        owner.unwatch()
-    }
-}
-
-public abstract class DragonPhase internal constructor() {
+public sealed interface DragonPhase {
     /** @keep `eyes` lists the eyes in the altar's frames, so it is empty while the API knows the count only from chat or the tab list. */
-    public class Summoning internal constructor(public val eyesPlaced: Int, public val eyesNeeded: Int, public val eyes: List<PlacedEye>) : DragonPhase() {
-        override fun toString(): String = "Summoning $eyesPlaced/$eyesNeeded"
-    }
+    public data class Summoning(public val eyesPlaced: Int, public val eyesNeeded: Int, public val eyes: List<PlacedEye>) : DragonPhase
 
-    public class Arriving internal constructor(public val spawnTick: Known<Tick>, public val towerProgress: Known<Progress>) : DragonPhase() {
-        override fun toString(): String = "Arriving"
-    }
+    public data class Arriving(public val spawnTick: Tick?, public val towerProgress: Progress?) : DragonPhase
 
     /** @keep The list is empty while the server says a dragon is up and the world has not shown it yet. */
-    public class Fighting internal constructor(public val dragons: List<Dragon>) : DragonPhase() {
-        override fun toString(): String = "Fighting ${dragons.size}"
-    }
+    public data class Fighting(public val dragons: List<Dragon>) : DragonPhase
 
-    public class Respawning internal constructor(
-        public val eggSpawnTick: Known<Tick>,
-        public val rebuildProgress: Known<Progress>,
-        public val deathSite: Known<Vec3>,
-    ) : DragonPhase() {
-        override fun toString(): String = "Respawning"
-    }
+    public data class Respawning(public val eggSpawnTick: Tick?, public val rebuildProgress: Progress?, public val deathSite: Vec3?) : DragonPhase
 }
 
 @JvmInline
@@ -89,7 +64,10 @@ public class HitBox internal constructor(public val part: DragonPart, public val
 @OptIn(ExperimentalGameApi::class)
 public class Dragon internal constructor(
     public val id: BossId,
-    public val type: Known<DragonType>,
+    /** @keep The game's entity id, so a mark attached to it is drawn where the dragon is in each frame. */
+    public val entity: Int,
+    public val spawnTick: Tick,
+    public val type: DragonType?,
     public val health: Health,
     public val position: Vec3,
     public val velocity: Vec3,
@@ -97,10 +75,9 @@ public class Dragon internal constructor(
     public val hitBoxes: List<HitBox>,
     public val attack: Attack?,
     private val course: Course,
-    private val moving: Movement,
+    @property:ExperimentalGameApi
+    public val movement: Movement,
 ) {
-    @ExperimentalGameApi
-    public val movement: Known<Movement> = Known.Value(moving)
 
     public fun positionAt(tick: Tick): Vec3 = course.at((tick - course.seen).ticks)
 
@@ -108,36 +85,36 @@ public class Dragon internal constructor(
 }
 
 @ExperimentalGameApi
-public abstract class Movement internal constructor(public val startTick: Tick, public val endTick: Known<Tick>) {
+public abstract class Movement internal constructor(public val startTick: Tick, public val endTick: Tick?) {
     internal abstract fun ended(at: Tick): Movement
 }
 
 @ExperimentalGameApi
-public class Flight internal constructor(startTick: Tick, endTick: Known<Tick>) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Flight(startTick, Known.Value(at))
+public class Flight internal constructor(startTick: Tick, endTick: Tick?) : Movement(startTick, endTick) {
+    override fun ended(at: Tick): Movement = Flight(startTick, at)
 }
 
 @ExperimentalGameApi
-public class Hover internal constructor(startTick: Tick, endTick: Known<Tick>) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Hover(startTick, Known.Value(at))
+public class Hover internal constructor(startTick: Tick, endTick: Tick?) : Movement(startTick, endTick) {
+    override fun ended(at: Tick): Movement = Hover(startTick, at)
 }
 
 @ExperimentalGameApi
-public class Recovery internal constructor(startTick: Tick, endTick: Known<Tick>) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Recovery(startTick, Known.Value(at))
+public class Recovery internal constructor(startTick: Tick, endTick: Tick?) : Movement(startTick, endTick) {
+    override fun ended(at: Tick): Movement = Recovery(startTick, at)
 }
 
 /** @keep The server warns of no dive, so one is told by the dragon's fall. It starts where the dragon was, and once it ends it knows where it bottomed and which purge zone it landed in or beside. */
 @ExperimentalGameApi
 public class Dive internal constructor(
     startTick: Tick,
-    endTick: Known<Tick>,
+    endTick: Tick?,
     public val from: Vec3,
-    public val bottom: Known<Vec3>,
-    public val purgeZone: Known<ZoneName>,
+    public val bottom: Vec3?,
+    public val purgeZone: ZoneName?,
 ) : Movement(startTick, endTick) {
-    override fun ended(at: Tick): Movement = Dive(startTick, Known.Value(at), from, bottom, purgeZone)
+    override fun ended(at: Tick): Movement = Dive(startTick, at, from, bottom, purgeZone)
 
     internal fun landed(at: Tick, bottom: Vec3, purge: ZoneName?): Dive =
-        Dive(startTick, Known.Value(at), from, Known.Value(bottom), purge?.let { Known.Value(it) } ?: Known.Unknown)
+        Dive(startTick, at, from, bottom, purge)
 }

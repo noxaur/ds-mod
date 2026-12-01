@@ -1,94 +1,291 @@
-+   0.0s > (tab list) Area: The End
-+   0.0s > [VIP+] Player1: ☠ The Young Dragon has spawned!
-+   4.2s > [BOSS] Young Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
-+   5.4s > [VIP+] Player2: hello
-+   6.2s > [MVP+] Player3: hello
-+   6.9s > [-] [DRAGON] Player4
-+   7.4s > [-] [VIP+] Player5
-+   7.9s > [+] Player6
-+  12.1s > ☠ The Young Dragon has de-spawned.
-+  12.3s > The Dragon Egg is respawning in 10 seconds.
-             Dragon Timer
-               Egg: 10s
-+  13.1s > [MVP+] Player7 has obtained Young Dragon Helmet!
-+  14.0s > [-] [DRAGON] Player8
-             Dragon Timer
-               Egg: 9s
-+  16.2s > [-] Player6
-             Dragon Timer
-               Egg: 7s
-+  17.9s > Player9 has obtained Dragon Claw!
-             Dragon Timer
-               Egg: 5s
-+  19.1s > [-] Player10
-             Dragon Timer
-               Egg: 4s
-+  22.0s > ✦ The Egg has Spawned!
-             Dragon Timer
-               Eyes: 0/8
-+  25.9s > » [VIP] Player11 placed a Summoning Eye! (1/8)
++   0.0s > (tab list) Area: The End; Lobby: #2; Eyes Placed: 0/8; Protector: Rising (Tier 2/5, 122); Purse: 3,445,887,877 | Bits: 22,000
++   2.0s > (tab list) Protector: Rising (Tier 2/5, 115)
++   2.8s > You have 29,861/70,000 materials stashed away!!
++   2.8s > CLICK HERE to pick them up!
++   2.8s > or /viewstash to see what's in it.
++   3.4s > -560,000 coins
++   3.4s > » You placed a Summoning Eye! (1/8)
              Dragon Timer
                Eyes: 1/8
-+  26.3s > » [VIP] Player11 placed a Summoning Eye! (2/8)
++   3.6s > -560,000 coins
++   3.6s > » You placed a Summoning Eye! (2/8)
              Dragon Timer
                Eyes: 2/8
-+  27.7s > » [MVP+] Player7 placed a Summoning Eye! (3/8)
++   4.0s > (tab list) Eyes Placed: 2/8; Protector: Rising (Tier 2/5, 111); Purse: 3,444,767,877 | Bits: 22,000
++   4.0s > [GAMBA] Player21: hello
++   4.5s > -560,000 coins
++   4.5s > » You placed a Summoning Eye! (3/8)
              Dragon Timer
                Eyes: 3/8
-+  27.9s > » [MVP+] Player7 placed a Summoning Eye! (4/8)
++   4.7s > -560,000 coins
++   4.7s > » You placed a Summoning Eye! (4/8)
              Dragon Timer
                Eyes: 4/8
-+  28.7s > » [MVP+] Player7 placed a Summoning Eye! (5/8)
++   5.2s > [+] Player22
++   5.8s > -560,000 coins
++   5.8s > » You placed a Summoning Eye! (5/8)
              Dragon Timer
                Eyes: 5/8
-+  32.5s > [MVP+] Player3: hello
-+  32.6s > [MVP+] Player12: hello
-+  33.4s > [+] [DRAGON] Player13
-+  38.8s > [MVP+] Player3: hello
-+  39.9s > [MVP+] Player12: hello
-+  40.6s > » [VIP+] Player14 placed a Summoning Eye! (6/8)
++   5.9s > -560,000 coins
++   5.9s > » You placed a Summoning Eye! (6/8)
++   6.0s > (tab list) Eyes Placed: 5/8; Protector: Rising (Tier 2/5, 110); Purse: 3,443,087,877 | Bits: 22,000
              Dragon Timer
                Eyes: 6/8
-+  40.9s > » [VIP+] Player14 placed a Summoning Eye! (7/8)
++   7.0s > -560,000 coins
++   7.0s > » You placed a Summoning Eye! (7/8)
              Dragon Timer
                Eyes: 7/8
-+  41.6s > » [VIP+] Player14 placed a Summoning Eye! (8/8)
++   7.0s > -560,000 coins
++   7.0s > » You placed a Summoning Eye! (8/8)
              Dragon Timer
                Eyes: 8/8
-+  41.6s > Your Sleeping Eyes have been awoken by the magic of the dragon.
-+  42.8s > [DRAGON] Player15: hello
-+  46.4s > [+] [MVP+] Player12
-+  49.2s > [-] [MVP+] Player16
-+  50.0s > ☠ The Protector Dragon has spawned!
              Dragon Timer
-               Protector Dragon: 0:00
-+  54.0s > [+] [DRAGON] Player17 ♲
+               Spawning: 9s
              Dragon Timer
-               Protector Dragon: 0:03
-+  54.1s > RARE DROP! (Summoning Eye) (✯ 90%)
+               Spawning: 8s
++   8.0s > (tab list) Eyes Placed: 0/8; Protector: Rising (Tier 2/5, 107); Purse: 3,441,407,877 | Bits: 22,000
              Dragon Timer
-               Protector Dragon: 0:04
-+  54.1s > [DRAGON] Player18: hello
-+  56.2s > [DRAGON] Player19: hello
+               Spawning: 7s
              Dragon Timer
-               Protector Dragon: 0:06
-+  57.8s > [-] [DRAGON] Player13
+               Spawning: 6s
++  10.0s > (tab list) Protector: Rising (Tier 2/5, 103)
++  10.0s > Equipped wardrobe slot 1!
++  10.0s > Equipped wardrobe slot 2!
              Dragon Timer
-               Protector Dragon: 0:07
-+  59.1s > [+] Player20
+               Spawning: 5s
              Dragon Timer
-               Protector Dragon: 0:09
-+  60.1s > [BOSS] Protector Dragon: I call upon the god of thunder.. Kill them all!
+               Spawning: 4s
++  11.8s > Unknown command.
++  12.0s > (tab list) Protector: Rising (Tier 2/5, 101)
++  12.2s > ☠ The Endstone Protector is rising from the ground! (Tier 3/5)
              Dragon Timer
-               Protector Dragon: 0:10
-+  60.2s > ☠ The Endstone Protector has emerged from the ground! (Tier 5/5)
-+  60.2s > Endstone Protector has spawned.
-+  61.8s > [DRAGON] Player21: hello
+               Spawning: 3s
++  13.2s > Unknown command.
              Dragon Timer
-               Protector Dragon: 0:11
-+  69.1s > RARE DROP! (Summoning Eye) (✯ 90%)
+               Spawning: 2s
++  14.0s > (tab list) Protector: Rising (Tier 3/5, 97)
              Dragon Timer
-               Protector Dragon: 0:19
-+  70.1s > [+] [VIP] Player22
+               Spawning: 1s
              Dragon Timer
-               Protector Dragon: 0:20
+               Spawning: 0s
++  15.6s > Player44 Player45: hello
++  15.6s > ☠ The Unstable Dragon has spawned!
+             Dragon Timer
+               Unstable Dragon: 0:00
++  16.0s > (tab list) Dragon: Spawned; Protector: Rising (Tier 3/5, 96)
++  16.1s > Activated [Lvl 100] Black Cat!
++  16.4s > Activated [Lvl 100] Ender Dragon!
+             Dragon Timer
+               Unstable Dragon: 0:01
+             Dragon Timer
+               Unstable Dragon: 0:02
++  18.0s > (tab list) Protector: Rising (Tier 3/5, 94)
+             Dragon Timer
+               Unstable Dragon: 0:03
++  19.2s > Player43: hello
+             Dragon Timer
+               Unstable Dragon: 0:04
++  20.0s > (tab list) Protector: Rising (Tier 3/5, 93)
++  20.3s > [DRAGON] Player46: hello
+             Dragon Timer
+               Unstable Dragon: 0:05
+             Dragon Timer
+               Unstable Dragon: 0:06
++  22.0s > (tab list) Protector: Rising (Tier 3/5, 89)
+             Dragon Timer
+               Unstable Dragon: 0:07
+             Dragon Timer
+               Unstable Dragon: 0:08
++  24.0s > (tab list) Protector: Rising (Tier 3/5, 86)
+             Dragon Timer
+               Unstable Dragon: 0:09
++  25.6s > [BOSS] Unstable Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
++  25.6s > Player43: hello
+             Dragon Timer
+               Unstable Dragon: 0:10
++  26.0s > (tab list) Protector: Rising (Tier 3/5, 84)
+             Dragon Timer
+               Unstable Dragon: 0:11
++  27.4s > [+] [MVP+] Player47 ♲
+             Dragon Timer
+               Unstable Dragon: 0:12
++  28.0s > (tab list) Protector: Rising (Tier 3/5, 80)
++  28.1s > You hear something falling from the sky.
++  28.3s > This ability is on cooldown for 4.8s
++  28.5s > This ability is on cooldown for 4.6s
+             Dragon Timer
+               Unstable Dragon: 0:13
++  28.8s > This ability is on cooldown for 4.35s
++  28.9s > This ability is on cooldown for 4.15s
++  29.1s > This ability is on cooldown for 3.95s
++  29.3s > This ability is on cooldown for 3.75s
++  29.6s > This ability is on cooldown for 3.55s
+             Dragon Timer
+               Unstable Dragon: 0:14
++  29.8s > This ability is on cooldown for 3.35s
++  30.0s > (tab list) Protector: Rising (Tier 3/5, 79)
++  30.0s > This ability is on cooldown for 3.15s
++  30.2s > This ability is on cooldown for 2.95s
++  30.4s > This ability is on cooldown for 2.75s
++  30.6s > This ability is on cooldown for 2.55s
+             Dragon Timer
+               Unstable Dragon: 0:15
++  30.7s > This ability is on cooldown for 2.35s
++  30.9s > This ability is on cooldown for 2.15s
++  31.1s > This ability is on cooldown for 1.95s
++  31.3s > This ability is on cooldown for 1.75s
++  31.5s > This ability is on cooldown for 1.55s
+             Dragon Timer
+               Unstable Dragon: 0:16
++  31.8s > This ability is on cooldown for 1.3s
++  31.9s > This ability is on cooldown for 1.15s
++  32.0s > (tab list) Protector: Rising (Tier 3/5, 75)
++  32.1s > This ability is on cooldown for 0.95s
++  32.3s > This ability is on cooldown for 0.75s
++  32.5s > This ability is on cooldown for 0.55s
+             Dragon Timer
+               Unstable Dragon: 0:17
++  32.7s > This ability is on cooldown for 0.35s
++  32.9s > This ability is on cooldown for 0.15s
++  32.9s > Player43: hello
++  33.1s > You hear something falling from the sky.
++  33.3s > This ability is on cooldown for 4.8s
++  33.5s > This ability is on cooldown for 4.6s
+             Dragon Timer
+               Unstable Dragon: 0:18
++  33.8s > This ability is on cooldown for 4.4s
++  33.9s > This ability is on cooldown for 4.2s
++  34.0s > (tab list) Protector: Rising (Tier 3/5, 74)
++  34.1s > This ability is on cooldown for 4s
++  34.3s > This ability is on cooldown for 3.8s
++  34.5s > This ability is on cooldown for 3.6s
+             Dragon Timer
+               Unstable Dragon: 0:19
++  34.7s > This ability is on cooldown for 3.4s
+             Dragon Timer
+               Unstable Dragon: 0:20
++  35.9s > [+] [DRAGON] Player48
++  36.0s > (tab list) Protector: Rising (Tier 3/5, 70)
+             Dragon Timer
+               Unstable Dragon: 0:21
+             Dragon Timer
+               Unstable Dragon: 0:22
++  38.0s > (tab list) Protector: Rising (Tier 3/5, 67)
++  38.0s > Dark Auction opens in 1 hour! /darkauction or /da
+             Dragon Timer
+               Unstable Dragon: 0:23
+             Dragon Timer
+               Unstable Dragon: 0:24
++  40.0s > (tab list) Protector: Rising (Tier 3/5, 65)
+             Dragon Timer
+               Unstable Dragon: 0:25
+             Dragon Timer
+               Unstable Dragon: 0:26
++  42.0s > (tab list) Protector: Rising (Tier 3/5, 63)
+             Dragon Timer
+               Unstable Dragon: 0:27
+             Dragon Timer
+               Unstable Dragon: 0:28
++  44.0s > (tab list) Protector: Rising (Tier 3/5, 57)
+             Dragon Timer
+               Unstable Dragon: 0:29
+             Dragon Timer
+               Unstable Dragon: 0:30
++  46.0s > (tab list) Protector: Rising (Tier 3/5, 53)
++  46.1s > ☠ The Endstone Protector is rising from the ground! (Tier 4/5)
+             Dragon Timer
+               Unstable Dragon: 0:31
+             Dragon Timer
+               Unstable Dragon: 0:32
++  48.0s > (tab list) Protector: Rising (Tier 4/5, 45)
+             Dragon Timer
+               Unstable Dragon: 0:33
++  48.6s > [BOSS] Unstable Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
+             Dragon Timer
+               Unstable Dragon: 0:34
++  50.0s > (tab list) Protector: Rising (Tier 4/5, 40)
+             Dragon Timer
+               Unstable Dragon: 0:35
++  50.8s > You hear something falling from the sky.
++  51.0s > This ability is on cooldown for 4.8s
++  51.2s > This ability is on cooldown for 4.6s
++  51.4s > This ability is on cooldown for 4.4s
+             Dragon Timer
+               Unstable Dragon: 0:36
++  51.6s > This ability is on cooldown for 4.2s
++  51.8s > This ability is on cooldown for 4s
++  52.0s > (tab list) Protector: Rising (Tier 4/5, 37)
++  52.0s > This ability is on cooldown for 3.8s
++  52.2s > This ability is on cooldown for 3.6s
++  52.4s > This ability is on cooldown for 3.4s
+             Dragon Timer
+               Unstable Dragon: 0:37
++  52.6s > This ability is on cooldown for 3.2s
++  52.8s > This ability is on cooldown for 3s
++  53.0s > This ability is on cooldown for 2.8s
++  53.2s > This ability is on cooldown for 2.6s
++  53.4s > This ability is on cooldown for 2.4s
+             Dragon Timer
+               Unstable Dragon: 0:38
++  53.6s > This ability is on cooldown for 2.2s
++  53.7s > ☠ The Unstable Dragon has de-spawned.
++  53.7s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+                         UNSTABLE DRAGON DOWN!
+
+              [VIP] Player32 dealt the final blow.
+
+           1st Damager [DRAGON] Player10 - 126,871,008
+          2nd Damager [VIP] Player32 - 2,583,461
+             3rd Damager [MVP+] Player47 ♲ - 979,752
+
+               Your Damage: 126,871,008 (Position #1)
+
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++  53.7s > Player49: hello
+             Dragon Timer
+               Egg: 10s
++  53.8s > This ability is on cooldown for 2s
++  53.9s > [DRAGON] Player50: hello
++  53.9s > The Dragon Egg is respawning in 10 seconds.
++  54.0s > (tab list) Egg: Respawning; Protector: Rising (Tier 4/5, 35)
++  54.0s > This ability is on cooldown for 1.8s
++  54.2s > This ability is on cooldown for 1.6s
+             Dragon Timer
+               Egg: 9s
+             Dragon Timer
+               Egg: 8s
++  56.0s > (tab list) Protector: Rising (Tier 4/5, 29)
+             Dragon Timer
+               Egg: 7s
++  56.8s > [-] [DRAGON] Player15
+             Dragon Timer
+               Egg: 6s
++  58.0s > (tab list) Protector: Rising (Tier 4/5, 24)
++  58.3s > Player49: hello
++  58.5s > [MVP+] Player47: hello
+             Dragon Timer
+               Egg: 5s
++  59.2s > Player49: hello
++  59.2s > RARE DROP! (Summoning Eye) (✯ 209%)
+             Dragon Timer
+               Egg: 4s
++  59.8s > Player49: hello
++  60.0s > (tab list) Protector: Rising (Tier 4/5, 20); Purse: 3,441,415,137 | Bits: 22,000
++  60.0s > Player49: hello
++  60.0s > Player49: hello
++  60.1s > Player49: hello
+             Dragon Timer
+               Egg: 3s
+             Dragon Timer
+               Egg: 2s
++  62.0s > (tab list) Protector: Rising (Tier 4/5, 14); Purse: 3,441,422,397 | Bits: 22,000
+             Dragon Timer
+               Egg: 1s
++  63.7s > ✦ The Egg has Spawned!
+             Dragon Timer
+               Eyes: 0/8
++  63.7s > Here is your loot from the last dragon:
++  63.7s >  - 1x Unstable Dragon Helmet
++  63.7s >  - 5x Unstable Dragon Fragment
++  64.0s > (tab list) Eyes Placed: 0/8; Protector: Rising (Tier 4/5, 12)
++  66.0s > (tab list) Protector: Rising (Tier 4/5, 8)

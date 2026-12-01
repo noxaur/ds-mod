@@ -22,27 +22,24 @@ import kotlin.test.fail
 
 @OptIn(ExperimentalGameApi::class)
 class DragonApiTest {
-    private fun <T : Any> Known<T>.said(show: (T) -> String) = when (this) {
-        is Known.Value -> show(value)
-        Known.Unknown -> "unknown"
-    }
+    private fun <T : Any> T?.said(show: (T) -> String) = this?.let(show) ?: "unknown"
 
     private fun Tick.said() = whole.toString()
 
     private fun Vec3.said() = "(${x.toInt()}, ${y.toInt()}, ${z.toInt()})"
 
-    private fun purge(zone: Known<ZoneName>) = when (zone.orNull()) {
+    private fun purge(zone: ZoneName?) = when (zone) {
         ZoneName.DragonAltar -> ", the altar purge"
         ZoneName.DragonsDenSpawn -> ", the gate purge"
         else -> ""
     }
 
-    private fun said(phase: Known<DragonPhase>): String = when (val now = phase.orNull()) {
+    private fun said(phase: DragonPhase?): String = when (val now = phase) {
         null -> "Unknown"
         is DragonPhase.Summoning -> "Summoning, ${now.eyesPlaced}/${now.eyesNeeded} eyes"
         is DragonPhase.Arriving -> "Arriving at ${now.spawnTick.said { it.said() }}"
         is DragonPhase.Fighting -> "Fighting " + now.dragons.joinToString { dragon ->
-            val moving = when (dragon.movement.orNull()) {
+            val moving = when (dragon.movement) {
                 is Flight -> "flying"
                 is Hover -> "hovering"
                 is Recovery -> "recovering"
@@ -67,7 +64,7 @@ class DragonApiTest {
                 fun say(tick: Tick, line: String) {
                     lines += "%6d   %s".format(tick.whole, line)
                 }
-                val fight = boss.watch()
+                val fight = boss
                 val events = boss.events
                 events.onEyePlaced { say(it.tick, "An eye was placed, ${it.eyesPlaced}/${it.eyesNeeded}") }
                 events.onEyeRemoved { say(it.tick, "An eye was taken back, ${it.eyesPlaced}/${it.eyesNeeded}") }

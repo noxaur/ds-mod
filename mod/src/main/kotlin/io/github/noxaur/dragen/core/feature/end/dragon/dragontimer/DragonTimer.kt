@@ -1,5 +1,7 @@
 package io.github.noxaur.dragen.core.feature.end.dragon.dragontimer
 
+import io.github.noxaur.dragen.api.Tick
+import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.Feature
@@ -7,44 +9,21 @@ import io.github.noxaur.dragen.core.feature.HasFeature
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.hud.HudBlock
 import io.github.noxaur.dragen.core.text.clock
-import io.github.noxaur.dragen.core.text.count
 import io.github.noxaur.dragen.core.text.secondsLeft
 
 class DragonTimer(config: DragenConfig) : HasFeature {
     override val feature = Feature(config, "dragon-timer", Area.END, Store.END, "Show the egg timer, the eyes placed and the dragon's time alive.", hud = ::hud)
 
-    private sealed interface Phase {
-        data object Unknown : Phase
-
-        data class Alive(val dragon: String, val since: Long) : Phase
-
-        data class Egg(val at: Long) : Phase
-
-        data class Eyes(val placed: Int) : Phase
+    fun hud(now: Long): HudBlock? = when (val phase = feature.api.dragon.phase) {
+        is DragonPhase.Summoning -> feature.block { row("Eyes") { value("${phase.eyesPlaced}/${phase.eyesNeeded}") } }
+        is DragonPhase.Arriving -> phase.spawnTick?.let { at -> feature.block { row("Spawning") { value("${secondsUntil(at)}s") } } }
+        is DragonPhase.Fighting -> phase.dragons.firstOrNull()?.let { dragon ->
+            val alive = feature.api.clock.realTime(feature.api.clock.tick - dragon.spawnTick)
+            feature.block { row("${dragon.type?.name ?: "The"} Dragon") { value(clock(alive.inWholeMilliseconds)) } }
+        }
+        is DragonPhase.Respawning -> phase.eggSpawnTick?.let { at -> feature.block { row("Egg") { value("${secondsUntil(at)}s") } } }
+        null -> null
     }
 
-    private var phase: Phase by feature.world { Phase.Unknown }
-    private var eyesNeeded = 8
-
-    init {
-        // @keep `☠ The ` also starts the Endstone Protector's lines, so the head names a dragon
-        feature.line(Regex("""☠ The .+ Dragon has """), Regex("""☠ The (\w+) Dragon has (spawned!|de-spawned\.)""")) { (name, news), now ->
-            phase = if (news == "spawned!") Phase.Alive(name, now) else Phase.Unknown
-        }
-        feature.line("The Dragon Egg is respawning", Regex("""The Dragon Egg is respawning in (\d+) seconds\.""")) { (seconds), now ->
-            phase = Phase.Egg(now + (count(seconds) ?: return@line) * 1000L)
-        }
-        feature.line("✦ The Egg has Spawned!") { phase = Phase.Eyes(0) }
-        feature.line(Regex("""» .+ Summoning Eye"""), Regex("""» .+ placed a Summoning Eye! \((\d+)/(\d+)\)""")) { (placed, needed), _ ->
-            phase = Phase.Eyes(count(placed) ?: return@line)
-            eyesNeeded = count(needed) ?: return@line
-        }
-    }
-
-    fun hud(now: Long): HudBlock? = when (val phase = phase) {
-        is Phase.Alive -> feature.block { row("${phase.dragon} Dragon") { value(clock(now - phase.since)) } }
-        is Phase.Egg -> feature.block { row("Egg") { value("${secondsLeft(phase.at - now)}s") } }
-        is Phase.Eyes -> feature.block { row("Eyes") { value("${phase.placed}/$eyesNeeded") } }
-        Phase.Unknown -> null
-    }
+    private fun secondsUntil(tick: Tick) = secondsLeft(feature.api.clock.realTimeUntil(tick).inWholeMilliseconds)
 }

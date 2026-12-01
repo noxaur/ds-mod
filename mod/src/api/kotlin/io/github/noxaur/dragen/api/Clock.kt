@@ -13,15 +13,15 @@ public class GameClock internal constructor(private val wall: () -> Long) {
 
     /** @keep The server's ticks per second over the last ten seconds of its time packets, unknown until they span 1.5
      * seconds. With no packet for three seconds the span runs to now, so a stalled server falls. */
-    public val tps: Known<Double>
+    public val tps: Double?
         get() {
-            if (arrived.isEmpty()) return Known.Unknown
+            if (arrived.isEmpty()) return null
             val newest = arrived.last()
             val at = wall()
             val end = if (at - newest > STALL_MILLIS) at else newest
             val span = end - arrived.first()
-            if (span < MIN_SPAN_MILLIS) return Known.Unknown
-            return Known.Value(((ticks.last() - ticks.first()) * 1000.0 / span).coerceIn(0.0, TICKS_PER_SECOND))
+            if (span < MIN_SPAN_MILLIS) return null
+            return ((ticks.last() - ticks.first()) * 1000.0 / span).coerceIn(0.0, TICKS_PER_SECOND)
         }
 
     public fun realTime(span: TickSpan): Duration = (span.ticks * 1000.0 / rate()).milliseconds

@@ -90,7 +90,7 @@ class CaptureSession(dir: Path, private val game: Game, wide: Boolean = false) :
     private var digStage = Int.MIN_VALUE
     private var digTarget: BlockPos? = null
 
-    private val fight = if (wide) game.api.boss.dragon.watch() else null
+    private val fight = if (wide) game.system.holdDragon() else null
 
     init {
         game.tap = writer::record

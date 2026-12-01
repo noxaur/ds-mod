@@ -44,6 +44,17 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import java.nio.file.Path
+import kotlin.io.path.readLines
+import java.util.SortedMap
+import kotlinx.serialization.json.long
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.Json
+import io.github.noxaur.dragen.debug.capture.handTo
+import io.github.noxaur.dragen.debug.capture.expandJournal
+import io.github.noxaur.dragen.core.capture.readJournal
+import io.github.noxaur.dragen.core.capture.Observation
 import java.util.Locale
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
@@ -55,15 +66,53 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
+private const val JOINED = Int.MIN_VALUE + 1
+
 class FeatureReplayTest {
     private val root = Path.of("src/test/resources/features")
+
+    /** @keep What the API read on one tick of a fixture, which the edge hands to the API beside the events it posts. */
+    private class Fed(val time: Long, val observation: Observation)
+
+    private fun journal(fixture: Path): SortedMap<Int, List<Fed>> =
+        expandJournal(fixture.readLines().asSequence().filter(String::isNotBlank)).mapNotNull { line ->
+            val json = Json.parseToJsonElement(line).jsonObject
+            val observation = readJournal(json) as? Observation ?: return@mapNotNull null
+            json.getValue("tick").jsonPrimitive.int to Fed(json.getValue("t").jsonPrimitive.long, observation)
+        }.groupBy({ it.first }, { it.second }).toSortedMap()
+
+    /** @keep The journal of the ticks after the event before `events` through their last, so a replay cut in two hands each tick to the API once. */
+    private fun SortedMap<Int, List<Fed>>.during(events: List<Captured>, after: Int? = null): SortedMap<Int, List<Fed>> {
+        val ticks = events.mapNotNull { it.tick }.filter { it > JOINED }
+        val last = ticks.maxOrNull() ?: return sortedMapOf()
+        return subMap((after ?: Int.MIN_VALUE) + 1, last + 1)
+    }
 
     private fun play(
         game: Game,
         events: List<Captured>,
         posted: (time: Long, event: GameEvent, kept: Boolean) -> Unit = { _, _, _ -> },
         ticked: (time: Long) -> Unit = {},
+        fed: SortedMap<Int, List<Fed>> = sortedMapOf(),
     ) {
+        if (fed.isNotEmpty()) {
+            val byTick = events.groupBy { it.tick ?: Int.MIN_VALUE }
+            var time = events.firstOrNull()?.time ?: fed.values.first().first().time
+            for (tick in (byTick.keys + fed.keys).toSortedSet()) {
+                for (captured in byTick[tick].orEmpty()) {
+                    posted(captured.time, captured.event, game.post(captured.time, captured.event))
+                    time = captured.time
+                }
+                for (record in fed[tick].orEmpty()) {
+                    time = maxOf(time, record.time)
+                    game.wall = time
+                    record.observation.handTo(game.feeds)
+                }
+                game.tick(time)
+                ticked(time)
+            }
+            return
+        }
         if (events.none { it.tick != null }) {
             for ((time, event) in events) {
                 posted(time, event, game.post(time, event))
@@ -162,12 +211,16 @@ class FeatureReplayTest {
         private var drawn = emptyList<Mark>()
         private val infoRows = HashSet<String>()
 
-        fun play(events: List<Captured>) = play(game, events, posted = ::posted, ticked = { readout() })
+        fun play(events: List<Captured>, fed: SortedMap<Int, List<Fed>>) = play(game, events, posted = ::posted, ticked = { readout() }, fed = fed)
 
         private fun posted(time: Long, event: GameEvent, kept: Boolean) = with(text) {
             appendLine("+%6.1fs > %s".format(Locale.ROOT, (time - start) / 1000.0, describe(event, infoRows)))
             if (!kept) appendLine(if (event is FloatingText) "             (hidden)" else "             (hidden from chat)")
             game.replaced?.let { appendLine("             (shown as) ${it.plain}") }
+            said()
+        }
+
+        private fun said() = with(text) {
             for (message in game.messages) {
                 when (message) {
                     is Notice -> appendLine("             (chat) ${message.feature} | ${message.detail.plain}")
@@ -178,6 +231,7 @@ class FeatureReplayTest {
         }
 
         fun readout() = with(text) {
+            said()
             val lines = session.readout().hud?.let { block -> listOfNotNull(block.header.plain.ifEmpty { null }, block.icon?.let { "  (icon) ${name(it)}" }) + block.rows.map { "  " + it.text.plain } }
                 ?: emptyList()
             if (lines != shown) {
@@ -234,7 +288,7 @@ class FeatureReplayTest {
                 val game = session.game
                 val events = events(feature, fixture)
                 val recorded = Transcript(session, events.first().time)
-                recorded.play(events)
+                recorded.play(events, journal(fixture))
                 val metrics = game.metrics.snapshot()
                 assertEquals(emptyMap(), metrics.failures, "${feature.id} threw while replaying $fixture")
                 metrics.counters.toSortedMap().forEach { (name, count) -> recorded.text.appendLine("$name = $count") }
@@ -257,10 +311,10 @@ class FeatureReplayTest {
         }
     }
 
-    private fun recorded(session: Harness, start: Long, events: List<Captured>, saved: Boolean): String {
+    private fun recorded(session: Harness, start: Long, events: List<Captured>, saved: Boolean, fed: SortedMap<Int, List<Fed>>): String {
         session.game.messages.clear()
         return Transcript(session, start).apply {
-            play(events)
+            play(events, fed)
             if (!saved) return@apply
             saved()
             // @keep Every profile's state, as the edge writes it, because the line above shows only the profile the player is on
@@ -294,19 +348,22 @@ class FeatureReplayTest {
         val menu = if (container.id == ContainerState.INVENTORY) emptyList() else opened(container.id, container.slots.toList())
         val last = before.last()
         val joined = listOfNotNull(tab, sidebar) + opened(ContainerState.INVENTORY, container.inventorySlots.toList()) + entities.values
-        return joined.map { Captured(last.time, it, last.tick?.let { Int.MIN_VALUE }) } + menu.map { Captured(last.time, it, last.tick?.let { Int.MIN_VALUE + 1 }) }
+        return joined.map { Captured(last.time, it, last.tick?.let { Int.MIN_VALUE }) } + menu.map { Captured(last.time, it, last.tick?.let { JOINED }) }
     }
 
     private inner class Cut(val feature: Feature, val events: List<Captured>, val index: Int, private val start: Long, fixture: Path) {
+        private val journal = journal(fixture)
         val time = events[index - 1].time
         val at = "replaying $fixture, at +%.1fs".format(Locale.ROOT, (time - start) / 1000.0)
         val joined = sentOnJoin(events.subList(0, index)) + events.subList(index, events.size)
 
-        fun played(how: String, rest: List<Captured>, saved: Boolean, disturb: (Harness) -> Unit): String {
+        fun fed(part: List<Captured>, after: Int = index) = journal.during(part, events[after - 1].tick)
+
+        fun played(how: String, rest: List<Captured>, saved: Boolean, restAfter: Int = index, disturb: (Harness) -> Unit): String {
             val session = fresh(feature.id)
-            play(session.game, events.subList(0, index))
+            play(session.game, events.subList(0, index), fed = journal.during(events.subList(0, index)))
             disturb(session)
-            return recorded(session, start, rest, saved).also {
+            return recorded(session, start, rest, saved, fed(rest, restAfter)).also {
                 assertEquals(emptyMap(), session.game.metrics.snapshot().failures, "${feature.id} threw after $how, $at")
             }
         }
@@ -328,13 +385,14 @@ class FeatureReplayTest {
         val hop = (cut.index until events.size).firstOrNull { events[it].event == WorldChanged || events[it].event == LeftServer }
         val until = if (hop == null) emptyList() else events.subList(cut.index, hop)
         val after = if (hop == null) listOf(Captured(cut.time, WorldChanged, events[cut.index - 1].tick?.let { Int.MIN_VALUE })) + cut.joined else events.subList(hop, events.size)
-        val clean = cut.played("a clean replay", after, saved = false) { play(it.game, until) }
-        val switched = cut.played("it was switched off and on", after, saved = false) { session ->
+        val afterAt = hop ?: cut.index
+        val clean = cut.played("a clean replay", after, saved = false, restAfter = afterAt) { play(it.game, until, fed = cut.fed(until)) }
+        val switched = cut.played("it was switched off and on", after, saved = false, restAfter = afterAt) { session ->
             session.readout().feature.enabled = false
             session.game.tick(cut.time)
             session.readout().feature.enabled = true
             session.game.tick(cut.time)
-            play(session.game, until)
+            play(session.game, until, fed = cut.fed(until))
         }
         assertEquals(clean, switched, "${cut.feature.id} kept something outside the world, or heard something twice, when it was switched off and on, ${cut.at}")
     }
@@ -364,7 +422,7 @@ class FeatureReplayTest {
                     game.post(0, TabList(lines("Area: Somewhere Else")))
                     game.post(0, Sidebar(lines = lines("⏣ Somewhere Else")))
                     val outside = readCapture(fixture).filter { it.event !is TabList && it.event !is Sidebar }
-                    play(game, outside, posted = { time, event, kept ->
+                    play(game, outside, fed = journal(fixture), posted = { time, event, kept ->
                         val where = "outside ${feature.area}, replaying $fixture, after $event at $time"
                         assertTrue(kept, "${feature.id} hid a line $where")
                         assertEquals(null, game.replaced, "${feature.id} replaced a text $where")

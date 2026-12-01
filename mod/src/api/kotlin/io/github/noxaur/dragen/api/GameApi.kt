@@ -1,15 +1,14 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.Bosses
 import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
 import io.github.noxaur.dragen.api.boss.dragon.Dragons
 import io.github.noxaur.dragen.api.feed.GameFeed
 import io.github.noxaur.dragen.api.world.World
 
-/** @keep One root, so a reader finds what it needs by its name: `api.clock.tps`, `api.boss.dragon.watch().phase`. A class with an internal constructor, so no reader can build or extend one. */
+/** @keep One root, so a reader finds what it needs by its name: `api.clock.tps`, `api.dragon.phase`. A class with an internal constructor, so no reader can build or extend one. */
 public class GameApi internal constructor(
     public val clock: GameClock,
-    public val boss: Bosses,
+    public val dragon: DragonBoss,
     public val world: World,
     public val diagnostics: Diagnostics,
 )
@@ -22,9 +21,15 @@ public class GameSystem(wall: () -> Long) {
     private val counts = Counts()
     private val dragons = Dragons(measured, counts)
 
-    public val api: GameApi = GameApi(measured, Bosses(DragonBoss(dragons, dragons.events)), World(), Diagnostics(counts))
+    public val api: GameApi = GameApi(measured, DragonBoss(dragons, dragons.events), World(), Diagnostics(counts))
 
     public val clock: ClockFeed = ClockFeed(measured)
+
+    /** @keep For a tool that needs the scan without reading the dragon, such as a capture that records what the API saw. */
+    public fun holdDragon(): AutoCloseable = dragons.hold()
+
+    /** @keep Counts every read of the dragon, so the mod can tell which readouts read the game's live state. */
+    public val reads: Long get() = dragons.reads
 
     public val feed: GameFeed = GameFeed(listOf(dragons), counts)
 }

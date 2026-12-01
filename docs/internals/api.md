@@ -8,7 +8,7 @@ A feature reads what the game shows through the API, which folds each source onc
 
 ## A feature reaches the game from one root
 
-A feature reaches every part of the API from one root with four areas, each under the name a reader would guess: the clock, the bosses, the world and the diagnostics. The dragon is under the bosses, and the server's rate is under the clock. A dragon API that also carried the clock was rejected, because a reader looking for the server's rate would have to know which area held it. Each fact has one path, so two paths can't drift apart.
+A feature reaches every part of the API from one root with four areas, each under the name a reader would guess: the clock, the dragon, the world and the diagnostics. The server's rate is under the clock. A bosses area holding the dragon was rejected, because the dragon was its only boss and every read paid one more name for it. A second boss gets its own name at the root. Each fact has one path, so two paths can't drift apart.
 
 ## The game has one feed, and each area reads from it
 
@@ -18,17 +18,17 @@ The world's edge hands the API what the game shows through one feed, and the fee
 
 The API compiles on its own, with nothing from Minecraft or the rest of the mod in reach, and Kotlin's explicit API mode makes every public name a deliberate choice. A package inside the pure logic was rejected, because the mode applies to a whole compilation and only a test could keep Minecraft out. Its parts that extend it stay internal, so only the API's developers can add to it.
 
-## The API exposes every fact the game reliably shows
+## The API grows from the features that read it
 
-The features built on the API decide what they need, so the API exposes every fact the game reliably shows, named for what it is rather than for a guessed use. Where a dragon died is that place, not a loot spot. Exposing only what today's features read was rejected, because each new feature would then wait on a change to the API. Not needing it yet applies to the API's own machinery, never to the facts it offers.
+The API offers what its features read, named for what it is rather than for a guessed use: where a dragon died is that place, not a loot spot. Exposing every fact the game shows before a feature read it was rejected, because no feature tried that surface, and a gap in it, eyes read as an egg still rebuilding, showed only once one did. A fact goes in with the feature that needs it, and the facts already read stay.
 
 ## A fact is shaped so it is hard to misuse
 
-Before a field is added, the question is whether it makes the API easier or harder to misuse. One that could disagree with another field, such as a current dragon beside the phase that holds it, is left out. One that saves features work and stays hard to misuse goes in. Watching returns the fight, and the phase, the dragons and the debuffs are read only from it, so reading them without watching does not compile, and a closed fight reads as unknown and empty. A live dragon is reached only through that fight, so nothing can read a dragon after it is gone.
+Before a field is added, the question is whether it makes the API easier or harder to misuse. One that could disagree with another field, such as a current dragon beside the phase that holds it, is left out. One that saves features work and stays hard to misuse goes in. A live dragon is reached only through the phase that holds it, or by its identity, which says when it is gone, so nothing reads a dragon after it left.
 
 ## What the API could not see is said, never left empty
 
-A value the API may not know is either known or unknown, and a feature must handle unknown before it can reach the value. An empty value was rejected, because it hides a detection that failed as if nothing were there. A value that is always known when its event is sent, such as where a dragon died on the tick it died, is plain. A value the API can never know is left out rather than always unknown: a strike has a landing tick, and a projectile, whose landing the client can't forecast, has none.
+A value the API may not know can be missing, and the language makes a feature handle a missing value before it can reach it. An empty value was rejected, because it hides a detection that failed as if nothing were there. A value that is always known when its event is sent, such as where a dragon died on the tick it died, is plain. A value the API can never know is left out rather than always missing: a strike has a landing tick, and a projectile, whose landing the client can't forecast, has none.
 
 ## The world first, then the server's tables, then chat
 
@@ -40,7 +40,11 @@ The frames show that an eye was placed, and the chat line on the same tick names
 
 ## State says what is, and events say what just happened
 
-The phase and each dragon are state, and a feature turned on mid-fight reads them, because events are never replayed. An event carries the facts of its moment and the dragon's identity, and the dragon as it is now is asked for by that identity, which can say it is gone. A live dragon in each event was rejected because it outlives its dragon, and a frozen copy because a feature that kept one would show old health. All state settles before a tick's events are sent.
+A feature reads the phase and each dragon as state whenever it rebuilds, so one turned on mid-fight shows the fight at once, since events are never replayed. Events are kept for moments that leave nothing in the state, such as a callout or a strike. An event carries the facts of its moment and the dragon's identity, not a live dragon that outlives it or a frozen copy that shows old health. All state settles before a tick's events are sent.
+
+## Reading the dragon is what keeps the API scanning
+
+The API scans the world for the dragon only while something reads it or listens, and stops two ticks after the last read, since a reader rebuilds every tick. A handle a reader opened and closed was rejected: it was a second way in beside reading, and the state read without it was empty. A feature declaring what it reads was rejected, because a forgotten declaration would read only chat and the tab list, and nothing would fail. A tool that needs the scan without reading, such as a wide capture, holds it.
 
 ## Time is the world's game time, counted in ticks
 
@@ -62,13 +66,13 @@ What a kind of dragon does is a list of traits, each reading what the API saw an
 
 An attack carries its steps, the ticks at which something is due, and its projectiles, the things in the world. A bolt that hits is a strike, linked to the step it was due at when the API finds one. Hazards, a second object predicted and then landed, were rejected, because a prediction with fields it could not know copied the step and left a feature choosing which to believe. A projectile has an id of the API's own, because the game reuses an entity's id, and its ending is an event. A chat math question is no type: it shows as an attack, its steps and its debuff.
 
-## A listener can be taken back
+## A feature listens only while it runs
 
-Each kind of event has its own listener method, and a listener keeps the API watching the world, so it returns a subscription that removes it. A listener that could not be removed was rejected, because the debug overlay, which listens only while it is on, would leave the API scanning for the rest of the session. One generic listener over event types was rejected, because it needs inline functions and class literals that cannot grow.
+A listener keeps the API scanning, so the mod opens a feature's listeners while it is on and in its area and closes them when it stops. A listener added once for the session was rejected, because it would keep the scan on outside the End. Each kind of event has its own listener method, which a feature names, so the event's type is spelled at the call, and each returns a subscription that removes it, for a tool such as the debug overlay that listens on its own.
 
 ## The debug overlay reads on the tick
 
-The debug build shows the API's state as text and marks, rebuilt once per tick by the same readout path as a feature, not in the frame. It watches and listens only while on, so being off costs one check a tick.
+The debug build shows the API's state as text and marks, rebuilt once per tick by the same readout path as a feature, not in the frame. It reads and listens only while on, so being off costs one check a tick.
 
 ## The overlay's confidence is measured, not guessed
 
@@ -86,14 +90,10 @@ The server warns of no dive, so the API calls one when the dragon falls at least
 
 The tab list and sidebar name an area but not the places inside it, such as the Dragon Altar, so those places are boxes picked in the game with the debug build's Zone Picker and kept as constants in the API. A place found from the world, like the altar's frames, was rejected for these, because most of them have no block the API could find.
 
-## The surface uses shapes that can grow, so nothing is an enum, a data class or a sealed family
+## The API is plain Kotlin while the mod is its only reader
 
-A kind is a value over its name with the known ones as constants, so a kind the API does not know yet still arrives and breaks no feature. An enum was rejected, because a new entry breaks every exhaustive branch, and a data class, because its copy and component functions fix its fields in order. Sealed families and interfaces a feature could implement were rejected like an enum, so only known-or-unknown is sealed. Default arguments, inline and top-level functions bake today's body into callers. A test fails on each and names the shape to use.
+The API uses the language's own shapes: a phase is a sealed family of data classes, and a value the API does not know is missing rather than wrapped. Shapes that grow without breaking a caller, and a dump of the surface the build checks, were rejected while no other mod reads the API, because every feature paid for them. A kind the server names, such as an attack or a type of dragon, stays a value over its name, because the server adds kinds without notice. A second mod gets a stable layer when it comes.
 
-## The surface is a promise, and it says what may change
+## A guess needs an opt-in
 
-The checked-in dump is the contract, and a minor release may only add to it: a member, kind, phase, movement, event, overload or area. Removing, renaming or moving anything, changing a kind's name, making a plain value optional, adding a parameter or a third known-or-unknown case waits for a major release, after a warning for one minor and an error for the next. What is marked experimental, a dragon's movement today, may change in a minor.
-
-## The public surface is written down in a dump
-
-The API's public surface is checked in as a dump, and the build fails when the code differs from it, so a change to the surface shows in review. The API may move to its own repo for other mods, so its surface is tracked like a library's. Whoever changes it on purpose rewrites the dump, which the build's failure message says how to do, and commits it with the change.
+What the API guesses rather than reads, a dragon's movement today, needs an opt-in, so a feature that relies on it says so and each one can be found. Marking nothing was rejected, because a guess would read like a fact.

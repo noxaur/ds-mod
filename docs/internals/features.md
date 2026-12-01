@@ -10,6 +10,10 @@ A feature builds the parts it needs and holds them, and two features that share 
 
 A feature handles events and returns what it shows, and the mod rebuilds its readout after an event it could see and four times a second for clocks. The frame only draws what the last rebuild left, so feature code never runs inside a frame, and a feature that is off shows nothing without remembering to hide. It still runs on the client tick, on the thread that draws, so a slow handler delays the next frame, and the beta's perf caps hold every handler's tick together. Calling a UI layer from the feature was rejected, because the replay test could not read it without Minecraft.
 
+## A readout that reads the game's API is rebuilt every tick
+
+The mod notices which readouts read the game's API and rebuilds those every tick, because the state they show can change on any tick, while the others keep four times a second. A switch each feature set was rejected, because a forgotten one showed the eyes placed a quarter second late, and rebuilding every readout every tick would pay for features that read nothing that changes. A mark on something that moves follows its entity, so the frame draws it where it is.
+
 ## Work too slow for a tick runs on one background thread
 
 Work that takes longer than a frame, such as a Heart of the Dragon plan, runs on one thread of the mod's, and its result comes back at the start of the next tick, as an event would. Running it on the tick was rejected because it drops a frame, and splitting it over many ticks because it turns a plain function into states. In a test it runs in place, so a transcript is the same on every run.

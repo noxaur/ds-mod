@@ -361,7 +361,7 @@ class CutFixtureTest {
             if (step % 20 == 0) feeds.time(step.toLong())
             feeds.clockTick(step.toLong())
             feeds.tick()
-            if (step == 120) live = recorded.system.api.clock.tps.orNull()
+            if (step == 120) live = recorded.system.api.clock.tps
             tick++
         }
         val capture = dir.resolve("timed.jsonl").also { it.writeLines(lines) }
@@ -369,7 +369,7 @@ class CutFixtureTest {
         cutJournal(capture, fixture, 6.0..10.0)
         val replayed = DragonRig()
         var seen: Any? = "never"
-        replayed.replay(onTick = { if (it == 120L) seen = replayed.system.api.clock.tps.orNull() }).play(fixture)
+        replayed.replay(onTick = { if (it == 120L) seen = replayed.system.api.clock.tps }).play(fixture)
         assertEquals(20.0, live)
         assertEquals(live, seen)
     }

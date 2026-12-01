@@ -3,7 +3,6 @@
 package io.github.noxaur.dragen.debug
 
 import io.github.noxaur.dragen.api.DragonRig
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.ExperimentalGameApi
@@ -79,14 +78,15 @@ object AimStudy {
         val tracker = AimTracker()
         val frames = LinkedHashMap<Long, Frame>()
         var eye: Vec3? = null
-        val fight = rig.api.watch()
+        rig.system.holdDragon()
+        val fight = rig.api
         rig.replay { tick ->
             eye = eyes[tick] ?: eye
-            val dragon = (fight.phase.orNull() as? DragonPhase.Fighting)?.dragons?.firstOrNull() ?: return@replay
-            val movement = dragon.movement.orNull() ?: return@replay
+            val dragon = (fight.phase as? DragonPhase.Fighting)?.dragons?.firstOrNull() ?: return@replay
+            val movement = dragon.movement
             val now = Tick.of(tick)
             tracker.observe(listOf(dragon), now, eye)
-            val ends = dragon.attack?.endTick?.orNull()
+            val ends = dragon.attack?.endTick
             val since = (movement as? Recovery)?.let { (now - it.startTick).ticks.toInt() } ?: 0
             frames[tick] = Frame(
                 tick, dragon.position, dragon.hitBoxes, movement, Forecast.endsIn(now, ends), since,

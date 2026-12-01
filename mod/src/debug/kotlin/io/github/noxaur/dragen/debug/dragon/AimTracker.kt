@@ -35,8 +35,8 @@ class AimTracker {
     }
 
     private fun aim(dragon: Dragon, forecast: Forecast, now: Tick, eye: Vec3): List<Aimed> {
-        val movement = dragon.movement.orNull() ?: return emptyList()
-        val endsIn = Forecast.endsIn(now, dragon.attack?.endTick?.orNull())
+        val movement = dragon.movement
+        val endsIn = Forecast.endsIn(now, dragon.attack?.endTick)
         val since = (movement as? Recovery)?.let { (now - it.startTick).ticks.toInt() } ?: 0
         val path = forecast.positions(movement, endsIn, since, HORIZON)
         if (path.isEmpty()) return emptyList()

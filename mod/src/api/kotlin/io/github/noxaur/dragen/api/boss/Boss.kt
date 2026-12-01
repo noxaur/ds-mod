@@ -1,12 +1,8 @@
 package io.github.noxaur.dragen.api.boss
 
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Progress
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
-
-public class Bosses internal constructor(public val dragon: DragonBoss)
 
 @JvmInline
 public value class BossId internal constructor(private val number: Long) {
@@ -64,7 +60,7 @@ public class AttackStep internal constructor(public val attackId: AttackId, publ
 
 public class Projectile internal constructor(
     public val id: ProjectileId,
-    public val attackId: Known<AttackId>,
+    public val attackId: AttackId?,
     public val kind: ProjectileKind,
     public val entityId: Int,
     public val position: Vec3,
@@ -81,7 +77,7 @@ public class Attack internal constructor(
     public val bossId: BossId,
     public val kind: AttackKind,
     public val startTick: Tick,
-    public val endTick: Known<Tick>,
+    public val endTick: Tick?,
     public val steps: List<AttackStep>,
     public val projectiles: List<Projectile>,
 ) {
@@ -93,7 +89,7 @@ public class Attack internal constructor(
 }
 
 /** @keep A debuff keeps a snapshot of the attack that caused it, since the debuff outlives the attack. */
-public class Debuff internal constructor(public val kind: DebuffKind, public val startTick: Tick, public val endTick: Known<Tick>, public val cause: Known<Attack>) {
+public class Debuff internal constructor(public val kind: DebuffKind, public val startTick: Tick, public val endTick: Tick?, public val cause: Attack?) {
     override fun toString(): String = "${kind.name} from ${startTick.whole}"
 }
 
@@ -108,4 +104,4 @@ public class ProjectileEvent internal constructor(tick: Tick, public val project
 public class DebuffEvent internal constructor(tick: Tick, public val debuff: Debuff) : BossEvent(tick)
 
 /** @keep One step can produce many strikes, and each links to the same step when the API finds one due. */
-public class Strike internal constructor(tick: Tick, public val position: Vec3, public val attackId: Known<AttackId>, public val step: AttackStep?) : BossEvent(tick)
+public class Strike internal constructor(tick: Tick, public val position: Vec3, public val attackId: AttackId?, public val step: AttackStep?) : BossEvent(tick)

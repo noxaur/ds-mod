@@ -4,11 +4,10 @@ package io.github.noxaur.dragen.debug.dragon
 
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.GameApi
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.api.boss.BossEvent
 import io.github.noxaur.dragen.api.boss.ProjectileId
-import io.github.noxaur.dragen.api.boss.dragon.DragonFight
+import io.github.noxaur.dragen.api.boss.dragon.DragonBoss
 import io.github.noxaur.dragen.api.boss.dragon.Dive
 import io.github.noxaur.dragen.api.boss.dragon.Hover
 import io.github.noxaur.dragen.api.boss.dragon.Movement
@@ -17,21 +16,18 @@ import io.github.noxaur.dragen.core.text.fixed
 
 private const val KEPT = 10
 
-internal fun <T : Any> Known<T>.said(show: (T) -> String) = when (this) {
-    is Known.Value -> show(value)
-    Known.Unknown -> "unknown"
-}
+internal fun <T : Any> T?.said(show: (T) -> String) = this?.let(show) ?: "unknown"
 
 internal fun Vec3.said() = "${fixed(x, 1)}, ${fixed(y, 1)}, ${fixed(z, 1)}"
 
-/** @keep The API scans the world only while something watches it or listens, so the probe watches and listens only while on, and a listener closed here is gone from the API, so being off costs nothing. */
+/** @keep The API scans the world only while something reads the dragon or listens, so the probe reads and listens only while on, and a listener closed here is gone from the API, so being off costs nothing. */
 class DragonProbe(private val api: () -> GameApi) {
     private var open: GameApi? = null
     private val held = ArrayList<AutoCloseable>()
     private val lines = ArrayDeque<String>()
     private val flying = LinkedHashSet<ProjectileId>()
 
-    var fight: DragonFight? = null
+    var fight: DragonBoss? = null
         private set
 
     val recent: List<String> get() = lines
@@ -48,8 +44,8 @@ class DragonProbe(private val api: () -> GameApi) {
         fight = null
         open = wanted
         if (wanted == null) return
-        val boss = wanted.boss.dragon
-        fight = boss.watch().also { held += it }
+        val boss = wanted.dragon
+        fight = boss
         val events = boss.events
         held += events.onEyePlaced { record(it, "Eye placed ${it.eyesPlaced}/${it.eyesNeeded}") }
         held += events.onEyeRemoved { record(it, "Eye removed ${it.eyesPlaced}/${it.eyesNeeded}") }

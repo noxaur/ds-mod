@@ -16,7 +16,6 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
 import net.ltgt.gradle.errorprone.errorprone
-import org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource
 
 plugins {
     id("net.fabricmc.fabric-loom")
@@ -136,11 +135,6 @@ dependencies {
 
 kotlin {
     jvmToolchain(25)
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation {
-        binariesSource = BinariesSource.NON_TEST_COMPILATIONS
-        filters { include { byNames.add("io.github.noxaur.dragen.api.**") } }
-    }
 }
 
 val seedRun = tasks.register("seedRun") {

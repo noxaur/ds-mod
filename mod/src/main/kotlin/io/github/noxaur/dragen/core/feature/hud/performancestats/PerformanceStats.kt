@@ -62,7 +62,7 @@ class PerformanceStats(config: DragenConfig) : HasFeature {
         val shown = values.value
         if (shown.isEmpty()) return null
         val ping = if (pingCount == 0) null else (0 until minOf(pingCount, PINGS)).sumOf { pings[it] } / minOf(pingCount, PINGS)
-        val tps = feature.api.clock.tps.orNull()
+        val tps = feature.api.clock.tps
         fun TextBuilder.show(stat: Stat) = when (stat) {
             Stat.FPS -> if (fps < 0) muted("-") else value(fps.toLong())
             Stat.PING -> if (ping == null) muted("-") else {

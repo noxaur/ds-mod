@@ -7,7 +7,6 @@ import io.github.noxaur.dragen.core.config.SettingsTree
 import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.combat.bosses.bossbeacon.BossBeacon
 import io.github.noxaur.dragen.core.feature.combat.bosses.bosstracer.BossTracer
-import io.github.noxaur.dragen.core.feature.end.dragon.dragontimer.DragonTimer
 import io.github.noxaur.dragen.core.feature.end.dragon.eyeguard.EyeGuard
 import io.github.noxaur.dragen.core.feature.end.protector.protectorstatus.ProtectorStatus
 import io.github.noxaur.dragen.core.feature.hud.equipmentdisplay.EquipmentDisplay
@@ -39,6 +38,17 @@ class GameTest : Harness() {
         val feature = Feature(config, "listener", Area.ANYWHERE, Store.END, "Hears the sidebar in a test.").apply {
             on<Sidebar> { _, _ -> heard++ }
         }
+    }
+
+    private inner class SpawnListener {
+        val feature = Feature(config, "spawn-listener", Area.END, Store.END, "Hears a dragon spawn in a test.")
+        var spawned by feature.world { false }
+
+        init {
+            feature.line("☠ The Young Dragon has spawned!") { spawned = true }
+        }
+
+        val game = Game(listOf(feature))
     }
 
     private fun marks(feature: HasFeature) = readout(feature).marks
@@ -209,16 +219,6 @@ class GameTest : Harness() {
     }
 
     @Test
-    fun `a dragon that leaves leaves no egg timer behind`() {
-        game.post(0, TabList(listOf(text("Area: The End"))))
-        say(0, "The Dragon Egg is respawning in 30 seconds.")
-        say(60_000, "☠ The Young Dragon has spawned!")
-        say(61_000, "☠ The Young Dragon has de-spawned.")
-        game.tick(61_000)
-        assertNull(hud(tree.feature<DragonTimer>()))
-    }
-
-    @Test
     fun `a new world forgets every entity, since it numbers them again`() {
         tree.feature<BossBeacon>().feature.enabled = true
         game.post(0, protector)
@@ -232,18 +232,17 @@ class GameTest : Harness() {
 
     @Test
     fun `a feature that was switched off comes back knowing nothing of the world it left`() {
-        game.post(0, TabList(listOf(text("Area: The End"))))
-        say(0, "☠ The Young Dragon has spawned!")
-        game.tick(0)
-        assertNotNull(hud(tree.feature<DragonTimer>()))
+        val listener = SpawnListener()
+        listener.game.post(0, TabList(listOf(text("Area: The End"))))
+        listener.game.post(0, chat("☠ The Young Dragon has spawned!"))
+        listener.game.tick(0)
+        assertEquals(true, listener.spawned)
 
-        tree.feature<DragonTimer>().feature.enabled = false
-        game.tick(1_000)
-        assertNull(hud(tree.feature<DragonTimer>()))
-
-        tree.feature<DragonTimer>().feature.enabled = true
-        game.tick(2_000)
-        assertNull(hud(tree.feature<DragonTimer>()))
+        listener.feature.enabled = false
+        listener.game.tick(1_000)
+        listener.feature.enabled = true
+        listener.game.tick(2_000)
+        assertEquals(false, listener.spawned)
     }
 
     @Test
@@ -263,9 +262,10 @@ class GameTest : Harness() {
 
     @Test
     fun `a feature locked to an area hears nothing before the server names one`() {
-        say(0, "☠ The Young Dragon has spawned!")
-        game.tick(0)
-        assertNull(hud(tree.feature<DragonTimer>()))
+        val listener = SpawnListener()
+        listener.game.post(0, chat("☠ The Young Dragon has spawned!"))
+        listener.game.tick(0)
+        assertEquals(false, listener.spawned)
     }
 
     @Test
@@ -315,11 +315,12 @@ class GameTest : Harness() {
 
     @Test
     fun `the area of the world the player left does not outlive the hop`() {
-        game.post(0, TabList(listOf(text("Area: The End"))))
-        game.post(1, WorldChanged)
-        say(2, "☠ The Young Dragon has spawned!")
-        game.tick(2)
-        assertNull(hud(tree.feature<DragonTimer>()))
+        val listener = SpawnListener()
+        listener.game.post(0, TabList(listOf(text("Area: The End"))))
+        listener.game.post(1, WorldChanged)
+        listener.game.post(2, chat("☠ The Young Dragon has spawned!"))
+        listener.game.tick(2)
+        assertEquals(false, listener.spawned)
     }
 
     @Test

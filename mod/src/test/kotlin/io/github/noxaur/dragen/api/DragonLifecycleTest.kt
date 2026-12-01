@@ -42,21 +42,21 @@ class DragonLifecycleTest {
 
     @Test
     fun `a dragon that de-spawns mid-attack ends the attack`() {
-        val fight = rig.api.watch()
+        val held = rig.system.holdDragon()
         spawned()
         feed.chat("[BOSS] Protector Dragon: You will never catch me!")
         tick(2, dragon())
         feed.chat("☠ The Protector Dragon has de-spawned.")
         tick(3, dragon())
         assertEquals(started.map { it.attack.id }, ended.map { it.attack.id })
-        fight.close()
+        held.close()
     }
 
     @Test
     fun `a fireball that outlives its dragon is still told gone`() {
         val gone = ArrayList<ProjectileEvent>()
         rig.api.events.onProjectileGone { gone += it }
-        rig.api.watch()
+        rig.system.holdDragon()
         spawned()
         feed.chat("[BOSS] Protector Dragon: FIREBALL!!")
         tick(2, dragon(), fireball(1.0))
@@ -72,7 +72,7 @@ class DragonLifecycleTest {
     fun `a clock set back a tick reaches no step twice`() {
         val reached = ArrayList<StepEvent>()
         rig.api.events.onStepReached { reached += it }
-        rig.api.watch()
+        rig.system.holdDragon()
         tick(1, dragon())
         feed.chat("[BOSS] Protector Dragon: I call upon the god of thunder")
         tick(1, dragon())
@@ -82,7 +82,7 @@ class DragonLifecycleTest {
 
     @Test
     fun `a reader cannot change a list the API hands out`() {
-        rig.api.watch()
+        rig.system.holdDragon()
         tick(1, dragon())
         feed.chat("[BOSS] Protector Dragon: I call upon the god of thunder")
         tick(2, dragon())
@@ -94,14 +94,15 @@ class DragonLifecycleTest {
 
     @Test
     fun `the last fight's spawn line does not name the next dragon`() {
-        val fight = rig.api.watch()
+        rig.system.holdDragon()
+        val fight = rig.api
         spawned()
         feed.chat("☠ The Protector Dragon has de-spawned.")
         tick(2, dragon())
         tick(3)
         feed.tabList(listOf("Area: The End", "Dragons:", "Strong Dragon 100❤"))
         tick(4, dragon(id = 8))
-        val type = (fight.phase.orNull() as DragonPhase.Fighting).dragons.single().type.orNull()
+        val type = (fight.phase as DragonPhase.Fighting).dragons.single().type
         assertEquals("Strong", type?.name)
     }
 
@@ -109,17 +110,18 @@ class DragonLifecycleTest {
     fun `a dragon that left while nothing watched is not fought on the next watch`() {
         val quiet = DragonRig()
         quiet.feed.tabList(listOf("Area: The End"))
-        val fight = quiet.api.watch()
+        val held = quiet.system.holdDragon()
         quiet.feed.wanted
         quiet.feed.entities(listOf(dragon()))
         quiet.tick(1)
-        fight.close()
+        held.close()
         quiet.feed.wanted
         for (at in 2L..99L) quiet.tick(at)
-        val again = quiet.api.watch()
+        quiet.system.holdDragon()
+        val again = quiet.api
         quiet.feed.wanted
         quiet.feed.entities(emptyList())
         quiet.tick(100)
-        assertNotEquals<Any?>(DragonPhase.Fighting::class, again.phase.orNull()?.let { it::class })
+        assertNotEquals<Any?>(DragonPhase.Fighting::class, again.phase?.let { it::class })
     }
 }

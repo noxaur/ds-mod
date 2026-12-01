@@ -6,7 +6,6 @@ import io.github.noxaur.dragen.api.Box
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.GameApi
 import io.github.noxaur.dragen.api.GameClock
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.TickSpan
 import io.github.noxaur.dragen.api.Vec3
@@ -52,7 +51,7 @@ private class Time(val now: Tick, val clock: GameClock) {
 
 private fun Vec3.point() = Point(x, y, z)
 
-private fun TextBuilder.known(known: Known<Tick>, time: Time) = if (known is Known.Value) value(time.at(known.value)) else muted("unknown")
+private fun TextBuilder.known(known: Tick?, time: Time) = if (known != null) value(time.at(known)) else muted("unknown")
 
 private fun TextBuilder.part(label: String, show: TextBuilder.() -> Unit) {
     muted(label)
@@ -62,7 +61,7 @@ private fun TextBuilder.part(label: String, show: TextBuilder.() -> Unit) {
 class DragonView(private val api: () -> GameApi, private val eye: () -> Vec3? = { null }, private val probe: DragonProbe) {
     private val aim = AimTracker()
 
-    private fun dragons(): List<Dragon> = (probe.fight?.phase?.orNull() as? DragonPhase.Fighting)?.dragons.orEmpty()
+    private fun dragons(): List<Dragon> = (probe.fight?.phase as? DragonPhase.Fighting)?.dragons.orEmpty()
 
     fun observe() {
         aim.observe(dragons(), api().clock.tick, eye())
@@ -77,7 +76,7 @@ class DragonView(private val api: () -> GameApi, private val eye: () -> Vec3? = 
                 part("  tps ") { value(api.clock.tps.said { fixed(it, 1) }) }
                 part("  ") { value("${fixed(api.clock.realTime(TickSpan(1.0)).toDouble(DurationUnit.MILLISECONDS), 1)} ms/tick") }
             }
-            phase(probe.fight?.phase ?: Known.Unknown, time)
+            phase(probe.fight?.phase, time)
             val unread = api.diagnostics.unread.filterValues { it > 0 }
             row("Diagnostics") { if (unread.isEmpty()) muted("none") else value(unread.entries.joinToString(", ") { "${it.key.name}=${it.value}" }) }
             row("Events") { if (probe.recent.isEmpty()) muted("none") }
@@ -125,8 +124,8 @@ class DragonView(private val api: () -> GameApi, private val eye: () -> Vec3? = 
         )
     }
 
-    private fun HudBuilder.phase(phase: Known<DragonPhase>, time: Time) {
-        val now = phase.orNull()
+    private fun HudBuilder.phase(phase: DragonPhase?, time: Time) {
+        val now = phase
         when (now) {
             null -> row("Phase") { muted("Unknown") }
             is DragonPhase.Summoning -> row("Phase") { value("Summoning"); part("  eyes ") { value("${now.eyesPlaced}/${now.eyesNeeded}") } }
@@ -160,7 +159,7 @@ class DragonView(private val api: () -> GameApi, private val eye: () -> Vec3? = 
         row("  position +${fixed(LOOK_AHEAD, 0)}t") { value(dragon.positionAt(time.now + TickSpan(LOOK_AHEAD)).said()) }
         row("  hit boxes") { value("${dragon.hitBoxes.size}") }
         row("  movement") {
-            when (val movement = dragon.movement.orNull()) {
+            when (val movement = dragon.movement) {
                 null -> muted("unknown")
                 is Flight -> value("Flying")
                 is Hover -> { value("Hovering"); muted(" since "); value(time.at(movement.startTick)) }

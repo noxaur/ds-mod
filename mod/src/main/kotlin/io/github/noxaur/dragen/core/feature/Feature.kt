@@ -1,6 +1,8 @@
 package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.Subscription
+import io.github.noxaur.dragen.api.boss.dragon.DragonEvents
 import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.core.config.Bind
 import io.github.noxaur.dragen.core.config.Canvas
@@ -138,6 +140,23 @@ class Feature(
 
     var api: GameApi = GameSystem().api
         internal set
+
+    private val listeners = ArrayList<(GameApi) -> Subscription>()
+    private val listening = ArrayList<Subscription>()
+
+    /** @keep A listener keeps the API scanning, so the mod opens it only while the feature runs and closes it when it stops. Pass the method, as `DragonEvents::onAttackStarted`. */
+    fun <E> listen(subscribe: DragonEvents.((E) -> Unit) -> Subscription, handler: (E) -> Unit) {
+        listeners += { api -> api.dragon.events.subscribe { event -> metrics.time(id) { handler(event) } } }
+    }
+
+    internal fun listenWhile(runs: Boolean) {
+        if (listeners.isEmpty() || runs == listening.isNotEmpty()) return
+        if (runs) listeners.mapTo(listening) { it(api) }
+        else {
+            listening.forEach(Subscription::close)
+            listening.clear()
+        }
+    }
 
     internal var worker: (work: () -> Unit) -> Unit = { it() }
     internal var handBack: (done: () -> Unit) -> Unit = { it() }

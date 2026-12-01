@@ -71,6 +71,7 @@ class Game(
             internal set
         internal var stale = true
         internal var on = false
+        internal var live = false
         internal var sharedSeen = 0
         internal var refreshedAt = 0L
 
@@ -79,7 +80,7 @@ class Game(
 
     val readouts = features.map(::Readout)
 
-    private var wall = 0L
+    internal var wall = 0L
 
     /** @keep The API's clock reads the time of the latest post or tick, so a test's times are the clock's. */
     val system = GameSystem { wall }
@@ -302,7 +303,8 @@ class Game(
         for (readout in readouts) {
             val feature = readout.feature
             val enabled = readout.on
-            if (!readout.stale && readout.sharedSeen == sharedChanges && !feature.redrawn && enabled && time - readout.refreshedAt in 0 until REFRESH_MILLIS) continue
+            feature.listenWhile(enabled && feature.area.holds(tab, sidebar))
+            if (!readout.live && !readout.stale && readout.sharedSeen == sharedChanges && !feature.redrawn && enabled && time - readout.refreshedAt in 0 until REFRESH_MILLIS) continue
             readout.stale = !enabled
             readout.sharedSeen = sharedChanges
             feature.redrawn = false
@@ -310,11 +312,14 @@ class Game(
             var hud: HudBlock? = null
             var slots = emptyMap<Int, SlotMark>()
             var marks = emptyList<Mark>()
+            val reads = system.reads
             if (enabled && feature.area.holds(tab, sidebar)) {
                 metrics.time(readout.metric) { hud = feature.hud?.invoke(time) }
                 metrics.time(readout.slotsMetric) { slots = feature.slots?.invoke(time) ?: emptyMap() }
                 metrics.time(readout.marksMetric) { marks = feature.marks?.invoke(time) ?: emptyList() }
             }
+            // @keep A readout that read the API shows state that can change on any tick, so it is rebuilt every tick until it stops reading.
+            readout.live = system.reads != reads
             if (hud == readout.hud && slots == readout.slots && marks == readout.marks) continue
             readout.hud = hud
             readout.slots = slots

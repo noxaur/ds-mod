@@ -1,7 +1,6 @@
 package io.github.noxaur.dragen.api.boss.dragon
 
 import io.github.noxaur.dragen.api.ExperimentalGameApi
-import io.github.noxaur.dragen.api.Known
 import io.github.noxaur.dragen.api.Subscription
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Unread
@@ -18,7 +17,7 @@ import io.github.noxaur.dragen.api.Held
 
 public class EyeEvent internal constructor(tick: Tick, public val eyesPlaced: Int, public val eyesNeeded: Int, public val eye: PlacedEye) : BossEvent(tick)
 
-public class SummonedEvent internal constructor(tick: Tick, public val spawnTick: Known<Tick>) : BossEvent(tick)
+public class SummonedEvent internal constructor(tick: Tick, public val spawnTick: Tick?) : BossEvent(tick)
 
 public class DragonEvent internal constructor(tick: Tick, public val dragon: Dragon) : BossEvent(tick)
 
@@ -27,7 +26,7 @@ public class DespawnedEvent internal constructor(tick: Tick, public val dragon: 
 @ExperimentalGameApi
 public class MovementEvent internal constructor(tick: Tick, public val bossId: BossId, public val movement: Movement) : BossEvent(tick)
 
-public class EggRespawningEvent internal constructor(tick: Tick, public val eggSpawnTick: Known<Tick>) : BossEvent(tick)
+public class EggRespawningEvent internal constructor(tick: Tick, public val eggSpawnTick: Tick?) : BossEvent(tick)
 
 public class EggSpawnedEvent internal constructor(tick: Tick) : BossEvent(tick)
 
