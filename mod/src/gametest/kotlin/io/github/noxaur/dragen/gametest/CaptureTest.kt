@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.gametest
 import io.github.noxaur.dragen.core.capture.JournalRecord
 import io.github.noxaur.dragen.core.capture.RawRecord
 import io.github.noxaur.dragen.core.capture.eventTypes
+import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.feature.hud.performancestats.PerformanceStats
 import io.github.noxaur.dragen.debug.DragenDebug
 import io.github.noxaur.dragen.edge.DragenClient
@@ -92,6 +93,10 @@ class CaptureTest : FabricClientGameTest {
         "feed.tick" to "{}",
         "feed.forget" to "\"area\"",
         "feed.world" to "{}",
+        "feed.container" to "\"title\"",
+        "feed.hit" to "minecraft:husk",
+        "feed.kill" to "☠ Test Horror I 2M/3M❤",
+        "feed.slayerboss" to "☠ Test Horror I 3M/3M❤",
     )
 
     override fun runTest(context: ClientGameTestContext) {
@@ -154,7 +159,11 @@ class CaptureTest : FabricClientGameTest {
                 """execute as @e[type=zombie] run data modify entity @s CustomName set value "☠ Test Horror I 2M/3M❤"""",
             ).forEach(world.server::runCommand)
             context.waitTicks(5)
-            world.server.runCommand("kill @e[type=zombie]")
+            // @keep The server sends the Combat XP bar right behind the death of a mob the player killed.
+            world.server.runOnServer<Nothing> { server ->
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=zombie]")
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(), """title @a actionbar "+5 Combat (1%)"""")
+            }
             world.server.runCommand("execute at @a run setblock ~4 ~ ~ air destroy")
             // @keep Another player's crack reaches everyone but the breaker, so an id no player has stands in for one.
             world.server.runOnServer<Nothing> { server ->
@@ -212,6 +221,7 @@ class CaptureTest : FabricClientGameTest {
         check(expected.all { (at, by) -> broken.any { at in it && "\"by\":\"$by\"" in it } }) {
             "The block the player dug should break by PLAYER, the one beside the block they right-clicked WITH_PLAYER, and the other OTHER: $broken"
         }
+        check(Killed.serializer().descriptor.serialName !in byType) { "A kill the mod read from a death and the Combat XP bar was captured: ${byType["killed"]}" }
         check(byType["death"].orEmpty().none { "Leaver" in it }) { "The mob that left was recorded as dead: ${byType["death"]}" }
         check(byType["unload"].orEmpty().none { "Leaver" in it && "KILLED" in it }) { "The mob that left was recorded as killed: ${byType["unload"]}" }
     }
