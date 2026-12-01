@@ -13,6 +13,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# @keep mise run installs every missing tool in mise.toml, so jobs that need no ast-grep downloaded it, and corrupt downloads failed its checksum. Each job installs its tools through mise-action instead.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 jobs:
   # @keep The same game boot measured 25 seconds faster on ARM than on ubuntu-latest.
   mod:
