@@ -57,6 +57,7 @@ import io.github.noxaur.dragen.debug.capture.handTo
 import io.github.noxaur.dragen.debug.capture.expandJournal
 import io.github.noxaur.dragen.core.capture.readJournal
 import io.github.noxaur.dragen.core.capture.Observation
+import io.github.noxaur.dragen.core.capture.Journal
 import java.util.Locale
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
@@ -100,16 +101,22 @@ class FeatureReplayTest {
             val byTick = events.groupBy { it.tick ?: Int.MIN_VALUE }
             val window = events.firstOrNull { it.tick == null || it.tick > JOINED }?.time ?: Long.MIN_VALUE
             var time = minOf(events.firstOrNull()?.time ?: Long.MAX_VALUE, fed.values.first().first().time)
-            for (tick in (byTick.keys + fed.keys).toSortedSet()) {
-                for (captured in byTick[tick].orEmpty()) {
-                    posted(captured.time, captured.event, game.post(captured.time, captured.event))
-                    time = captured.time
-                }
-                for (record in fed[tick].orEmpty()) {
+            fun hand(records: List<Fed>) {
+                for (record in records) {
                     time = maxOf(time, record.time)
                     game.wall = time
                     record.observation.handTo(game.feeds)
                 }
+            }
+            for (tick in (byTick.keys + fed.keys).toSortedSet()) {
+                // @keep The game hands the API a chat line before any feature hears it, and posting an event hands it the container, hit, kill or slayer boss before the features too, so those records are not handed again
+                val (chat, rest) = fed[tick].orEmpty().partition { it.observation is Observation.Chat }
+                hand(chat)
+                for (captured in byTick[tick].orEmpty()) {
+                    posted(captured.time, captured.event, game.post(captured.time, captured.event))
+                    time = captured.time
+                }
+                hand(rest.filter { it.observation !is Observation.Container && it.observation !is Observation.Hit && it.observation !is Observation.Kill && it.observation !is Observation.SlayerBoss })
                 game.tick(time)
                 // @keep A journal starts at the last change of world before the window, and what a feature said or showed before the window is not the fixture's
                 if (time < window && byTick[tick] == null) game.messages.clear() else ticked(time)
@@ -468,6 +475,35 @@ class FeatureReplayTest {
             ticked = { ticks += it },
         )
         assertEquals(listOf(1794683683200, 1794683683201), ticks)
+    }
+
+    @Test
+    fun `play hands the API what the game does, in the order it does, before the features hear it`() {
+        val game = fresh(ciTree().features.first().id).game
+        fun first(fixture: String, found: (GameEvent) -> Boolean) = readCapture(root.resolve(fixture)).first { found(it.event) }
+        val slain = first("slayer-tracker/quests.jsonl") { (it as? SystemMessage)?.text?.plain == "☠ NICE! SLAYER BOSS SLAIN!" }
+        val afk = first("quieter-afk/open-and-leave.jsonl") { (it as? ContainerOpened)?.title?.plain?.startsWith("AFK Rewards") == true }
+        val kill = readCapture(root.resolve("zealot-tracker/kills.jsonl")).dropWhile { it.event !is EntityDied }.take(2)
+        val boss = first("boss-tracer/slayer-boss.jsonl") { (it as? EntitySeen)?.name?.plain?.startsWith("☠ Revenant Horror") == true }
+        val events = (listOf(slain, afk, Captured(slain.time, Hit("minecraft:ender_dragon"))) + kill + boss).map { it.copy(time = slain.time, tick = 7) }
+        // @keep The journal the game wrote for that tick, read from the five events above
+        val journal = listOf(
+            Observation.Chat((slain.event as SystemMessage).text.plain),
+            Observation.Container((afk.event as ContainerOpened).title?.plain),
+            Observation.Hit("minecraft:ender_dragon"),
+            Observation.Kill((kill.first().event as EntityDied).name.plain),
+            Observation.SlayerBoss((boss.event as EntitySeen).name.plain),
+        )
+        val handed = ArrayList<String>()
+        game.feeds.journal = Journal { _, record -> if (record is Observation) handed += record.javaClass.simpleName }
+        play(game, events, posted = { _, event, _ -> handed += "(posted) ${event.javaClass.simpleName}" }, fed = sortedMapOf(7 to journal.map { Fed(slain.time, it) }))
+        assertEquals(
+            listOf(
+                "Chat", "(posted) SystemMessage", "Container", "(posted) ContainerOpened", "Hit", "(posted) Hit",
+                "(posted) EntityDied", "Kill", "(posted) ActionBar", "SlayerBoss", "(posted) EntitySeen",
+            ),
+            handed,
+        )
     }
 
     @Test
