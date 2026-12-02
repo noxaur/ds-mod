@@ -83,7 +83,7 @@ Requires Minecraft 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.
 - **Protector Spawn Beam** – Shows a beam where the next Protector spawns.
 - **Boss Fight Tracker** – Shows your rank, damage and loot after each boss fight.
 - **Eye Guard** – Stops a double click from taking back your Summoning Eye.
-- **Immersive Voices** – Lets each dragon speak in its own voice when it hovers.
+- **Immersive Voices** – Lets each dragon speak its attack's line in its own voice, echoing off the world around it.
 
 </details>
 <details>

@@ -366,8 +366,8 @@ class Feature(
         messages += Alert(this.title, title, detail)
     }
 
-    fun voice(speaker: String, at: Vec3) {
-        messages += Voice(id, speaker, at)
+    fun voice(speaker: String, line: String, at: Vec3) {
+        messages += Voice(id, speaker, line, at)
     }
 
     var placement: Choice<HudDock>? = null

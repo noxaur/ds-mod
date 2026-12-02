@@ -11,4 +11,4 @@ data class Notice(override val feature: String, val detail: Text) : Message
 
 data class Alert(override val feature: String, val title: Text, val detail: Text) : Message
 
-data class Voice(override val feature: String, val speaker: String, val at: Vec3) : Message
+data class Voice(override val feature: String, val speaker: String, val line: String, val at: Vec3) : Message

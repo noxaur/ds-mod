@@ -1,384 +1,439 @@
 {
-  "voice.protector": {
+  "voice.protector.thunder": {
     "subtitle": "subtitles.dragen.voice.protector",
     "sounds": [
       {
-        "name": "dragen:voice/protector/1_a",
+        "name": "dragen:voice/protector/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/protector/1_b",
+        "name": "dragen:voice/protector/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/protector/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/protector/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/protector/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/protector/3_b",
+        "name": "dragen:voice/protector/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.old": {
+  "voice.protector.fireball": {
+    "subtitle": "subtitles.dragen.voice.protector",
+    "sounds": [
+      {
+        "name": "dragen:voice/protector/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/protector/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/protector/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.old.thunder": {
     "subtitle": "subtitles.dragen.voice.old",
     "sounds": [
       {
-        "name": "dragen:voice/old/1_a",
+        "name": "dragen:voice/old/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/old/1_b",
+        "name": "dragen:voice/old/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/old/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/old/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/old/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/old/3_b",
+        "name": "dragen:voice/old/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.unstable": {
+  "voice.old.fireball": {
+    "subtitle": "subtitles.dragen.voice.old",
+    "sounds": [
+      {
+        "name": "dragen:voice/old/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/old/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/old/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.unstable.thunder": {
     "subtitle": "subtitles.dragen.voice.unstable",
     "sounds": [
       {
-        "name": "dragen:voice/unstable/1_a",
+        "name": "dragen:voice/unstable/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/unstable/1_b",
+        "name": "dragen:voice/unstable/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/unstable/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/unstable/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/unstable/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/unstable/3_b",
+        "name": "dragen:voice/unstable/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.young": {
+  "voice.unstable.fireball": {
+    "subtitle": "subtitles.dragen.voice.unstable",
+    "sounds": [
+      {
+        "name": "dragen:voice/unstable/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/unstable/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/unstable/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.young.thunder": {
     "subtitle": "subtitles.dragen.voice.young",
     "sounds": [
       {
-        "name": "dragen:voice/young/1_a",
+        "name": "dragen:voice/young/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/young/1_b",
+        "name": "dragen:voice/young/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/young/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/young/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/young/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/young/3_b",
+        "name": "dragen:voice/young/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.strong": {
+  "voice.young.fireball": {
+    "subtitle": "subtitles.dragen.voice.young",
+    "sounds": [
+      {
+        "name": "dragen:voice/young/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/young/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/young/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.strong.thunder": {
     "subtitle": "subtitles.dragen.voice.strong",
     "sounds": [
       {
-        "name": "dragen:voice/strong/1_a",
+        "name": "dragen:voice/strong/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/strong/1_b",
+        "name": "dragen:voice/strong/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/strong/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/strong/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/strong/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/strong/3_b",
+        "name": "dragen:voice/strong/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.wise": {
+  "voice.strong.fireball": {
+    "subtitle": "subtitles.dragen.voice.strong",
+    "sounds": [
+      {
+        "name": "dragen:voice/strong/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/strong/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/strong/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.wise.thunder": {
     "subtitle": "subtitles.dragen.voice.wise",
     "sounds": [
       {
-        "name": "dragen:voice/wise/1_a",
+        "name": "dragen:voice/wise/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/wise/1_b",
+        "name": "dragen:voice/wise/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/wise/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/wise/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/wise/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/wise/3_b",
+        "name": "dragen:voice/wise/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.superior": {
+  "voice.wise.fireball": {
+    "subtitle": "subtitles.dragen.voice.wise",
+    "sounds": [
+      {
+        "name": "dragen:voice/wise/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/wise/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/wise/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.superior.thunder": {
     "subtitle": "subtitles.dragen.voice.superior",
     "sounds": [
       {
-        "name": "dragen:voice/superior/1_a",
+        "name": "dragen:voice/superior/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/superior/1_b",
+        "name": "dragen:voice/superior/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/superior/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/superior/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/superior/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/superior/3_b",
+        "name": "dragen:voice/superior/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.golden": {
+  "voice.superior.fireball": {
+    "subtitle": "subtitles.dragen.voice.superior",
+    "sounds": [
+      {
+        "name": "dragen:voice/superior/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/superior/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/superior/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.golden.thunder": {
     "subtitle": "subtitles.dragen.voice.golden",
     "sounds": [
       {
-        "name": "dragen:voice/golden/1_a",
+        "name": "dragen:voice/golden/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/golden/1_b",
+        "name": "dragen:voice/golden/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/golden/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/golden/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/golden/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/golden/3_b",
+        "name": "dragen:voice/golden/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.arcane": {
+  "voice.golden.fireball": {
+    "subtitle": "subtitles.dragen.voice.golden",
+    "sounds": [
+      {
+        "name": "dragen:voice/golden/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/golden/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/golden/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.arcane.thunder": {
     "subtitle": "subtitles.dragen.voice.arcane",
     "sounds": [
       {
-        "name": "dragen:voice/arcane/1_a",
+        "name": "dragen:voice/arcane/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/arcane/1_b",
+        "name": "dragen:voice/arcane/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/arcane/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/arcane/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/arcane/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/arcane/3_b",
+        "name": "dragen:voice/arcane/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.chaotic": {
+  "voice.arcane.fireball": {
+    "subtitle": "subtitles.dragen.voice.arcane",
+    "sounds": [
+      {
+        "name": "dragen:voice/arcane/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/arcane/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/arcane/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.chaotic.thunder": {
     "subtitle": "subtitles.dragen.voice.chaotic",
     "sounds": [
       {
-        "name": "dragen:voice/chaotic/1_a",
+        "name": "dragen:voice/chaotic/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/chaotic/1_b",
+        "name": "dragen:voice/chaotic/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/chaotic/2_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/chaotic/2_b",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/chaotic/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/chaotic/3_b",
+        "name": "dragen:voice/chaotic/thunder_3",
         "stream": true,
         "attenuation_distance": 96
       }
     ]
   },
-  "voice.berserk": {
+  "voice.chaotic.fireball": {
+    "subtitle": "subtitles.dragen.voice.chaotic",
+    "sounds": [
+      {
+        "name": "dragen:voice/chaotic/fireball_1",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/chaotic/fireball_2",
+        "stream": true,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "dragen:voice/chaotic/fireball_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.berserk.thunder": {
     "subtitle": "subtitles.dragen.voice.berserk",
     "sounds": [
       {
-        "name": "dragen:voice/berserk/1_a",
+        "name": "dragen:voice/berserk/thunder_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/berserk/1_b",
+        "name": "dragen:voice/berserk/thunder_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/berserk/2_a",
+        "name": "dragen:voice/berserk/thunder_3",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "voice.berserk.fireball": {
+    "subtitle": "subtitles.dragen.voice.berserk",
+    "sounds": [
+      {
+        "name": "dragen:voice/berserk/fireball_1",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/berserk/2_b",
+        "name": "dragen:voice/berserk/fireball_2",
         "stream": true,
         "attenuation_distance": 96
       },
       {
-        "name": "dragen:voice/berserk/3_a",
-        "stream": true,
-        "attenuation_distance": 96
-      },
-      {
-        "name": "dragen:voice/berserk/3_b",
+        "name": "dragen:voice/berserk/fireball_3",
         "stream": true,
         "attenuation_distance": 96
       }

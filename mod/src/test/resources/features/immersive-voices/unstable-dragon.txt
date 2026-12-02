@@ -1,5 +1,5 @@
 +   0.0s > (tab list) Area: The End; Lobby: #2; Dragon: Spawned; Protector: Rising (Tier 3/5, 86); Purse: 3,441,407,877 | Bits: 22,000
 +   1.6s > [BOSS] Unstable Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
 +   1.6s > Player22: hello
-             (voice) immersive-voices | unstable
+             (voice) immersive-voices | unstable fireball
 +   2.0s > (tab list) Protector: Rising (Tier 3/5, 84)

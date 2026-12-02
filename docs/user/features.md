@@ -93,9 +93,9 @@ Ignores a second click on the altar frame you just put an eye in.
 
 ### Immersive Voices
 
-Each dragon speaks a line in its own voice when it stops to hover, from where it hovers.
+Each dragon speaks its attack's line in its own voice when it casts Lightning or Fireball, from where it is. The line echoes off the ground and walls around it, sounds muffled through walls, and loses its treble with distance.
 
-<sub>Off by default. Set how loud they are with Hostile Creatures in Minecraft's sound settings.</sub>
+<sub>Off by default. Set how loud they are with Friendly Creatures in Minecraft's sound settings, the slider of the dragon's flaps.</sub>
 
 ### Protector Status
 

@@ -263,7 +263,7 @@ class FeatureReplayTest {
                 when (message) {
                     is Notice -> appendLine("             (chat) ${message.feature} | ${message.detail.plain}")
                     is Alert -> appendLine("             (title) ${message.title.plain}, (chat) ${message.feature} | ${message.detail.plain}")
-                    is Voice -> appendLine("             (voice) ${message.feature} | ${message.speaker}")
+                    is Voice -> appendLine("             (voice) ${message.feature} | ${message.speaker} ${message.line}")
                 }
             }
             game.messages.clear()
