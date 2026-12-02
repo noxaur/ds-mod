@@ -27,6 +27,30 @@ class AreaTest {
     }
 
     @Test
+    fun `the sidebar tells The End while the tab list is empty`() {
+        assertEquals(listOf(Area.END), areas(emptyList(), listOf("Purse: 3,606,571,907", "⏣ Dragon's Den")))
+    }
+
+    @Test
+    fun `the sidebar wins over a tab list that names another area`() {
+        assertEquals(listOf(Area.END), areas(listOf("Area: Village"), listOf("⏣ Dragon's Den")))
+    }
+
+    @Test
+    fun `the tab list tells the area while the sidebar names no place`() {
+        assertEquals(listOf(Area.END), areas(listOf("Area: The End"), emptyList()))
+    }
+
+    @Test
+    fun `a place takes the name of its world`() {
+        fun named(tab: List<String>, sidebar: List<String>) =
+            Area.named(TabState().also { it.update(lines(*tab.toTypedArray())) }, SidebarState().also { it.update(Sidebar(lines = lines(*sidebar.toTypedArray()))) })
+        assertEquals("The End", named(emptyList(), listOf("⏣ Void Sepulture")))
+        assertEquals("The Catacombs (F1)", named(listOf("Area: The End"), listOf(" ⏣ The Catacombs (F1)")))
+        assertEquals("The End", named(listOf("Area: The End"), emptyList()))
+    }
+
+    @Test
     fun `the Void Sepulture is a part of The End`() {
         assertEquals(listOf(Area.END, Area.VOID_SEPULTURE), areas(listOf("Area: The End"), listOf("⏣ Void Sepulture")))
     }

@@ -20,7 +20,7 @@ Work that takes longer than a frame, such as a Heart of the Dragon plan, runs on
 
 ## What a feature says is delivered at the end of the tick
 
-A chat line or an alert a feature sends is held until the tick ends. Printed from inside the handler, it would land above the server line that caused it, because the handler runs before that line reaches the chat. Hiding a server line is the one thing a handler answers on the spot, because the chat asks before it shows the line.
+A chat line, an alert or a voice line a feature sends is held until the tick ends. Printed from inside the handler, a line would land above the server line that caused it, because the handler runs first. Hiding a server line is the one thing a handler answers on the spot, because the chat asks before it shows the line. A voice plays where its speaker stood, and one that starts while the speaker's last line plays is dropped.
 
 ## Shared state is folded once
 

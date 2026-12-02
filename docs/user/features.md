@@ -91,6 +91,12 @@ Ignores a second click on the altar frame you just put an eye in.
 
 <sub>Wait a second and click again to take the eye back.</sub>
 
+### Immersive Voices
+
+Each dragon speaks its attack's line in its own voice when it casts Lightning or Fireball, or flies off with `You will never catch me!`, from where it is. The line echoes off the ground and walls around it, sounds muffled through walls, and loses its treble with distance.
+
+<sub>Off by default. Set how loud they are with Friendly Creatures in Minecraft's sound settings, the slider of the dragon's flaps.</sub>
+
 ### Protector Status
 
 ```

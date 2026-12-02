@@ -5,6 +5,7 @@ import io.github.noxaur.dragen.api.Subscription
 import io.github.noxaur.dragen.api.activity.Activity
 import io.github.noxaur.dragen.api.dragon.DragonEvent
 import io.github.noxaur.dragen.api.GameSystem
+import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.core.config.Bind
 import io.github.noxaur.dragen.core.config.Canvas
 import io.github.noxaur.dragen.core.config.Choice
@@ -363,6 +364,10 @@ class Feature(
 
     fun alert(title: Text, detail: Text) {
         messages += Alert(this.title, title, detail)
+    }
+
+    fun voice(speaker: String, line: String, at: Vec3) {
+        messages += Voice(id, speaker, line, at)
     }
 
     var placement: Choice<HudDock>? = null

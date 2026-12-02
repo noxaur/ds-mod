@@ -4,7 +4,7 @@ The words below mean one thing each, in code, docs and conversation. Use them as
 
 - **Server**: dragsim.co, the Minecraft server Dragen is for. It is someone else's.
 - **Backend**: our own REST service in `backend/`. Never "the server".
-- **Area**: a place on the server that a feature can be locked to, told by the tab list's `Area` row or the sidebar's `⏣` place. `Area` in `core/game`.
+- **Area**: a place on the server that a feature can be locked to, told by the sidebar's `⏣` place, or by the tab list's `Area` row while the sidebar names none. `Area` in `core/game`.
 - **Activity**: what the player is doing right now, one at a time: AFK, Dragon, Zealots, Slayer or Mining. It is told by what the player does, not where they stand. Its **details** say which one, such as which slayer or which dragon. Never "mode" or "misc info".
 - **Feature**: one class in its own folder of `core/feature/<section>/`, under its group's folder when it has one, that holds a `Feature` part, declares its own settings on it, and is placed once by the group or section file above it, with one switch in the settings. It reads events and returns readouts.
 - **Event**: a `GameEvent` the edge posts to `Game`, such as a chat line, a tab list or a slot. Features see events and nothing else from the server.
