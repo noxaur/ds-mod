@@ -16,9 +16,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import kotlin.io.path.useLines
 
-class DragonRig {
+/** @keep A rig can feed the system of a `Game`, so a feature's listeners are tested through the mod's own wiring. */
+class DragonRig(system: GameSystem? = null) {
     private var wall = 0L
-    val system = GameSystem { wall }
+    val system: GameSystem = system ?: GameSystem { wall }
     val api: DragonBoss get() = system.api.boss.dragon
     val feed: DragonFeed get() = system.dragon
 

@@ -62,6 +62,14 @@ Ability Cooldowns keeps no list of abilities. The server names each use, and the
 
 dragsim.co names no slayer boss's owner, so the mod tells the player's own by time: the server tells only the owner that a boss is spawning, and the mod treats the first boss to come into view within five seconds as theirs, which another player's boss in that window can fool. Both boss features share that one claim, so they can't disagree.
 
+## A feature listens to the API only while it is on
+
+A feature hands the mod a listener, and the mod subscribes it when the feature's switch turns on and closes it when the switch turns off, because the API scans the world while anything listens. Subscribing in the feature's constructor was rejected, because the mod hands each feature its API after building it, and a listener that never closes keeps the scan running for a player who turned the feature off. The area lock does not reach these events, so a listener hears only what its own part of the API reports, such as a dragon, which is only ever in the End.
+
+## A voice is a message, and the game picks the line
+
+A voice line is delivered with the chat lines and alerts at the end of the tick, and the edge plays it where the speaker stood. Each speaker's lines are one sound in the jar's sound list, so Minecraft picks a line at random, and the volume follows Hostile Creatures in the sound settings. A setting for the volume was rejected, because Minecraft already has one, and the user asked for one switch. A speaker never talks over itself: a line that starts while its last one plays is dropped.
+
 ## Entities reach a feature through one tracker
 
 The mod walks the client's entities once a tick, and each feature declares the types and names it reads. A walk per feature was rejected: each paid for its own walk and carried its own event, redaction and fixture cutting. The walk converts nothing an enabled feature does not match, so with no reader on it costs nothing. Positions stay out of the logic, because an event per move would run every handler for nothing.

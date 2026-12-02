@@ -91,6 +91,12 @@ Ignores a second click on the altar frame you just put an eye in.
 
 <sub>Wait a second and click again to take the eye back.</sub>
 
+### Immersive Voices
+
+Each dragon speaks a line in its own voice when it stops to hover, from where it hovers.
+
+<sub>Off by default. Set how loud they are with Hostile Creatures in Minecraft's sound settings.</sub>
+
 ### Protector Status
 
 ```

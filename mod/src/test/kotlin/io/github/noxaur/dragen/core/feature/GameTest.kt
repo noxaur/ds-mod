@@ -344,7 +344,7 @@ class GameTest : Harness() {
     fun `a feature on by default tells the player once where its switch is`() {
         say(0, "This ability is on cooldown for 4.35s")
         say(1, "This ability is on cooldown for 4.30s")
-        assertEquals(listOf("Hid a message from the server. Turn off Hide Cooldown Messages under Combat in /dragen to see them."), game.messages.map { it.detail.plain })
+        assertEquals(listOf("Hid a message from the server. Turn off Hide Cooldown Messages under Combat in /dragen to see them."), game.messages.map { (it as Notice).detail.plain })
         assertEquals(setOf("hide-cooldown-messages"), game.hidden.value.told)
     }
 

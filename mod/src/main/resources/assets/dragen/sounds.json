@@ -1,0 +1,321 @@
+{
+  "voice.protector": {
+    "subtitle": "subtitles.dragen.voice.protector",
+    "sounds": [
+      {
+        "name": "dragen:voice/protector/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/protector/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/protector/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/protector/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/protector/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/protector/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.old": {
+    "subtitle": "subtitles.dragen.voice.old",
+    "sounds": [
+      {
+        "name": "dragen:voice/old/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/old/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/old/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/old/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/old/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/old/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.unstable": {
+    "subtitle": "subtitles.dragen.voice.unstable",
+    "sounds": [
+      {
+        "name": "dragen:voice/unstable/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/unstable/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/unstable/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/unstable/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/unstable/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/unstable/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.young": {
+    "subtitle": "subtitles.dragen.voice.young",
+    "sounds": [
+      {
+        "name": "dragen:voice/young/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/young/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/young/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/young/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/young/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/young/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.strong": {
+    "subtitle": "subtitles.dragen.voice.strong",
+    "sounds": [
+      {
+        "name": "dragen:voice/strong/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/strong/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/strong/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/strong/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/strong/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/strong/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wise": {
+    "subtitle": "subtitles.dragen.voice.wise",
+    "sounds": [
+      {
+        "name": "dragen:voice/wise/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/wise/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/wise/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/wise/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/wise/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/wise/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.superior": {
+    "subtitle": "subtitles.dragen.voice.superior",
+    "sounds": [
+      {
+        "name": "dragen:voice/superior/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/superior/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/superior/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/superior/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/superior/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/superior/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.golden": {
+    "subtitle": "subtitles.dragen.voice.golden",
+    "sounds": [
+      {
+        "name": "dragen:voice/golden/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/golden/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/golden/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/golden/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/golden/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/golden/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.arcane": {
+    "subtitle": "subtitles.dragen.voice.arcane",
+    "sounds": [
+      {
+        "name": "dragen:voice/arcane/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/arcane/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/arcane/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/arcane/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/arcane/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/arcane/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chaotic": {
+    "subtitle": "subtitles.dragen.voice.chaotic",
+    "sounds": [
+      {
+        "name": "dragen:voice/chaotic/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/chaotic/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/chaotic/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/chaotic/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/chaotic/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/chaotic/3_b",
+        "stream": true
+      }
+    ]
+  },
+  "voice.berserk": {
+    "subtitle": "subtitles.dragen.voice.berserk",
+    "sounds": [
+      {
+        "name": "dragen:voice/berserk/1_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/berserk/1_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/berserk/2_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/berserk/2_b",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/berserk/3_a",
+        "stream": true
+      },
+      {
+        "name": "dragen:voice/berserk/3_b",
+        "stream": true
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.core.feature.menus.helpers.storageoverview
 
 import io.github.noxaur.dragen.core.game.ContainerOpened
+import io.github.noxaur.dragen.core.feature.Notice
 import io.github.noxaur.dragen.core.game.Item
 import io.github.noxaur.dragen.core.game.LeftServer
 import io.github.noxaur.dragen.core.game.SlotChanged
@@ -84,7 +85,7 @@ class StorageOverviewTest : Harness() {
         assertEquals(emptyList(), game.messages, "no page is known, so no icon shows a preview")
         post(open("Storage Page (1/1)", 90), SlotChanged(9, item("Dragon Scale")), open(StoragePages.ROOT, 90))
         assertEquals(1, game.messages.size)
-        assertTrue("hold Shift" in game.messages.single().detail.plain)
+        assertTrue("hold Shift" in (game.messages.single() as Notice).detail.plain)
         game.messages.clear()
         post(open(StoragePages.ROOT, 90))
         assertEquals(emptyList(), game.messages)

@@ -2,6 +2,7 @@ package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
 import io.github.noxaur.dragen.api.GameSystem
+import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.core.config.Bind
 import io.github.noxaur.dragen.core.config.Canvas
 import io.github.noxaur.dragen.core.config.Choice
@@ -137,6 +138,21 @@ class Feature(
 
     var api: GameApi = GameSystem().api
         internal set
+
+    private var listener: ((GameApi) -> AutoCloseable)? = null
+    private var listening: AutoCloseable? = null
+
+    /** @keep The API scans the world while anything listens, so the mod subscribes a feature's listener only while its switch is on. */
+    fun listen(start: (GameApi) -> AutoCloseable) {
+        check(listener == null) { "$id already listens to the API" }
+        listener = start
+    }
+
+    internal fun listening(on: Boolean) {
+        val start = listener ?: return
+        if (on && listening == null) listening = start(api)
+        if (!on) listening = listening?.let { it.close(); null }
+    }
 
     internal var worker: (work: () -> Unit) -> Unit = { it() }
     internal var handBack: (done: () -> Unit) -> Unit = { it() }
@@ -308,6 +324,10 @@ class Feature(
 
     fun alert(title: Text, detail: Text) {
         messages += Alert(this.title, title, detail)
+    }
+
+    fun voice(speaker: String, at: Vec3) {
+        messages += Voice(id, speaker, at)
     }
 
     var placement: Choice<HudDock>? = null

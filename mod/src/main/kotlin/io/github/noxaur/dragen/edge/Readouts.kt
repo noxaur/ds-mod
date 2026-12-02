@@ -6,6 +6,7 @@ import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.Alert
 import io.github.noxaur.dragen.core.feature.Game
 import io.github.noxaur.dragen.core.feature.Notice
+import io.github.noxaur.dragen.core.feature.Voice
 import io.github.noxaur.dragen.core.feature.hud.layout.hudbackground.HudBackground
 import io.github.noxaur.dragen.core.hud.HudBlock
 import io.github.noxaur.dragen.core.hud.HudBox
@@ -59,6 +60,7 @@ class Readouts(private val game: Game, private val settings: DragenConfig.Hud, p
             when (message) {
                 is Notice -> Chat.notice(message.feature, message.detail)
                 is Alert -> Alerts.title(message.title, Chat.noticeText(message.feature, message.detail))
+                is Voice -> Voices.play(message)
             }
         }
         game.messages.clear()

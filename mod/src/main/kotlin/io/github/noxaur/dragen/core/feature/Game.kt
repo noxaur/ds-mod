@@ -250,6 +250,7 @@ class Game(
             val on = (active || feature === dragSimOnly) && feature.enabled
             if (readout.on == on) continue
             readout.on = on
+            feature.listening(on)
             val missed = if (on) listOfNotNull(LeftServer.takeIf { readout.missedLeave }, lastTab, lastSidebar) else listOf(WorldChanged)
             readout.missedLeave = false
             for (event in missed) {

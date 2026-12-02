@@ -1,3 +1,14 @@
 {
-  "key.dragen.next_step": "Next Recording Step"
+  "key.dragen.next_step": "Next Recording Step",
+  "subtitles.dragen.voice.protector": "Protector Dragon speaks",
+  "subtitles.dragen.voice.old": "Old Dragon speaks",
+  "subtitles.dragen.voice.unstable": "Unstable Dragon speaks",
+  "subtitles.dragen.voice.young": "Young Dragon speaks",
+  "subtitles.dragen.voice.strong": "Strong Dragon speaks",
+  "subtitles.dragen.voice.wise": "Wise Dragon speaks",
+  "subtitles.dragen.voice.superior": "Superior Dragon speaks",
+  "subtitles.dragen.voice.golden": "Golden Dragon speaks",
+  "subtitles.dragen.voice.arcane": "Arcane Dragon speaks",
+  "subtitles.dragen.voice.chaotic": "Chaotic Dragon speaks",
+  "subtitles.dragen.voice.berserk": "Berserk Dragon speaks"
 }
