@@ -2,7 +2,7 @@
 java = "temurin-25"
 node = "24"
 pnpm = "10.34.9"
-ast-grep = "0.51.1"
+ast-grep = "0.51.3"
 
 [hooks]
 postinstall = "git config core.hooksPath .githooks"
@@ -57,9 +57,12 @@ run = ["pnpm install --frozen-lockfile", "pnpm check"]
 [tasks."check:docs"]
 run = "node scripts/docs.ts"
 
+[tasks."check:catalog"]
+run = "node scripts/catalog.ts"
+
 [tasks."check:comments"]
 run = ['node --test "scripts/*.test.ts"', "node scripts/comments.ts"]
 
 [tasks.check]
 description = "Runs every project's checks"
-depends = ["check:mod", "check:backend", "check:web", "check:docs", "check:comments"]
+depends = ["check:mod", "check:backend", "check:web", "check:docs", "check:comments", "check:catalog"]

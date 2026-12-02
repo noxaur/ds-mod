@@ -20,7 +20,7 @@ An edge part gets the game, its features and the config from the one place that 
 
 ## The debug build runs everywhere
 
-The debug build lifts the dragsim.co gate, because the game tests and a local run play in singleplayer. Making each test turn the setting off first was rejected, because it is one more thing to forget. For the same reason the gate starts open in the logic, so a unit test or a replay never meets it.
+The debug build lifts the dragsim.co gate, because the game tests and a local run play in singleplayer. Making each test turn the setting off first was rejected, because it is one more thing to forget. For the same reason the gate starts open in the logic, so a unit test or a replay never meets it. What goes to the review queue as dragsim.co's still needs dragsim.co itself, as [contributions](contributions.md#only-dragsimco-feeds-the-review-queue) says.
 
 ## Every on/off setting is a feature
 

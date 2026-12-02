@@ -1,0 +1,7 @@
+{
+  "Enderman": { "drops": ["RNGESUS"] },
+  "Golden Eye": { "id": "golden_eye", "rarity": "LEGENDARY", "type": "NONE", "drops": ["EPIC"] },
+  "Golden Ghoul Talisman": { "drops": ["EPIC"] },
+  "Summoning Eye": { "id": "summoning_eye", "rarity": "EPIC", "type": "NONE", "drops": ["RARE"] },
+  "Zombie Talisman": { "id": "zombie_talisman", "rarity": "UNCOMMON", "type": "ACCESSORY", "drops": ["RARE"] }
+}

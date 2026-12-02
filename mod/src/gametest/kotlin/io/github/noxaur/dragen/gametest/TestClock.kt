@@ -9,7 +9,7 @@ import net.fabricmc.loader.api.entrypoint.EntrypointContainer
 /** @keep Fabric names the running test in a field and runs the client only between the test's steps, so a tick that sees a new
  * name ends the last test. */
 object TestClock : ClientModInitializer {
-    private const val CAP_SECONDS = 20.0
+    const val CAP_SECONDS = 20.0
 
     private val LONG_BY_DESIGN = setOf("PerfTest")
 

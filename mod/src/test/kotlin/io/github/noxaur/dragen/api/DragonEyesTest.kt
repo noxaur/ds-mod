@@ -1,22 +1,25 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.EyeEvent
-import io.github.noxaur.dragen.api.boss.dragon.EyeKind
+import io.github.noxaur.dragen.api.dragon.EyePlaced
+import io.github.noxaur.dragen.api.dragon.EyeRemoved
+import io.github.noxaur.dragen.api.dragon.Summoned
+import io.github.noxaur.dragen.api.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.EyeKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 class DragonEyesTest {
     private val rig = DragonRig()
-    private val placed = ArrayList<EyeEvent>()
-    private val removed = ArrayList<EyeEvent>()
-    private val fight = rig.api.watch()
+    private val placed = ArrayList<EyePlaced>()
+    private val removed = ArrayList<EyeRemoved>()
+    private val hold = rig.system.holdDragon()
+    private val fight = rig.api
     private var gameTime = 0L
 
     init {
-        rig.api.events.onEyePlaced { placed += it }
-        rig.api.events.onEyeRemoved { removed += it }
+        rig.api.on<EyePlaced> { placed += it }
+        rig.api.on<EyeRemoved> { removed += it }
         rig.feed.self(SELF)
         RING.forEach { (x, z) -> frame(x, z, eye = false) }
         repeat(TOWER) { rig.feed.block(CENTER, Y + it, CENTER, "minecraft:glass") }
@@ -33,7 +36,7 @@ class DragonEyesTest {
 
     private fun tick() = rig.tick(++gameTime)
 
-    private fun summoning() = assertIs<DragonPhase.Summoning>(fight.phase.orNull())
+    private fun summoning() = assertIs<DragonPhase.Summoning>(fight.phase)
 
     @Test
     fun `an eye the player places names them by their own name and as themselves`() {
@@ -41,8 +44,8 @@ class DragonEyesTest {
         chat("You", 1)
         tick()
         val eye = placed.single().eye
-        assertEquals(SELF to true, eye.placer.orNull()?.let { it.name to it.self })
-        assertEquals(EyeKind.SummoningEye, eye.kind.orNull())
+        assertEquals(SELF to true, eye.placer?.let { it.name to it.self })
+        assertEquals(EyeKind.SummoningEye, eye.kind)
         assertEquals(listOf(eye.placer), summoning().eyes.map { it.placer }, "The phase lists the eye with its placer")
     }
 
@@ -51,11 +54,11 @@ class DragonEyesTest {
         chat(OTHER, 1, "Golden Eye")
         frame(RING[1].first, RING[1].second, eye = true)
         tick()
-        assertEquals(OTHER to false, placed.single().eye.placer.orNull()?.let { it.name to it.self })
-        assertEquals(EyeKind.GoldenEye, placed.single().eye.kind.orNull())
+        assertEquals(OTHER to false, placed.single().eye.placer?.let { it.name to it.self })
+        assertEquals(EyeKind.GoldenEye, placed.single().eye.kind)
         frame(RING[1].first, RING[1].second, eye = false)
         tick()
-        assertEquals(OTHER, removed.single().eye.placer.orNull()?.name, "Taking an eye back keeps who placed it")
+        assertEquals(OTHER, removed.single().eye.placer?.name, "Taking an eye back keeps who placed it")
         assertEquals(emptyList(), summoning().eyes)
     }
 
@@ -64,8 +67,8 @@ class DragonEyesTest {
         frame(RING[4].first, RING[4].second, eye = true)
         rig.feed.chat("§5» §dYou placed a §6Golden Eye§d! §7(§e1§7/§a8§7)")
         tick()
-        assertEquals(EyeKind.GoldenEye, placed.single().eye.kind.orNull())
-        assertEquals(SELF, placed.single().eye.placer.orNull()?.name)
+        assertEquals(EyeKind.GoldenEye, placed.single().eye.kind)
+        assertEquals(SELF, placed.single().eye.placer?.name)
     }
 
     @Test
@@ -73,7 +76,7 @@ class DragonEyesTest {
         frame(RING[5].first, RING[5].second, eye = true)
         chat(OTHER, 1, "Ender Eye")
         tick()
-        assertEquals("Ender Eye", placed.single().eye.kind.orNull()?.name)
+        assertEquals("Ender Eye", placed.single().eye.kind?.name)
     }
 
     @Test
@@ -83,14 +86,14 @@ class DragonEyesTest {
         chat("You", 1)
         chat(OTHER, 2)
         tick()
-        assertEquals(listOf<Known<Player>>(Known.Unknown, Known.Unknown), placed.map { it.eye.placer })
+        assertEquals(listOf<Player?>(null, null), placed.map { it.eye.placer })
         assertEquals(2, summoning().eyes.size)
     }
 
     @Test
     fun `taking back every eye from a part-filled altar is no summon, and each removal is told`() {
         val summoned = ArrayList<Any>()
-        rig.api.events.onSummoned { summoned += it }
+        rig.api.on<Summoned> { summoned += it }
         frame(RING[0].first, RING[0].second, eye = true)
         tick()
         frame(RING[1].first, RING[1].second, eye = true)
@@ -112,24 +115,24 @@ class DragonEyesTest {
         frame(RING[0].first, RING[0].second, eye = true)
         chat("You", 1, "Golden Eye")
         tick()
-        assertEquals(OTHER to EyeKind.SummoningEye, removed.single().eye.let { it.placer.orNull()?.name to it.kind.orNull() })
-        assertEquals(SELF to EyeKind.GoldenEye, summoning().eyes.single().let { it.placer.orNull()?.name to it.kind.orNull() })
+        assertEquals(OTHER to EyeKind.SummoningEye, removed.single().eye.let { it.placer?.name to it.kind })
+        assertEquals(SELF to EyeKind.GoldenEye, summoning().eyes.single().let { it.placer?.name to it.kind })
     }
 
     @Test
     fun `an eye taken while nothing watched is not told when the watch reopens`() {
         val quiet = DragonRig()
-        val gone = ArrayList<EyeEvent>()
-        val fight = quiet.api.watch()
+        val gone = ArrayList<EyeRemoved>()
+        val held = quiet.system.holdDragon()
         quiet.feed.wanted
         fun frames(taken: Boolean) = RING.forEachIndexed { i, (x, z) -> quiet.feed.block(x, Y, z, "minecraft:end_portal_frame[eye=${i == 0 && !taken}]") }
         frames(taken = false)
         quiet.tick(1)
-        fight.close()
+        held.close()
         quiet.feed.wanted
         quiet.tick(2)
-        quiet.api.watch()
-        quiet.api.events.onEyeRemoved { gone += it }
+        quiet.system.holdDragon()
+        quiet.api.on<EyeRemoved> { gone += it }
         quiet.feed.wanted
         frames(taken = true)
         quiet.tick(3)

@@ -10,21 +10,25 @@ A feature builds the parts it needs and holds them, and two features that share 
 
 A feature handles events and returns what it shows, and the mod rebuilds its readout after an event it could see and four times a second for clocks. The frame only draws what the last rebuild left, so feature code never runs inside a frame, and a feature that is off shows nothing without remembering to hide. It still runs on the client tick, on the thread that draws, so a slow handler delays the next frame, and the beta's perf caps hold every handler's tick together. Calling a UI layer from the feature was rejected, because the replay test could not read it without Minecraft.
 
+## A readout that reads the game's API is rebuilt every tick
+
+The mod notices which readouts read the game's API and rebuilds those every tick, because the state they show can change on any tick, while the others keep four times a second. A switch each feature set was rejected, because a forgotten one showed the eyes placed a quarter second late, and rebuilding every readout every tick would pay for features that read nothing that changes. A mark on something that moves follows its entity, so the frame draws it where it is.
+
 ## Work too slow for a tick runs on one background thread
 
 Work that takes longer than a frame, such as a Heart of the Dragon plan, runs on one thread of the mod's, and its result comes back at the start of the next tick, as an event would. Running it on the tick was rejected because it drops a frame, and splitting it over many ticks because it turns a plain function into states. In a test it runs in place, so a transcript is the same on every run.
 
 ## What a feature says is delivered at the end of the tick
 
-A chat line or an alert a feature sends is held until the tick ends. Printed from inside the handler, it would land above the server line that caused it, because the handler runs before that line reaches the chat. Hiding a server line is the one thing a handler answers on the spot, because the chat asks before it shows the line.
+A chat line, an alert or a voice line a feature sends is held until the tick ends. Printed from inside the handler, a line would land above the server line that caused it, because the handler runs first. Hiding a server line is the one thing a handler answers on the spot, because the chat asks before it shows the line. A voice plays where its speaker stood, and one that starts while the speaker's last line plays is dropped.
 
 ## Shared state is folded once
 
 The tab list, the sidebar and the open container are folded into shared state before any feature sees the event. Twenty features that each parsed the tab list would pay twenty times and drift apart. A container arrives as one event per changed slot, as the server sends it, because a whole inventory per change would make an hour's capture too large to keep.
 
-## The area lock lives in the mod, not the feature
+## The area and activity gates live in the mod, not the feature
 
-A feature names its area, and the mod gives it events and a readout only there. Each feature checking the area for itself was rejected: four features had three different checks, and one kept saving loot from other areas. Before the server names an area the player is in none, because a wrong count is saved for good, while a late readout costs only a quarter of a second.
+A feature names its area, its activity, both or neither, and the mod gives it events, listeners and a readout only while every gate it named holds. An area says where the player stands and an activity what they are doing, so a zealot tracker gates on grinding zealots, not on standing in The End. Each feature checking the area for itself was rejected: four features had three different checks, and one kept saving loot from other areas. Before the server names an area the player is in none, because a wrong count is saved for good, while a late readout costs only a quarter of a second.
 
 ## A waypoint shows only in the area it was made in
 
@@ -61,14 +65,6 @@ Ability Cooldowns keeps no list of abilities. The server names each use, and the
 ## A slayer boss is taken as the player's when it comes after their spawn line
 
 dragsim.co names no slayer boss's owner, so the mod tells the player's own by time: the server tells only the owner that a boss is spawning, and the mod treats the first boss to come into view within five seconds as theirs, which another player's boss in that window can fool. Both boss features share that one claim, so they can't disagree.
-
-## A feature listens to the API only while it is on
-
-A feature hands the mod a listener, and the mod subscribes it when the feature's switch turns on and closes it when the switch turns off, because the API scans the world while anything listens. Subscribing in the feature's constructor was rejected, because the mod hands each feature its API after building it, and a listener that never closes keeps the scan running for a player who turned the feature off. The area lock does not reach these events, so a listener hears only what its own part of the API reports, such as a dragon, which is only ever in the End.
-
-## A voice is a message, and the game picks the line
-
-A voice line is delivered with the chat lines and alerts at the end of the tick, and the edge plays it where the speaker stood. Each speaker's lines are one sound in the jar's sound list, so Minecraft picks a line at random, and the volume follows Hostile Creatures in the sound settings. A setting for the volume was rejected, because Minecraft already has one, and the user asked for one switch. A speaker never talks over itself: a line that starts while its last one plays is dropped.
 
 ## Entities reach a feature through one tracker
 

@@ -1,7 +1,9 @@
 package io.github.noxaur.dragen.gametest
 
+import io.github.noxaur.dragen.core.capture.JournalRecord
 import io.github.noxaur.dragen.core.capture.RawRecord
 import io.github.noxaur.dragen.core.capture.eventTypes
+import io.github.noxaur.dragen.core.game.Killed
 import io.github.noxaur.dragen.core.feature.hud.performancestats.PerformanceStats
 import io.github.noxaur.dragen.debug.DragenDebug
 import io.github.noxaur.dragen.edge.DragenClient
@@ -14,6 +16,7 @@ import net.minecraft.world.item.MapItem
 import org.lwjgl.glfw.GLFW
 import java.nio.file.Path
 import kotlin.io.path.readLines
+import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -75,10 +78,30 @@ class CaptureTest : FabricClientGameTest {
         "motion" to "\"entity\":\"self\"",
         "ping" to "millis",
         "fps" to "\"fps\"",
+        "feed.journal" to "\"format\":1",
+        "feed.watch" to "minecraft:end_portal_frame",
+        "feed.clock.time" to "gameTime",
+        "feed.clock.tick" to "gameTime",
+        "feed.clock.clear" to "{}",
+        "feed.block" to "minecraft:end_portal_frame[eye=true",
+        "feed.chat" to "RARE DROP!",
+        "feed.self" to "\"name\"",
+        "feed.tablist" to "\"rows\"",
+        "feed.sidebar" to "Purse: 531",
+        "feed.bossbars" to "Young Dragon",
+        "feed.entities" to "minecraft:small_fireball",
+        "feed.tick" to "{}",
+        "feed.forget" to "\"area\"",
+        "feed.world" to "{}",
+        "feed.container" to "\"title\"",
+        "feed.hit" to "minecraft:husk",
+        "feed.kill" to "☠ Test Horror I 2M/3M❤",
+        "feed.slayerboss" to "☠ Test Horror I 3M/3M❤",
     )
 
     override fun runTest(context: ClientGameTestContext) {
-        val unchecked = eventTypes + RawRecord.entries.map { it.type } - expected.map { it.first }.toSet() - RawRecord.STEP.type
+        val unchecked = eventTypes + RawRecord.entries.map { it.type } + JournalRecord.serializer().descriptor.getElementDescriptor(1).elementNames - expected.map { it.first }.toSet() - RawRecord.STEP.type -
+            JournalRecord.Repeat.serializer().descriptor.serialName
         check(unchecked.isEmpty()) { "No check for the capture types $unchecked. Make the server send each one here, and add what its line must hold to `expected`." }
         lateinit var file: Path
         context.worldBuilder().create().use { world ->
@@ -91,7 +114,7 @@ class CaptureTest : FabricClientGameTest {
             ).forEach(world.server::runCommand)
             context.waitTicks(40)
             context.runOnClient<Nothing> { DragenClient.feature<PerformanceStats>().feature.enabled = true }
-            file = context.computeOnClient<Path, Nothing> { DragenDebug.toggleCapture(it)!! }
+            file = context.computeOnClient<Path, Nothing> { DragenDebug.toggleCapture(it, wide = true)!! }
             context.enterTheEnd()
             listOf(
                 """scoreboard objectives add ds dummy "Dragon Sim"""",
@@ -116,6 +139,7 @@ class CaptureTest : FabricClientGameTest {
                 "execute at @a run setblock ~5 ~ ~ minecraft:end_stone",
                 "execute at @a run setblock ~-3 ~ ~1 minecraft:player_head",
                 """execute at @a run summon text_display ~ ~2 ~ {text:"Quiz Label"}""",
+                "execute at @a run summon small_fireball ~ ~4 ~3",
                 "execute at @a run summon silverfish ~-2 ~ ~ {NoAI:1b,Glowing:1b}",
                 """execute at @a run summon item_frame ~ ~ ~4 {Facing:3b,Item:{id:"minecraft:filled_map",count:1,components:{"minecraft:map_id":$mapId}}}""",
                 """execute at @a run summon armor_stand ~1 ~ ~ {CustomName:"[Lvl 100] Test Pet",Invisible:1b,NoGravity:1b,equipment:{head:{id:"minecraft:player_head"}}}""",
@@ -126,6 +150,8 @@ class CaptureTest : FabricClientGameTest {
                 "say Hello from the server",
             ).forEach(world.server::runCommand)
             world.eggSpawns()
+            world.addTabRow("!area", "Area: The End")
+            world.addTabRow("!eyes", "Eyes Placed: 0/8")
             context.waitTicks(20)
             listOf(
                 "kill @e[name=Victim]",
@@ -133,7 +159,11 @@ class CaptureTest : FabricClientGameTest {
                 """execute as @e[type=zombie] run data modify entity @s CustomName set value "☠ Test Horror I 2M/3M❤"""",
             ).forEach(world.server::runCommand)
             context.waitTicks(5)
-            world.server.runCommand("kill @e[type=zombie]")
+            // @keep The server sends the Combat XP bar right behind the death of a mob the player killed.
+            world.server.runOnServer<Nothing> { server ->
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=zombie]")
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(), """title @a actionbar "+5 Combat (1%)"""")
+            }
             world.server.runCommand("execute at @a run setblock ~4 ~ ~ air destroy")
             // @keep Another player's crack reaches everyone but the breaker, so an id no player has stands in for one.
             world.server.runOnServer<Nothing> { server ->
@@ -166,6 +196,8 @@ class CaptureTest : FabricClientGameTest {
             context.waitTicks(2)
             world.server.runOnServer<Nothing> { it.playerList.broadcastAll(ClientboundTabListPacket(Component.literal("Dragon Sim"), Component.literal("dragsim.co"))) }
             context.waitTicks(40)
+            world.server.runCommand("tp @a ~ ~ ~10000")
+            context.waitTicks(20)
             world.server.runCommand("execute in minecraft:the_nether run tp @a 0 100 0")
             context.waitTicks(20)
         }
@@ -189,6 +221,7 @@ class CaptureTest : FabricClientGameTest {
         check(expected.all { (at, by) -> broken.any { at in it && "\"by\":\"$by\"" in it } }) {
             "The block the player dug should break by PLAYER, the one beside the block they right-clicked WITH_PLAYER, and the other OTHER: $broken"
         }
+        check(Killed.serializer().descriptor.serialName !in byType) { "A kill the mod read from a death and the Combat XP bar was captured: ${byType["killed"]}" }
         check(byType["death"].orEmpty().none { "Leaver" in it }) { "The mob that left was recorded as dead: ${byType["death"]}" }
         check(byType["unload"].orEmpty().none { "Leaver" in it && "KILLED" in it }) { "The mob that left was recorded as killed: ${byType["unload"]}" }
     }

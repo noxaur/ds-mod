@@ -1,0 +1,1528 @@
++   0.0s > (tab list) Area: Village; Instance: main; Coins: 3,577,864,637
++   0.0s > (opened your inventory, 46 slots)
++   0.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   0.6s > You are now AFK! Keep this menu open for a random Dragon Loot Credit every 15 minutes.
++   0.6s > Closing the menu stops rewards. Claim earned credits with /compensation.
++   0.6s > (opened "AFK Rewards · 15:00", 90 slots)
++   0.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   1.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   1.6s > (opened "AFK Rewards · 14:59", 90 slots)
++   1.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   2.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   2.6s > [+] Player16
++   2.7s > (opened "AFK Rewards · 14:58", 90 slots)
++   2.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   3.4s > [DRAGON] Player17: hello
++   3.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   3.7s > (opened "AFK Rewards · 14:57", 90 slots)
++   3.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   4.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   4.6s > Player18: hello
++   4.7s > (opened "AFK Rewards · 14:56", 90 slots)
++   4.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   5.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   5.7s > (opened "AFK Rewards · 14:55", 90 slots)
++   5.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   6.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   6.7s > (opened "AFK Rewards · 14:54", 90 slots)
++   6.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   7.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   7.6s > (opened "AFK Rewards · 14:53", 90 slots)
++   7.9s > Player18: hello
++   7.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   8.1s > [-] Player16
++   8.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   8.7s > (opened "AFK Rewards · 14:52", 90 slots)
++   8.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   9.3s > [DRAGON] Player17: hello
++   9.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++   9.7s > (opened "AFK Rewards · 14:51", 90 slots)
++   9.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  10.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  10.7s > (opened "AFK Rewards · 14:50", 90 slots)
++  10.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  11.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  11.7s > (opened "AFK Rewards · 14:49", 90 slots)
++  11.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  11.9s > Player18: hello
++  12.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  12.7s > (opened "AFK Rewards · 14:48", 90 slots)
++  12.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  13.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  13.6s > (opened "AFK Rewards · 14:47", 90 slots)
++  13.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  14.2s > Player19: hello
++  14.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  14.7s > (opened "AFK Rewards · 14:46", 90 slots)
++  14.9s > [DRAGON] Player20: hello
++  14.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  15.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  15.6s > (opened "AFK Rewards · 14:45", 90 slots)
++  15.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  16.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  16.7s > (opened "AFK Rewards · 14:44", 90 slots)
++  16.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  17.0s > [-] [MVP+] Player21
++  17.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  17.5s > [DRAGON] Player22: hello
++  17.7s > (opened "AFK Rewards · 14:43", 90 slots)
++  17.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  18.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  18.7s > (opened "AFK Rewards · 14:42", 90 slots)
++  18.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  18.9s > Player19: hello
++  19.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  19.6s > (opened "AFK Rewards · 14:41", 90 slots)
++  19.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  20.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  20.7s > (opened "AFK Rewards · 14:40", 90 slots)
++  20.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  21.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  21.6s > (opened "AFK Rewards · 14:39", 90 slots)
++  21.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  22.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  22.7s > (opened "AFK Rewards · 14:38", 90 slots)
++  22.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  23.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  23.7s > (opened "AFK Rewards · 14:37", 90 slots)
++  23.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  24.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  24.7s > (opened "AFK Rewards · 14:36", 90 slots)
++  24.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  25.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  25.4s > (opened your inventory, 46 slots)
++  25.5s > AFK rewards stopped. Open /afk in the Hub to start a new timer.
++  25.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  26.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  26.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  27.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  27.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  28.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  28.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  29.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,224
++  29.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,208/1,110
++  30.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,208/1,110
++  30.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  31.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  31.7s > [+] Player23
++  31.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  32.1s > Sending you to Dragon's Den #1...
++  32.3s > (tab list) no info row changed
++  32.8s > (the world changed)
++  32.8s > (opened your inventory, 46 slots)
++  33.1s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++  33.1s > 
++  33.1s >                           ✦ ACTIVE BOOSTERS ✦
++  33.1s > 
++  33.1s >          Whale Booster (3 Hours) by [FROZEN] Player15
++  33.1s > 
++  33.1s >                           +2.5 ✧ Pristine (1.3x)
++  33.1s >                           +93.8 ☯ Wisdom (1.3x)
++  33.1s >                       +125 ☘ Mining Fortune (1.3x)
++  33.1s >                         +93.8 ✯ Magic Find (1.3x)
++  33.1s > 
++  33.1s >                              Expires in 2h 29m
++  33.1s > 
++  33.1s >           Whale Booster (3 Hours) by [DRAGON] Player24
++  33.1s > 
++  33.1s >                           +2.5 ✧ Pristine (1.3x)
++  33.1s >                           +93.8 ☯ Wisdom (1.3x)
++  33.1s >                       +125 ☘ Mining Fortune (1.3x)
++  33.1s >                         +93.8 ✯ Magic Find (1.3x)
++  33.1s > 
++  33.1s >                                Expires in 36m
++  33.1s > 
++  33.1s >         Whale Booster (3 Hours) by [DRAGON] Player17
++  33.1s > 
++  33.1s >                           +2.5 ✧ Pristine (1.3x)
++  33.1s >                           +93.8 ☯ Wisdom (1.3x)
++  33.1s >                       +125 ☘ Mining Fortune (1.3x)
++  33.1s >                         +93.8 ✯ Magic Find (1.3x)
++  33.1s > 
++  33.1s >                              Expires in 2h 3m
++  33.1s > 
++  33.1s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++  33.1s > ⚠ You have 2 item(s) in your stash! Use /stash to claim them.
++  33.1s > (died) [Lv55] Zealot 0/13000
++  33.1s > (died) [Lv55] Zealot 0/13000
++  33.1s > (died) [Lv55] Obsidian Defender 0/10000
++  33.2s > (action bar) 1,447/1,447❤     172✯ Magic Find     ✎ Mana 402/625
++  33.3s > (tab list) Area: The End; Lobby: #1; Eyes Placed: 0/8; Protector: Rising (Tier 3/5, 100); Purse: 3,577,864,637 | Bits: 22,000
++  33.3s > (died) [Lv55] Zealot 0/13000
++  33.5s > (died) [Lv55] Zealot Bruiser 0/50000
++  33.5s > (died) [Lv55] Zealot Bruiser 0/50000
++  33.6s > (died) [Lv55] Zealot 0/13000
++  33.7s > (action bar) 1,447/1,447❤     172✯ Magic Find     ✎ Mana 402/625
++  34.6s > (action bar) 1,500/1,514❤     242✯ Magic Find     ✎ Mana 491/1,110
++  34.7s > (died) [Lv55] Zealot 0/13000
++  34.7s > (died) [Lv55] Obsidian Defender 0/10000
++  34.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  34.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  34.8s > (action bar) 1,500/1,514❤     242✯ Magic Find     ✎ Mana 491/1,110
++  34.9s > [DRAGON] Player22: hello
++  35.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 580/1,110
++  35.5s > [+] Player23
++  35.7s > You have 29,861/70,000 materials stashed away!!
++  35.7s > CLICK HERE to pick them up!
++  35.7s > or /viewstash to see what's in it.
++  35.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 580/1,110
++  35.9s > (died) [Lv55] Zealot Bruiser 0/50000
++  35.9s > (died) [Lv55] Zealot Bruiser 0/50000
++  35.9s > (died) [Lv55] Zealot Bruiser 0/50000
++  36.1s > (died) [Lv55] Zealot 0/13000
++  36.1s > (died) [Lv55] Zealot 0/13000
++  36.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 618/1,110
++  36.4s > (died) [Lv55] Zealot 0/13000
++  36.4s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 568/1,110
++  36.4s > Player42: hello
++  36.5s > (died) [Lv55] Zealot 0/13000
++  36.5s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 568/1,110
++  36.5s > Player42: hello
++  36.6s > (died) [Lv55] Zealot 0/13000
++  36.7s > (died) [Lv55] Zealot 0/13000
++  36.7s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 518/1,110
++  36.7s > Player42: hello
++  36.7s > RARE DROP! (Summoning Eye) (✯ 241%)
++  36.7s > Player18: hello
++  37.2s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 607/1,110
++  37.5s > (died) [Lv55] Zealot Bruiser 0/50000
++  37.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 607/1,110
++  37.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  37.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  38.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 596/1,110
++  38.3s > (died) [Lv55] Obsidian Defender 0/10000
++  38.3s > (action bar) 1,514/1,514❤      +457.38 Combat (49.1%)     ✎ Mana 546/1,110
++  38.3s > Player42: hello
++  38.8s > [DRAGON] Player20: hello
++  38.8s > (action bar) 1,514/1,514❤      +457.38 Combat (49.1%)     ✎ Mana 535/1,110
++  38.9s > (died) [Lv55] Zealot 0/13000
++  38.9s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 485/1,110
++  38.9s > Player42: hello
++  39.0s > (died) [Lv55] Zealot Bruiser 0/50000
++  39.1s > Player19: hello
++  39.2s > (died) [Lv55] Zealot 0/13000
++  39.2s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 435/1,110
++  39.2s > Player42: hello
++  39.3s > (died) [Lv55] Zealot 0/13000
++  39.3s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 385/1,110
++  39.3s > Player42: hello
++  39.8s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 373/1,110
++  39.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  40.0s > (died) [Lv55] Zealot 0/13000
++  40.0s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 323/1,110
++  40.0s > Player42: hello
++  40.0s > (died) [Lv55] Zealot 0/13000
++  40.0s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 323/1,110
++  40.0s > Player42: hello
++  40.4s > (died) [Lv55] Zealot Bruiser 0/50000
++  40.4s > (died) [Lv55] Zealot Bruiser 0/50000
++  40.4s > Player18: hello
++  40.5s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 173/1,110
++  40.5s > (died) [Lv55] Zealot 0/13000
++  40.5s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 173/1,110
++  40.5s > Player42: hello
++  41.0s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 262/1,110
++  41.4s > (died) [Lv55] Zealot Bruiser 0/50000
++  41.4s > (died) [Lv55] Zealot Bruiser 0/50000
++  41.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 262/1,110
++  41.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  42.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 301/1,110
++  42.0s > (died) [Lv55] Zealot 0/13000
++  42.0s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 301/1,110
++  42.0s > Player42: hello
++  42.4s > (died) [Lv55] Zealot 0/13000
++  42.4s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 301/1,110
++  42.4s > Player42: hello
++  42.8s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 390/1,110
++  43.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 390/1,110
++  43.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 479/1,110
++  44.0s > (died) [Lv55] Zealot Bruiser 0/50000
++  44.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 479/1,110
++  44.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 567/1,110
++  45.0s > (died) [Lv55] Zealot Bruiser 0/50000
++  45.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 567/1,110
++  45.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  45.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  45.8s > Player43: hello
++  45.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 656/1,110
++  46.1s > [DRAGON] Player17: hello
++  46.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 656/1,110
++  46.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 745/1,110
++  47.0s > (died) [Lv55] Zealot 0/13000
++  47.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 745/1,110
++  47.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 834/1,110
++  48.0s > (died) [Lv55] Watcher 0/9500
++  48.0s > (died) [Lv55] Zealot 0/13000
++  48.2s > (died) [Lv55] Zealot Bruiser 0/50000
++  48.2s > (died) [Lv55] Zealot Bruiser 0/50000
++  48.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 834/1,110
++  48.4s > (died) [Lv55] Zealot 0/13000
++  48.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 922/1,110
++  48.9s > (died) [Lv55] Zealot Bruiser 0/50000
++  48.9s > (died) [Lv55] Zealot Bruiser 0/50000
++  48.9s > ☠ The Endstone Protector is rising from the ground! (Tier 4/5)
++  49.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 922/1,110
++  49.5s > (died) [Lv55] Zealot Bruiser 0/50000
++  49.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,011/1,110
++  49.9s > (died) [Lv55] Zealot Bruiser 0/50000
++  50.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 971/1,110
++  50.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,020/1,110
++  51.0s > (died) [Lv55] Zealot Bruiser 0/50000
++  51.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 980/1,110
++  51.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,029/1,110
++  52.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,029/1,110
++  52.7s > (died) [Lv55] Zealot Bruiser 0/50000
++  52.7s > (died) [Lv55] Zealot Bruiser 0/50000
++  52.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  53.3s > (died) [Lv55] Zealot Bruiser 0/50000
++  53.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  53.5s > -560,000 coins
++  53.5s > » You placed a Summoning Eye! (1/8)
++  53.6s > -560,000 coins
++  53.6s > » You placed a Summoning Eye! (2/8)
++  53.7s > (died) [Lv55] Zealot Bruiser 0/50000
++  53.8s > (died) [Lv55] Zealot 0/13000
++  53.8s > (died) [Lv55] Zealot 0/13000
++  53.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  54.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  54.3s > (died) [Lv55] Zealot Bruiser 0/50000
++  54.5s > (died) [Lv55] Zealot 0/13000
++  54.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  55.3s > -560,000 coins
++  55.3s > » You placed a Summoning Eye! (3/8)
++  55.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  55.3s > (died) [Lv55] Zealot Bruiser 0/50000
++  55.4s > -560,000 coins
++  55.4s > » You placed a Summoning Eye! (4/8)
++  55.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  56.3s > (died) [Lv55] Zealot Bruiser 0/50000
++  56.3s > (died) [Lv55] Zealot Bruiser 0/50000
++  56.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  56.3s > (died) [Lv55] Zealot Bruiser 0/50000
++  56.5s > [DRAGON] Player17: hello
++  56.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  56.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  56.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  57.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  57.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  58.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  58.6s > » Player43 placed a Summoning Eye! (5/8)
++  58.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  58.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  58.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  58.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  59.1s > » Player43 placed a Summoning Eye! (6/8)
++  59.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  59.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  60.1s > » Player43 placed a Summoning Eye! (7/8)
++  60.1s > (died) [Lv55] Zealot Bruiser 0/50000
++  60.1s > (died) [Lv55] Zealot Bruiser 0/50000
++  60.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  60.5s > [VIP+] Player44: hello
++  60.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  60.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  61.1s > » Player43 placed a Summoning Eye! (8/8)
++  61.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  61.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  62.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  62.3s > [VIP+] Player44: hello
++  62.6s > (died) [Lv55] Zealot Bruiser 0/50000
++  62.7s > [DRAGON] Player17: hello
++  62.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  63.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  63.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  64.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  64.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  64.8s > (died) [Lv55] Zealot Bruiser 0/50000
++  65.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  65.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  66.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  66.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  66.9s > (died) [Lv55] Zealot 0/13000
++  66.9s > (died) [Lv55] Zealot 0/13000
++  67.0s > (died) [Lv55] Zealot 0/13000
++  67.1s > (died) [Lv55] Zealot Bruiser 0/50000
++  67.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  67.6s > [DRAGON] Player22: hello
++  67.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++  68.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,060/1,224
++  68.7s > (died) [Lv55] Zealot Bruiser 0/50000
++  68.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,158/1,224
++  69.1s > [DRAGON] Player20: hello
++  69.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,158/1,224
++  69.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,108/1,224
++  69.6s > Player45 Player46: hello
++  69.6s > ☠ The Chaotic Dragon has spawned!
++  69.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,206/1,224
++  70.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,206/1,224
++  70.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,156/1,224
++  70.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  71.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  71.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  71.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  72.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  72.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  72.7s > (died) [Lv55] Zealot Bruiser 0/50000
++  72.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  73.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  73.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  73.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  74.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  74.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  74.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  75.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  75.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  75.6s > [+] [MOD] Player47
++  75.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  76.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  76.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  76.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  77.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  77.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  77.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  78.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  78.5s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  79.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  79.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  79.5s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  79.6s > [BOSS] Chaotic Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
++  80.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  80.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  80.5s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  81.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,110
++  81.4s > [-] Player19
++  81.5s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,144/1,061
++  82.0s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  82.2s > (action bar) 1,409/1,409❤     -100 Mana (Giant's Slam)     ✎ Mana 921/1,061
++  82.2s > You hear something falling from the sky.
++  82.4s > This ability is on cooldown for 4.75s
++  82.6s > This ability is on cooldown for 4.6s
++  82.6s > (action bar) 1,409/1,409❤     -100 Mana (Giant's Slam)     ✎ Mana 881/1,061
++  82.8s > This ability is on cooldown for 4.4s
++  83.0s > This ability is on cooldown for 4.2s
++  83.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 966/1,061
++  83.2s > This ability is on cooldown for 4s
++  83.4s > This ability is on cooldown for 3.8s
++  83.6s > This ability is on cooldown for 3.6s
++  83.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 926/1,061
++  83.8s > This ability is on cooldown for 3.4s
++  84.0s > This ability is on cooldown for 3.2s
++  84.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,011/1,061
++  84.2s > This ability is on cooldown for 3s
++  84.4s > This ability is on cooldown for 2.8s
++  84.6s > This ability is on cooldown for 2.6s
++  84.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 971/1,061
++  84.8s > This ability is on cooldown for 2.4s
++  85.0s > This ability is on cooldown for 2.2s
++  85.1s > Player48: hello
++  85.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,056/1,061
++  85.2s > This ability is on cooldown for 2s
++  85.4s > This ability is on cooldown for 1.8s
++  85.6s > This ability is on cooldown for 1.6s
++  85.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,056/1,061
++  85.8s > This ability is on cooldown for 1.4s
++  86.0s > This ability is on cooldown for 1.2s
++  86.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  86.2s > This ability is on cooldown for 1s
++  86.4s > This ability is on cooldown for 0.8s
++  86.6s > This ability is on cooldown for 0.6s
++  86.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  86.8s > This ability is on cooldown for 0.4s
++  87.0s > This ability is on cooldown for 0.2s
++  87.1s > ANCESTRAL SHIELD! Chaotic Dragon is invincible. Defeat the Unstable Dragon to break its shield!
++  87.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  87.2s > (action bar) 1,409/1,409❤     -100 Mana (Giant's Slam)     ✎ Mana 921/1,061
++  87.2s > You hear something falling from the sky.
++  87.4s > This ability is on cooldown for 4.8s
++  87.6s > This ability is on cooldown for 4.6s
++  87.6s > (action bar) 1,409/1,409❤     -100 Mana (Giant's Slam)     ✎ Mana 921/1,061
++  87.8s > This ability is on cooldown for 4.4s
++  88.0s > This ability is on cooldown for 4.2s
++  88.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 966/1,061
++  88.2s > This ability is on cooldown for 4s
++  88.4s > This ability is on cooldown for 3.8s
++  88.6s > This ability is on cooldown for 3.6s
++  88.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 966/1,061
++  88.8s > This ability is on cooldown for 3.4s
++  89.0s > This ability is on cooldown for 3.2s
++  89.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,051/1,061
++  89.2s > This ability is on cooldown for 3s
++  89.4s > This ability is on cooldown for 2.8s
++  89.6s > This ability is on cooldown for 2.6s
++  89.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,011/1,061
++  89.8s > This ability is on cooldown for 2.4s
++  90.0s > This ability is on cooldown for 2.2s
++  90.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++  90.2s > This ability is on cooldown for 2s
++  90.4s > This ability is on cooldown for 1.8s
++  90.6s > This ability is on cooldown for 1.6s
++  90.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  90.8s > This ability is on cooldown for 1.4s
++  91.0s > This ability is on cooldown for 1.2s
++  91.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++  91.2s > This ability is on cooldown for 1s
++  91.4s > This ability is on cooldown for 0.8s
++  91.6s > This ability is on cooldown for 0.6s
++  91.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  92.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++  92.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,021/1,061
++  93.1s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++  93.6s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++  94.1s > (action bar) 1,409/1,514❤     242✯ Magic Find     ✎ Mana 1,061/1,110
++  94.4s > (action bar) 1,409/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,011/1,224
++  94.9s > (action bar) 1,461/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,109/1,224
++  95.4s > (action bar) 1,461/1,514❤     242✯ Magic Find     ✎ Mana 1,109/1,224
++  95.4s > (action bar) 1,461/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,059/1,224
++  95.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,157/1,224
++  96.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,157/1,224
++  96.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,107/1,224
++  96.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,205/1,224
++  97.1s > [BOSS] Unstable Dragon: I call upon the god of thunder.. Kill them all!
++  97.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,205/1,224
++  97.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,155/1,224
++  97.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  98.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  98.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  98.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++  99.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++  99.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++  99.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 100.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 100.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 100.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 100.9s > [DRAGON] Player20: hello
++ 101.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 101.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 101.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 102.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 102.5s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 102.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 103.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 103.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 104.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 104.1s > (died) [Lv55] Watcher 0/9500
++ 104.1s > (died) [Lv55] Zealot 0/13000
++ 104.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 104.7s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 105.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 105.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 105.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 106.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 106.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 106.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 107.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 107.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 107.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 108.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 108.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 108.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 109.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 109.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 109.7s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 110.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 110.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 110.7s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 111.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 111.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 111.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 112.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 112.4s > (opened "Player49's Profile", 90 slots)
++ 112.6s > [-] [MVP+] Player41
++ 112.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 113.0s > (opened your inventory, 46 slots)
++ 113.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 113.7s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 113.8s > (died) [Lv100]  0/7M
++ 113.8s > SHIELD BROKEN! Chaotic Dragon can be damaged again!
++ 113.8s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+                         UNSTABLE DRAGON DOWN!
+
+                  Player18 dealt the final blow.
+
+                    1st Damager Player43 - 17,731,976
+              2nd Damager Player18 - 10,164,501
+                3rd Damager Player50 - 4,086,620
+
+                 Your Damage: 3,937,742 (Position #4)
+
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 113.8s > Player42: hello
++ 114.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 114.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 115.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 115.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 115.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 116.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 116.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 116.7s > [+] [DRAGON] Player30
++ 116.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 117.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 117.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 117.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 118.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 118.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 118.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 119.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 119.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 119.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 120.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 120.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 120.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 121.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 121.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 121.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 122.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 122.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 122.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 123.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 123.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 123.8s > Here is your loot from the last dragon:
++ 123.8s >  - 1x Dragon Scale
++ 123.8s >  - 3x Unstable Dragon Fragment
++ 123.8s > [BOSS] Chaotic Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
++ 123.8s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 123.9s > [DRAGON] Player20: hello
++ 124.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 124.4s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 124.8s > (action bar) 1,514/1,409❤     -50 Mana (Instant Arrow)     ✎ Mana 1,110/1,061
++ 125.3s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 990/1,061
++ 125.8s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++ 126.3s > (action bar) 1,409/1,409❤     224✯ Magic Find     ✎ Mana 1,061/1,061
++ 126.8s > (action bar) 1,409/1,514❤     242✯ Magic Find     ✎ Mana 1,061/1,110
++ 127.3s > (action bar) 1,409/1,514❤     242✯ Magic Find     ✎ Mana 1,061/1,224
++ 127.4s > (action bar) 1,409/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,011/1,224
++ 127.8s > (action bar) 1,461/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,109/1,224
++ 128.3s > (action bar) 1,478/1,514❤     242✯ Magic Find     ✎ Mana 1,109/1,224
++ 128.4s > (action bar) 1,495/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,059/1,224
++ 128.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,157/1,224
++ 129.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,157/1,224
++ 129.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,107/1,224
++ 130.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,205/1,224
++ 130.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,205/1,224
++ 130.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,155/1,224
++ 131.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 131.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 131.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 132.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 132.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 132.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 133.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 133.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 133.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 133.9s > [-] Player23
++ 134.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 134.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 134.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 135.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 135.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 135.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 136.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 136.5s > [VIP+] Player51: hello
++ 136.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 136.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 137.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 137.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 137.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 138.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 138.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 138.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 139.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 139.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 139.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 140.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 140.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 140.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 141.0s > [BOSS] Chaotic Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
++ 141.0s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,224
++ 141.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 141.6s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 142.1s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,224/1,110
++ 142.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,110
++ 142.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,060/1,224
++ 143.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,060/1,224
++ 143.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,158/1,224
++ 143.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,108/1,224
++ 144.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,108/1,224
++ 144.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,206/1,224
++ 144.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,156/1,224
++ 145.3s > (died) [Lv100]  0/27M
++ 145.3s > ☠ The Chaotic Dragon has de-spawned.
++ 145.3s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+                          CHAOTIC DRAGON DOWN!
+
+                        Player43 dealt the final blow.
+
+                    1st Damager Player43 - 97,610,068
+           2nd Damager [DRAGON] Player5 - 31,545,161
+              3rd Damager Player18 - 15,864,718
+
+                Your Damage: 31,545,161 (Position #2)
+
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 145.3s > Player42: hello
++ 145.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,156/1,224
++ 145.5s > The Dragon Egg is respawning in 10 seconds.
++ 145.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 145.9s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 146.3s > (action bar) 1,514/1,514❤     -50 Mana (Instant Arrow)     ✎ Mana 1,174/1,224
++ 146.6s > [+] [DRAGON] Player1
++ 146.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 147.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 147.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 148.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 148.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 149.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 149.4s > Player52: hello
++ 149.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 150.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,224/1,224
++ 150.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 151.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 151.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 152.3s > (died) [Lv55] Zealot 0/13000
++ 152.3s > (died) [Lv55] Watcher 0/9500
++ 152.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 152.4s > (died) [Lv55] Zealot 0/13000
++ 152.5s > (died) [Lv55] Zealot 0/13000
++ 152.8s > (died) [Lv55] Zealot 0/13000
++ 152.8s > (died) [Lv55] Zealot 0/13000
++ 152.8s > (died) [Lv55] Zealot 0/13000
++ 152.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 153.2s > (died) [Lv55] Zealot 0/13000
++ 153.2s > (died) [Lv55] Zealot 0/13000
++ 153.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 153.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 154.1s > [DRAGON] Player5 has obtained Enderman Cortex Rewriter!
++ 154.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,070/1,110
++ 154.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 155.2s > ✦ The Egg has Spawned!
++ 155.3s > Here is your loot from the last dragon:
++ 155.3s >  - 6x Chaotic Dragon Fragment
++ 155.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 155.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 156.0s > » Player43 placed a Summoning Eye! (1/8)
++ 156.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 156.5s > » Player43 placed a Summoning Eye! (2/8)
++ 156.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 157.0s > » Player43 placed a Summoning Eye! (3/8)
++ 157.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 157.3s > [VIP+] Player44: hello
++ 157.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 158.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 158.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 159.2s > (died) [Lv55] Zealot 0/13000
++ 159.2s > (died) [Lv55] Zealot 0/13000
++ 159.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 159.8s > » Player49 placed a Summoning Eye! (4/8)
++ 159.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 160.3s > » Player49 placed a Summoning Eye! (5/8)
++ 160.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 160.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 161.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 161.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 161.8s > [VIP+] Player51: hello
++ 162.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 162.5s > (died) [Lv55] Zealot 0/13000
++ 162.7s > » Player50 placed a Summoning Eye! (5/8)
++ 162.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 163.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 163.5s > » Player50 placed a Summoning Eye! (6/8)
++ 163.8s > [VIP+] Player53: hello
++ 163.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 164.0s > » Player50 placed a Summoning Eye! (7/8)
++ 164.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 164.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 165.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 165.5s > » Player50 placed a Summoning Eye! (8/8)
++ 165.5s > Your Sleeping Eyes have been awoken by the magic of the dragon.
++ 165.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 165.9s > (died) [Lv55] Zealot 0/13000
++ 166.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 166.4s > (died) [Lv55] Zealot 0/13000
++ 166.8s > (died) [Lv55] Zealot 0/13000
++ 166.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 167.0s > (died) [Lv55] Zealot 0/13000
++ 167.2s > (died) [Lv55] Zealot 0/13000
++ 167.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 167.6s > (died) [Lv55] Obsidian Defender 0/10000
++ 167.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 168.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 168.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 169.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 169.6s > (died) [Lv55] Zealot Bruiser 0/50000
++ 169.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 170.0s > (died) [Lv55] Zealot 0/13000
++ 170.0s > ☠ The Endstone Protector has emerged from the ground! (Tier 5/5)
++ 170.0s > Endstone Protector has spawned.
++ 170.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 170.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 171.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 171.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 172.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 172.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 173.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 173.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 174.0s > Player45 Player46: hello
++ 174.0s > ☠ The Strong Dragon has spawned!
++ 174.1s > (died) [Lv55] Zealot 0/13000
++ 174.1s > (action bar) 1,514/1,514❤      +397.92 Combat (49.1%)     ✎ Mana 1,060/1,110
++ 174.1s > Player42: hello
++ 174.2s > (died) [Lv55] Zealot 0/13000
++ 174.2s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 1,010/1,110
++ 174.2s > Player42: hello
++ 174.6s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 910/1,110
++ 175.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 849/1,110
++ 175.2s > (died) [Lv55] Watcher 0/9500
++ 175.2s > (action bar) 1,514/1,514❤      +228.69 Combat (49.2%)     ✎ Mana 849/1,110
++ 175.2s > Player42: hello
++ 175.3s > (died) [Lv55] Zealot 0/13000
++ 175.3s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 799/1,110
++ 175.3s > Player42: hello
++ 175.5s > (died) [Lv55] Zealot 0/13000
++ 175.5s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 749/1,110
++ 175.5s > Player42: hello
++ 175.5s > RARE DROP! (Summoning Eye) (✯ 241%)
++ 175.9s > (died) [Lv55] Zealot 0/13000
++ 175.9s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 737/1,110
++ 175.9s > Player42: hello
++ 175.9s > (died) [Lv55] Zealot 0/13000
++ 175.9s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 737/1,110
++ 175.9s > Player42: hello
++ 176.2s > (died) [Lv55] Zealot 0/13000
++ 176.2s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 687/1,110
++ 176.2s > Player42: hello
++ 176.7s > (action bar) 1,514/1,514❤      +397.92 Combat (49.2%)     ✎ Mana 637/1,110
++ 177.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 726/1,110
++ 177.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 726/1,110
++ 178.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 815/1,110
++ 178.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 815/1,110
++ 179.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 904/1,110
++ 179.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 904/1,110
++ 180.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 992/1,110
++ 180.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 992/1,110
++ 181.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,081/1,110
++ 181.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,081/1,110
++ 182.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 182.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 183.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 183.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 184.1s > [BOSS] Strong Dragon: You will never catch me!
++ 184.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 184.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 185.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 185.2s > (died) [Lv55] Zealot Bruiser 0/50000
++ 185.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 186.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 186.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 187.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 187.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 187.7s > (opened "Choose a Slayer", 90 slots)
++ 188.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 188.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 188.9s > (opened "Revenant Horror", 90 slots)
++ 189.1s > (died) [Lv100] Endstone Protector 0/10M
++ 189.1s > The Endstone Protector has been defeated!
++ 189.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 189.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 189.9s > (died) [Lv55] Watcher 0/9500
++ 190.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 190.6s > Travelling to the Crypts…
++ 190.6s > (opened your inventory, 46 slots)
++ 190.8s > (tab list) no info row changed
++ 191.1s > (the world changed)
++ 191.1s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 191.1s > 
++ 191.1s >                           ✦ ACTIVE BOOSTERS ✦
++ 191.1s > 
++ 191.1s >          Whale Booster (3 Hours) by [FROZEN] Player15
++ 191.1s > 
++ 191.1s >                       +125 ☘ Mining Fortune (1.3x)
++ 191.1s >                         +93.8 ✯ Magic Find (1.3x)
++ 191.1s >                           +2.5 ✧ Pristine (1.3x)
++ 191.1s >                           +93.8 ☯ Wisdom (1.3x)
++ 191.1s > 
++ 191.1s >                              Expires in 2h 26m
++ 191.1s > 
++ 191.1s >           Whale Booster (3 Hours) by [DRAGON] Player24
++ 191.1s > 
++ 191.1s >                       +125 ☘ Mining Fortune (1.3x)
++ 191.1s >                         +93.8 ✯ Magic Find (1.3x)
++ 191.1s >                           +2.5 ✧ Pristine (1.3x)
++ 191.1s >                           +93.8 ☯ Wisdom (1.3x)
++ 191.1s > 
++ 191.1s >                                Expires in 33m
++ 191.1s > 
++ 191.1s >         Whale Booster (3 Hours) by [DRAGON] Player17
++ 191.1s > 
++ 191.1s >                       +125 ☘ Mining Fortune (1.3x)
++ 191.1s >                         +93.8 ✯ Magic Find (1.3x)
++ 191.1s >                           +2.5 ✧ Pristine (1.3x)
++ 191.1s >                           +93.8 ☯ Wisdom (1.3x)
++ 191.1s > 
++ 191.1s >                              Expires in 2h 0m
++ 191.1s > 
++ 191.1s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 191.1s > ⚠ You have 2 item(s) in your stash! Use /stash to claim them.
++ 191.1s > (opened your inventory, 46 slots)
++ 191.2s > (tab list) Area: The Crypts; Instance: main; Coins: 3,575,671,717
++ 191.5s > (action bar) 1,447/1,447❤     172✯ Magic Find     ✎ Mana 402/625
++ 191.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 191.7s > (died) [Lv30] Crypt Ghoul 0/2000
++ 191.9s > (died) [Lv60] Golden Ghoul 0/45000
++ 192.0s > (action bar) 1,447/1,447❤     172✯ Magic Find     ✎ Mana 402/625
++ 192.5s > (action bar) 1,500/1,514❤     242✯ Magic Find     ✎ Mana 491/1,110
++ 193.0s > (action bar) 1,500/1,514❤     242✯ Magic Find     ✎ Mana 491/1,110
++ 193.2s > (seen) 122316 minecraft:zombie ☠ Revenant Horror II 7.5M/7.5M❤
++ 193.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 580/1,110
++ 193.8s > (opened "Choose a Slayer", 90 slots)
++ 193.9s > (renamed) 122316 ☠ Revenant Horror II 6.4M/7.5M❤
++ 194.0s > You have 29,861/70,000 materials stashed away!!
++ 194.0s > CLICK HERE to pick them up!
++ 194.0s > or /viewstash to see what's in it.
++ 194.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 580/1,110
++ 194.2s > (renamed) 122316 ☠ Revenant Horror II 5.3M/7.5M❤
++ 194.4s > (renamed) 122316 ☠ Revenant Horror II 4.2M/7.5M❤
++ 194.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 668/1,110
++ 194.6s > (opened "Revenant Horror", 90 slots)
++ 194.7s > (renamed) 122316 ☠ Revenant Horror II 3.1M/7.5M❤
++ 194.9s > (renamed) 122316 ☠ Revenant Horror II 2.0M/7.5M❤
++ 195.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 668/1,110
++ 195.4s > (renamed) 122316 ☠ Revenant Horror II 857048/7.5M❤
++ 195.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 757/1,110
++ 195.6s > (died) ☠ Revenant Horror II 0/7.5M❤
++ 195.7s > (gone) 122316
++ 196.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 757/1,110
++ 196.2s >   SLAYER QUEST STARTED!
++ 196.2s >    » Slay 4,000 Combat XP worth of Zombies.
++ 196.2s > (opened your inventory, 46 slots)
+             (turned on)
+             Slayer Tracker
+               Quest: Revenant Horror
+               Slain: 0
+               Spawn to Slain: -
+               All-Time: 0
++ 196.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 846/1,110
++ 197.0s > (died) [Lv30] Crypt Ghoul 0/2000
++ 197.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 846/1,110
++ 197.1s > (died) [Lv30] Crypt Ghoul 0/2000
++ 197.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 935/1,110
++ 198.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 935/1,110
++ 198.1s > (died) [Lv30] Crypt Ghoul 0/2000
++ 198.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 198.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 198.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,023/1,110
++ 199.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,023/1,110
++ 199.1s > (died) [Lv60] Golden Ghoul 0/45000
++ 199.5s > (action bar) 1,514/1,514❤     Slayer Quest 60/4,000 XP     ✎ Mana 1,060/1,110
++ 199.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 199.5s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,060/1,110
++ 199.5s > Player42: hello
++ 200.0s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,060/1,110
++ 200.2s > (died) [Lv30] Crypt Ghoul 0/2000
++ 200.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 201.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 201.5s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 201.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 201.7s > (action bar) 1,514/1,514❤     Slayer Quest 120/4,000 XP     ✎ Mana 1,110/1,110
++ 201.7s > (died) [Lv30] Crypt Ghoul 0/2000
++ 201.7s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 201.7s > Player42: hello
++ 202.1s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 202.6s > (action bar) 1,514/1,514❤     Slayer Quest 180/4,000 XP     ✎ Mana 1,110/1,110
++ 202.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 202.6s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 202.6s > Player42: hello
++ 202.8s > (action bar) 1,514/1,514❤     Slayer Quest 240/4,000 XP     ✎ Mana 1,110/1,110
++ 202.8s > (died) [Lv30] Crypt Ghoul 0/2000
++ 202.8s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 202.8s > Player42: hello
++ 203.3s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 203.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 203.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 203.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 204.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 204.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 204.4s > (died) [Lv30] Crypt Ghoul 0/2000
++ 204.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 205.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,070/1,110
++ 205.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 205.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 205.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,070/1,110
++ 206.3s > (action bar) 1,514/1,514❤     Slayer Quest 300/4,000 XP     ✎ Mana 1,110/1,110
++ 206.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 206.3s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 206.3s > Player42: hello
++ 206.8s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 207.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 207.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 207.5s > (action bar) 1,514/1,514❤     Slayer Quest 360/4,000 XP     ✎ Mana 1,110/1,110
++ 207.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 207.5s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 207.6s > Player42: hello
++ 207.9s > (action bar) 1,514/1,514❤     Slayer Quest 420/4,000 XP     ✎ Mana 1,110/1,110
++ 207.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 207.9s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 207.9s > Player42: hello
++ 208.3s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 208.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 209.1s > (action bar) 1,514/1,514❤     Slayer Quest 480/4,000 XP     ✎ Mana 1,110/1,110
++ 209.1s > (died) [Lv30] Crypt Ghoul 0/2000
++ 209.1s > (action bar) 1,514/1,514❤      +274.43 Combat (49.2%)     ✎ Mana 1,110/1,110
++ 209.1s > Player42: hello
++ 209.4s > (action bar) 1,514/1,514❤     Slayer Quest 3,180/4,000 XP     ✎ Mana 1,110/1,110
++ 209.4s > (died) [Lv60] Golden Ghoul 0/45000
++ 209.4s > (action bar) 1,514/1,514❤      +1,372.14 Combat (49.3%)     ✎ Mana 1,110/1,110
++ 209.4s > Player42: hello
++ 209.7s > (action bar) 1,514/1,514❤     Slayer Quest 3,240/4,000 XP     ✎ Mana 1,110/1,110
++ 209.7s > (died) [Lv30] Crypt Ghoul 0/2000
++ 209.7s > (action bar) 1,514/1,514❤      +274.43 Combat (49.3%)     ✎ Mana 1,110/1,110
++ 209.7s > Player42: hello
++ 210.2s > (action bar) 1,514/1,514❤      +274.43 Combat (49.3%)     ✎ Mana 1,110/1,110
++ 210.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 211.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 211.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 212.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 212.4s > (action bar) 1,514/1,514❤     Slayer Quest 5,940/4,000 XP     ✎ Mana 1,110/1,110
++ 212.4s > ☠ SLAYER BOSS SPAWNING!
++ 212.4s > (died) [Lv60] Golden Ghoul 0/45000
++ 212.4s > (action bar) 1,514/1,514❤      +1,372.14 Combat (49.3%)     ✎ Mana 1,110/1,110
++ 212.4s > Player42: hello
++ 212.8s > (action bar) 1,514/1,514❤      +1,372.14 Combat (49.3%)     ✎ Mana 1,110/1,110
++ 213.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 213.7s > (seen) 122586 minecraft:zombie ☠ Revenant Horror III 30M/30M❤
+             Slayer Tracker
+               Quest: Revenant Horror III
+               Slain: 0
+               Spawn to Slain: -
+               All-Time: 0
++ 213.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 214.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 214.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 215.0s > (renamed) 122586 ☠ Revenant Horror III 28.3M/30M❤
++ 215.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 215.5s > (renamed) 122586 ☠ Revenant Horror III 26.5M/30M❤
++ 215.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 215.7s > (renamed) 122586 ☠ Revenant Horror III 24.8M/30M❤
++ 215.8s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 215.8s > 
++ 215.8s >                           ✦ ACTIVE BOOSTERS ✦
++ 215.8s > 
++ 215.8s >          Whale Booster (3 Hours) by [FROZEN] Player15
++ 215.8s > 
++ 215.8s >                       +125 ☘ Mining Fortune (1.3x)
++ 215.8s >                         +93.8 ✯ Magic Find (1.3x)
++ 215.8s >                           +2.5 ✧ Pristine (1.3x)
++ 215.8s >                           +93.8 ☯ Wisdom (1.3x)
++ 215.8s > 
++ 215.8s >                              Expires in 2h 26m
++ 215.8s > 
++ 215.8s >           Whale Booster (3 Hours) by [DRAGON] Player24
++ 215.8s > 
++ 215.8s >                       +125 ☘ Mining Fortune (1.3x)
++ 215.8s >                         +93.8 ✯ Magic Find (1.3x)
++ 215.8s >                           +2.5 ✧ Pristine (1.3x)
++ 215.8s >                           +93.8 ☯ Wisdom (1.3x)
++ 215.8s > 
++ 215.8s >                                Expires in 33m
++ 215.8s > 
++ 215.8s >         Whale Booster (3 Hours) by [DRAGON] Player17
++ 215.8s > 
++ 215.8s >                       +125 ☘ Mining Fortune (1.3x)
++ 215.8s >                         +93.8 ✯ Magic Find (1.3x)
++ 215.8s >                           +2.5 ✧ Pristine (1.3x)
++ 215.8s >                           +93.8 ☯ Wisdom (1.3x)
++ 215.8s > 
++ 215.8s >                              Expires in 2h 0m
++ 215.8s > 
++ 215.8s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 215.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 215.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 215.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 216.2s > (renamed) 122586 ☠ Revenant Horror III 23.0M/30M❤
++ 216.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 216.4s > (renamed) 122586 ☠ Revenant Horror III 21.3M/30M❤
++ 216.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 216.9s > (renamed) 122586 ☠ Revenant Horror III 19.6M/30M❤
++ 217.0s > (action bar) 1,514/1,514❤     -100 Mana (Giant's Slam)     ✎ Mana 1,010/1,110
++ 217.0s > You hear something falling from the sky.
++ 217.0s > This ability is on cooldown for 5s
++ 217.2s > (renamed) 122586 ☠ Revenant Horror III 17.8M/30M❤
++ 217.4s > (action bar) 1,514/1,514❤     -100 Mana (Giant's Slam)     ✎ Mana 1,099/1,110
++ 217.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 217.7s > (renamed) 122586 ☠ Revenant Horror III 16.1M/30M❤
++ 217.8s > (died) [Lv30] Crypt Ghoul 0/2000
++ 217.9s > (died) [Lv60] Golden Ghoul 0/45000
++ 217.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,099/1,110
++ 218.0s > (renamed) 122586 ☠ Revenant Horror III 7.4M/30M❤
++ 218.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 218.8s > (died) [Lv30] Crypt Ghoul 0/2000
++ 219.0s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 219.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 219.7s > (renamed) 122586 ☠ Revenant Horror III 5.7M/30M❤
++ 219.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 220.2s > (renamed) 122586 ☠ Revenant Horror III 3.9M/30M❤
++ 220.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 220.7s > (renamed) 122586 ☠ Revenant Horror III 2.2M/30M❤
++ 220.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 220.9s > (renamed) 122586 ☠ Revenant Horror III 448028/30M❤
++ 221.4s > (died) ☠ Revenant Horror III 0/30M❤
++ 221.4s > (action bar) 1,514/1,514❤      +5,488.56 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 221.4s > Player42: hello
++ 221.4s > ☠ NICE! SLAYER BOSS SLAIN!
++ 221.4s >   » Collecting reward...
++ 221.4s >   SLAYER QUEST COMPLETE!
++ 221.4s >    Zombie Slayer LVL 6 - Next LVL in 25605 XP!
+             Slayer Tracker
+               Quest: Revenant Horror III
+               Zombie Slayer 6: 25,605 XP to go
+               Slain: 1
+               Spawn to Slain: 0:09
+               All-Time: 1
++ 221.5s > (gone) 122586
++ 221.8s > (action bar) 1,514/1,514❤      +5,488.56 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 222.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 222.4s >   SLAYER QUEST STARTED!
++ 222.4s >    » Slay 4,000 Combat XP worth of Zombies.
+             Slayer Tracker
+               Quest: Revenant Horror
+               Zombie Slayer 6: 25,605 XP to go
+               Slain: 1
+               Spawn to Slain: 0:09
+               All-Time: 1
++ 222.5s > (action bar) 1,514/1,514❤     Slayer Quest 60/4,000 XP     ✎ Mana 1,110/1,110
++ 222.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 222.5s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 222.5s > Player42: hello
++ 222.9s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 223.5s > (action bar) 1,514/1,514❤     Slayer Quest 120/4,000 XP     ✎ Mana 1,110/1,110
++ 223.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 223.5s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 223.5s > Player42: hello
++ 223.9s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 224.4s > (action bar) 1,514/1,514❤     Slayer Quest 180/4,000 XP     ✎ Mana 1,110/1,110
++ 224.4s > (died) [Lv30] Crypt Ghoul 0/2000
++ 224.4s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 224.4s > Player42: hello
++ 224.8s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 225.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 225.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 226.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 226.8s > (action bar) 1,514/1,514❤     Slayer Quest 240/4,000 XP     ✎ Mana 1,060/1,110
++ 226.8s > (died) [Lv30] Crypt Ghoul 0/2000
++ 226.8s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 1,060/1,110
++ 226.8s > Player42: hello
++ 226.8s > (action bar) 1,514/1,514❤     Slayer Quest 2,940/4,000 XP     ✎ Mana 1,060/1,110
++ 226.8s > (died) [Lv60] Golden Ghoul 0/45000
++ 226.8s > (action bar) 1,514/1,514❤      +1,372.14 Combat (49.4%)     ✎ Mana 1,060/1,110
++ 226.8s > Player42: hello
++ 227.2s > (action bar) 1,514/1,514❤      +1,372.14 Combat (49.4%)     ✎ Mana 1,110/1,110
++ 227.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 228.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,060/1,110
++ 228.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 960/1,110
++ 229.1s > (action bar) 1,514/1,514❤     Slayer Quest 3,000/4,000 XP     ✎ Mana 999/1,110
++ 229.1s > ⚠ Revenant Sycophant has appeared!
++ 229.1s > (died) [Lv30] Crypt Ghoul 0/2000
++ 229.1s > (action bar) 1,514/1,514❤      +274.43 Combat (49.4%)     ✎ Mana 999/1,110
++ 229.1s > Player42: hello
++ 229.1s > (action bar) 1,514/1,514❤     Slayer Quest 7,320/4,000 XP     ✎ Mana 999/1,110
++ 229.1s > ☠ SLAYER BOSS SPAWNING!
++ 229.1s > (died) [Lv70] Revenant Sycophant 0/24000
++ 229.1s > (action bar) 1,514/1,514❤      +1,646.57 Combat (49.5%)     ✎ Mana 999/1,110
++ 229.2s > (died) [Lv30] Crypt Ghoul 0/2000
++ 229.2s > (action bar) 1,514/1,514❤      +274.43 Combat (49.5%)     ✎ Mana 999/1,110
++ 229.2s > Player42: hello
++ 229.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 229.3s > (action bar) 1,514/1,514❤      +274.43 Combat (49.5%)     ✎ Mana 999/1,110
++ 229.3s > Player42: hello
++ 229.7s > (action bar) 1,514/1,514❤      +274.43 Combat (49.5%)     ✎ Mana 999/1,110
++ 230.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,087/1,110
++ 230.5s > (seen) 122817 minecraft:zombie ☠ Revenant Horror III 30M/30M❤
+             Slayer Tracker
+               Quest: Revenant Horror III
+               Zombie Slayer 6: 25,605 XP to go
+               Slain: 1
+               Spawn to Slain: 0:09
+               All-Time: 1
++ 230.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,087/1,110
++ 231.2s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 231.6s > (action bar) 1,514/1,514❤     -100 Mana (Giant's Slam)     ✎ Mana 1,010/1,110
++ 231.6s > You hear something falling from the sky.
++ 231.8s > This ability is on cooldown for 4.8s
++ 231.8s > This ability is on cooldown for 4.8s
++ 232.0s > (renamed) 122817 ☠ Revenant Horror III 28.3M/30M❤
++ 232.0s > This ability is on cooldown for 4.6s
++ 232.0s > This ability is on cooldown for 4.6s
++ 232.1s > (action bar) 1,514/1,514❤     -100 Mana (Giant's Slam)     ✎ Mana 1,099/1,110
++ 232.2s > This ability is on cooldown for 4.4s
++ 232.2s > This ability is on cooldown for 4.4s
++ 232.4s > This ability is on cooldown for 4.2s
++ 232.4s > This ability is on cooldown for 4.2s
++ 232.4s > (renamed) 122817 ☠ Revenant Horror III 26.5M/30M❤
++ 232.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,099/1,110
++ 232.6s > This ability is on cooldown for 4s
++ 232.9s > This ability is on cooldown for 3.75s
++ 233.0s > This ability is on cooldown for 3.6s
++ 233.0s > This ability is on cooldown for 3.6s
++ 233.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 233.2s > (renamed) 122817 ☠ Revenant Horror III 24.8M/30M❤
++ 233.2s > This ability is on cooldown for 3.4s
++ 233.2s > This ability is on cooldown for 3.4s
++ 233.4s > This ability is on cooldown for 3.2s
++ 233.4s > This ability is on cooldown for 3.2s
++ 233.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 233.6s > This ability is on cooldown for 3s
++ 233.7s > (renamed) 122817 ☠ Revenant Horror III 23.0M/30M❤
++ 233.9s > This ability is on cooldown for 2.75s
++ 234.1s > This ability is on cooldown for 2.55s
++ 234.1s > This ability is on cooldown for 2.55s
++ 234.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 234.2s > (renamed) 122817 ☠ Revenant Horror III 21.3M/30M❤
++ 234.3s > This ability is on cooldown for 2.35s
++ 234.3s > This ability is on cooldown for 2.35s
++ 234.5s > This ability is on cooldown for 2.15s
++ 234.5s > This ability is on cooldown for 2.15s
++ 234.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 234.7s > This ability is on cooldown for 1.95s
++ 234.7s > This ability is on cooldown for 1.95s
++ 234.7s > (renamed) 122817 ☠ Revenant Horror III 19.6M/30M❤
++ 234.9s > This ability is on cooldown for 1.75s
++ 234.9s > This ability is on cooldown for 1.75s
++ 234.9s > (renamed) 122817 ☠ Revenant Horror III 17.8M/30M❤
++ 235.1s > This ability is on cooldown for 1.55s
++ 235.1s > This ability is on cooldown for 1.55s
++ 235.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 235.3s > This ability is on cooldown for 1.35s
++ 235.3s > This ability is on cooldown for 1.35s
++ 235.5s > (renamed) 122817 ☠ Revenant Horror III 16.1M/30M❤
++ 235.5s > This ability is on cooldown for 1.15s
++ 235.5s > This ability is on cooldown for 1.15s
++ 235.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 235.7s > This ability is on cooldown for 0.95s
++ 235.7s > This ability is on cooldown for 0.95s
++ 235.7s > (renamed) 122817 ☠ Revenant Horror III 14.4M/30M❤
++ 235.9s > This ability is on cooldown for 0.75s
++ 235.9s > This ability is on cooldown for 0.75s
++ 235.9s > (renamed) 122817 ☠ Revenant Horror III 12.6M/30M❤
++ 236.1s > This ability is on cooldown for 0.55s
++ 236.1s > This ability is on cooldown for 0.55s
++ 236.1s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 236.3s > This ability is on cooldown for 0.35s
++ 236.5s > This ability is on cooldown for 0.15s
++ 236.6s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 236.7s > (action bar) 1,514/1,514❤     -100 Mana (Giant's Slam)     ✎ Mana 1,010/1,110
++ 236.7s > You hear something falling from the sky.
++ 236.9s > This ability is on cooldown for 4.8s
++ 236.9s > This ability is on cooldown for 4.8s
++ 236.9s > (renamed) 122817 ☠ Revenant Horror III 10.9M/30M❤
++ 237.1s > This ability is on cooldown for 4.6s
++ 237.1s > This ability is on cooldown for 4.6s
++ 237.2s > (action bar) 1,514/1,514❤     -100 Mana (Giant's Slam)     ✎ Mana 1,099/1,110
++ 237.2s > (renamed) 122817 ☠ Revenant Horror III 9.1M/30M❤
++ 237.3s > This ability is on cooldown for 4.4s
++ 237.3s > This ability is on cooldown for 4.4s
++ 237.5s > This ability is on cooldown for 4.2s
++ 237.5s > This ability is on cooldown for 4.2s
++ 237.7s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,099/1,110
++ 237.7s > (renamed) 122817 ☠ Revenant Horror III 448028/30M❤
++ 237.7s > This ability is on cooldown for 4s
++ 237.7s > This ability is on cooldown for 4s
++ 237.9s > (died) ☠ Revenant Horror III 0/30M❤
++ 237.9s > (action bar) 1,514/1,514❤      +5,488.56 Combat (49.6%)     ✎ Mana 1,099/1,110
++ 237.9s > Player42: hello
++ 237.9s > ☠ NICE! SLAYER BOSS SLAIN!
++ 237.9s >   » Collecting reward...
++ 237.9s >   SLAYER QUEST COMPLETE!
++ 237.9s >    Zombie Slayer LVL 6 - Next LVL in 25505 XP!
++ 237.9s > This ability is on cooldown for 3.8s
++ 237.9s > (gone) 122817
+             Slayer Tracker
+               Quest: Revenant Horror III
+               Zombie Slayer 6: 25,505 XP to go
+               Slain: 2
+               Spawn to Slain: 0:09
+               All-Time: 2
++ 238.2s > This ability is on cooldown for 3.6s
++ 238.3s > This ability is on cooldown for 3.4s
++ 238.3s > (action bar) 1,514/1,514❤      +5,488.56 Combat (49.6%)     ✎ Mana 1,110/1,110
++ 238.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 238.9s >   SLAYER QUEST STARTED!
++ 238.9s >    » Slay 4,000 Combat XP worth of Zombies.
+             Slayer Tracker
+               Quest: Revenant Horror
+               Zombie Slayer 6: 25,505 XP to go
+               Slain: 2
+               Spawn to Slain: 0:09
+               All-Time: 2
++ 239.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 239.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 240.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 240.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 241.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 241.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 242.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 242.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 243.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 243.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 244.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 244.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 245.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 245.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 246.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 246.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 247.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 247.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 248.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 248.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 249.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 249.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 250.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 250.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 251.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 251.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 252.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 252.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 253.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 253.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 254.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 254.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 255.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 255.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 256.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 256.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 257.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 257.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 258.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 258.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 259.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 259.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 260.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 260.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 261.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 261.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 262.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 262.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 263.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 263.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 264.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 264.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 265.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 265.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 266.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 266.8s > (died) [Lv30] Crypt Ghoul 0/2000
++ 266.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 266.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 266.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 267.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 267.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 268.0s > (died) [Lv30] Crypt Ghoul 0/2000
++ 268.0s > (died) [Lv30] Crypt Ghoul 0/2000
++ 268.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 268.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 268.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 269.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 269.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 269.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 269.9s > (died) [Lv30] Crypt Ghoul 0/2000
++ 270.1s > (died) [Lv30] Crypt Ghoul 0/2000
++ 270.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 270.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 271.1s > (died) [Lv30] Crypt Ghoul 0/2000
++ 271.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 271.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 272.0s > (died) [Lv30] Crypt Ghoul 0/2000
++ 272.0s > (died) [Lv30] Crypt Ghoul 0/2000
++ 272.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 272.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 273.2s > [DRAGON] Player36: hello
++ 273.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 273.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 273.5s > (died) [Lv30] Crypt Ghoul 0/2000
++ 273.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 274.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 274.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 275.3s > (died) [Lv30] Crypt Ghoul 0/2000
++ 275.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 275.4s > (died) [Lv30] Crypt Ghoul 0/2000
++ 275.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 275.8s > [-] Player58
++ 276.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 276.4s > (died) [Lv30] Crypt Ghoul 0/2000
++ 276.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 276.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 277.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 277.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 278.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 278.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 278.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 278.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 279.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 279.5s > Player43: hello
++ 279.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 280.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 280.7s > WOW! [DRAGON] Player24 found a Warden Heart from the Atoned Horror!
++ 280.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 281.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 281.7s > (died) [Lv30] Crypt Ghoul 0/2000
++ 281.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 282.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 282.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 283.0s > [DRAGON] Player59: hello
++ 283.3s > Player57: hello
++ 283.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 283.4s > [DRAGON] Player60: hello
++ 283.4s > [DRAGON] Player36: hello
++ 283.4s > [VIP+] Player61: hello
++ 283.5s > [DRAGON] Player24: hello
++ 283.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 283.9s > [VIP+] Player53: hello
++ 284.2s > (died) [Lv30] Crypt Ghoul 0/2000
++ 284.2s > Player43: hello
++ 284.2s > (died) [Lv30] Crypt Ghoul 0/2000
++ 284.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 284.4s > [DRAGON] Player30: hello
++ 284.6s > (died) [Lv30] Crypt Ghoul 0/2000
++ 284.7s > [DRAGON] Player24: hello
++ 284.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 284.9s > [VIP+] Player51: hello
++ 285.2s > [DRAGON] Player22: hello
++ 285.2s > (died) [Lv60] Golden Ghoul 0/45000
++ 285.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 285.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 285.9s > [MVP+] Player62: hello
++ 285.9s > [DRAGON] Player17: hello
++ 286.2s > [FROZEN] Player15: hello
++ 286.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 286.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 287.2s > Player63! Player57 Player64 Player65: hello
++ 287.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 287.5s > [DRAGON] Player66: hello
++ 287.6s > [FROZEN] Player15: hello
++ 287.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 287.9s > [PRIME] Player25: hello
++ 288.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 288.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 289.0s > Player18: hello
++ 289.3s > [-] Player57
++ 289.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 289.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 290.3s > [DRAGON] Player27: hello
++ 290.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 290.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 291.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 291.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 292.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 292.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 293.0s > [DRAGON] Player67: hello
++ 293.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 293.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 294.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 294.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 295.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 295.7s > [DRAGON] Player24: hello
++ 295.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 296.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 296.6s > [DRAGON] Player24: hello
++ 296.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 297.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 297.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 297.9s > [DRAGON] Player24: hello
++ 298.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 298.4s > [DRAGON] Player67: hello
++ 298.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 299.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 299.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 299.9s > [DRAGON] Player27: hello
++ 300.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 300.3s > [DRAGON] Player24: hello
++ 300.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 301.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 301.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 302.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 302.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 303.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 303.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 304.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 304.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 305.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 305.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 306.1s > [DRAGON] Player22: hello
++ 306.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 306.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 307.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 307.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 308.0s > [DRAGON] Player22: hello
++ 308.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 308.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 309.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 309.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 310.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 310.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 310.9s > [DRAGON] Player68: hello
++ 311.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 311.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 312.1s > [DRAGON] Player27: hello
++ 312.4s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 312.9s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 313.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 313.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 313.9s > [DRAGON] Player24: hello
++ 314.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 314.8s > [DRAGON] Player27: hello
++ 314.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 315.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 315.3s > [DRAGON] Player24: hello
++ 315.7s > [-] [VIP+] Player55
++ 315.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 315.9s > [DRAGON] Player22: hello
++ 316.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 316.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 317.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 317.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 318.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 318.5s > [DRAGON] Player24: hello
++ 318.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 319.3s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 319.8s > (action bar) 1,514/1,514❤     242✯ Magic Find     ✎ Mana 1,110/1,110
++ 320.0s > (tab list) no info row changed
++ 320.5s > (the world changed)
++ 320.5s > (opened your inventory, 46 slots)
++ 320.5s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 320.5s > 
++ 320.5s >                           ✦ ACTIVE BOOSTERS ✦
++ 320.5s > 
++ 320.5s >          Whale Booster (3 Hours) by [FROZEN] Player15
++ 320.5s > 
++ 320.5s >                           +2.5 ✧ Pristine (1.3x)
++ 320.5s >                           +93.8 ☯ Wisdom (1.3x)
++ 320.5s >                       +125 ☘ Mining Fortune (1.3x)
++ 320.5s >                         +93.8 ✯ Magic Find (1.3x)
++ 320.5s > 
++ 320.5s >                              Expires in 2h 24m
++ 320.5s > 
++ 320.5s >           Whale Booster (3 Hours) by [DRAGON] Player24
++ 320.5s > 
++ 320.5s >                           +2.5 ✧ Pristine (1.3x)
++ 320.5s >                           +93.8 ☯ Wisdom (1.3x)
++ 320.5s >                       +125 ☘ Mining Fortune (1.3x)
++ 320.5s >                         +93.8 ✯ Magic Find (1.3x)
++ 320.5s > 
++ 320.5s >                                Expires in 31m
++ 320.5s > 
++ 320.5s >         Whale Booster (3 Hours) by [DRAGON] Player17
++ 320.5s > 
++ 320.5s >                           +2.5 ✧ Pristine (1.3x)
++ 320.5s >                           +93.8 ☯ Wisdom (1.3x)
++ 320.5s >                       +125 ☘ Mining Fortune (1.3x)
++ 320.5s >                         +93.8 ✯ Magic Find (1.3x)
++ 320.5s > 
++ 320.5s >                              Expires in 1h 58m
++ 320.5s > 
++ 320.5s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++ 320.5s > ⚠ You have 2 item(s) in your stash! Use /stash to claim them.
++ 320.5s > (tab list) Area: Village; Instance: main; Coins: 3,574,220,387
+             (turned off)
+             (nothing)
++ 320.9s > (action bar) 1,447/1,447❤     172✯ Magic Find     ✎ Mana 402/625
++ 321.4s > (action bar) 1,447/1,447❤     172✯ Magic Find     ✎ Mana 402/625
++ 321.9s > (action bar) 1,500/1,514❤     242✯ Magic Find     ✎ Mana 491/1,110
++ 322.4s > (action bar) 1,500/1,514❤     242✯ Magic Find     ✎ Mana 491/1,110
+saved for the profile slayer-tracker = {"slain":2}

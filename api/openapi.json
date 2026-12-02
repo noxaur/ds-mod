@@ -623,6 +623,276 @@
         }
       }
     },
+    "/v1/contrib/candidates": {
+      "post": {
+        "tags": [
+          "contrib"
+        ],
+        "operationId": "contrib.candidates",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The player called more often than a player can. A minute later they may again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequestsEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Each candidate names a catalog file and a key, the fields as that file writes them, and the redacted line and context they were read from. A player counts once per proposal however often they send it. The body is at most 1 MiB.",
+        "summary": "Proposes catalog entries, or new values for their fields, from what the player saw.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "modVersion": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "candidates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "catalog": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "key": {
+                          "type": "string",
+                          "maxLength": 128,
+                          "pattern": "^\\S(?:.*\\S)?$"
+                        },
+                        "proposed": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^[A-Za-z][A-Za-z0-9_]{0,31}$": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 128
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "maxItems": 16
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": false,
+                          "minProperties": 1,
+                          "maxProperties": 16
+                        },
+                        "evidence": {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                            },
+                            "line": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "maxLength": 4096
+                                },
+                                "spans": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 1024
+                                      },
+                                      "color": {
+                                        "type": "string",
+                                        "pattern": "^#[0-9A-F]{6}$"
+                                      },
+                                      "bold": {
+                                        "type": "boolean"
+                                      },
+                                      "italic": {
+                                        "type": "boolean"
+                                      },
+                                      "underlined": {
+                                        "type": "boolean"
+                                      },
+                                      "strikethrough": {
+                                        "type": "boolean"
+                                      },
+                                      "obfuscated": {
+                                        "type": "boolean"
+                                      },
+                                      "font": {
+                                        "type": "string",
+                                        "maxLength": 128,
+                                        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "maxItems": 64
+                                },
+                                "trimmed": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "spans"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "read": {
+                              "type": "object",
+                              "patternProperties": {
+                                "^[A-Za-z][A-Za-z0-9_]{0,31}$": {
+                                  "type": "string",
+                                  "maxLength": 256
+                                }
+                              },
+                              "additionalProperties": false,
+                              "maxProperties": 16
+                            },
+                            "inventory": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9_]{1,64}$"
+                                },
+                                "rarity": {
+                                  "type": "string",
+                                  "pattern": "^[A-Z][A-Z_]{0,31}$"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "pattern": "^[A-Z][A-Z_]{0,31}$"
+                                }
+                              },
+                              "required": [
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "line",
+                            "read"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "context": {
+                          "type": "object",
+                          "properties": {
+                            "area": {
+                              "type": "string",
+                              "maxLength": 128
+                            },
+                            "place": {
+                              "type": "string",
+                              "maxLength": 128
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "catalog",
+                        "key",
+                        "proposed",
+                        "evidence",
+                        "context"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "modVersion",
+                  "candidates"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/v1/contrib/unknowns": {
       "post": {
         "tags": [
@@ -10100,6 +10370,591 @@
         },
         "description": "With `entry`, that one entry with the samples to test the rebuilt tooltip against. Without it, up to `limit` entries (200 at most, and by default) in order, with no samples, and `next` is the `after` for the page after. Samples are only in the one-entry form so a reply stays small.",
         "summary": "What players saw of items, a page at a time."
+      }
+    },
+    "/v1/admin/candidates": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "admin.candidates",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "catalog": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "proposed": {
+                        "type": "object",
+                        "patternProperties": {
+                          "^[A-Za-z][A-Za-z0-9_]{0,31}$": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 128
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 16
+                              }
+                            ]
+                          }
+                        },
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "maxProperties": 16
+                      },
+                      "players": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "firstSeen": {
+                        "type": "string"
+                      },
+                      "lastSeen": {
+                        "type": "string"
+                      },
+                      "modVersions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "samples": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "evidence": {
+                              "type": "object",
+                              "properties": {
+                                "source": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                                },
+                                "line": {
+                                  "type": "object",
+                                  "properties": {
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 4096
+                                    },
+                                    "spans": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "text": {
+                                            "type": "string",
+                                            "maxLength": 1024
+                                          },
+                                          "color": {
+                                            "type": "string",
+                                            "pattern": "^#[0-9A-F]{6}$"
+                                          },
+                                          "bold": {
+                                            "type": "boolean"
+                                          },
+                                          "italic": {
+                                            "type": "boolean"
+                                          },
+                                          "underlined": {
+                                            "type": "boolean"
+                                          },
+                                          "strikethrough": {
+                                            "type": "boolean"
+                                          },
+                                          "obfuscated": {
+                                            "type": "boolean"
+                                          },
+                                          "font": {
+                                            "type": "string",
+                                            "maxLength": 128,
+                                            "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+                                          }
+                                        },
+                                        "required": [
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "maxItems": 64
+                                    },
+                                    "trimmed": {
+                                      "type": "boolean",
+                                      "enum": [
+                                        true
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "text",
+                                    "spans"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "read": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^[A-Za-z][A-Za-z0-9_]{0,31}$": {
+                                      "type": "string",
+                                      "maxLength": 256
+                                    }
+                                  },
+                                  "additionalProperties": false,
+                                  "maxProperties": 16
+                                },
+                                "inventory": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9_]{1,64}$"
+                                    },
+                                    "rarity": {
+                                      "type": "string",
+                                      "pattern": "^[A-Z][A-Z_]{0,31}$"
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "pattern": "^[A-Z][A-Z_]{0,31}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "id"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "source",
+                                "line",
+                                "read"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "context": {
+                              "type": "object",
+                              "properties": {
+                                "area": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                "place": {
+                                  "type": "string",
+                                  "maxLength": 128
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "modVersion": {
+                              "type": "string"
+                            },
+                            "seen": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "evidence",
+                            "context",
+                            "modVersion",
+                            "seen"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "catalog",
+                      "key",
+                      "proposed",
+                      "players",
+                      "firstSeen",
+                      "lastSeen",
+                      "modVersions",
+                      "samples"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Up to `limit` proposals (500 at most, and by default), each with how many distinct players sent it in the last 90 days, when, from which mod versions, and up to five samples with no player in them. A player's report not repeated for 90 days expires. Agreement is a reason to review, not proof, since a modified client can send anything.",
+        "summary": "What players proposed for the catalog and nobody resolved, most players first."
+      }
+    },
+    "/v1/admin/candidates/{id}/resolve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "admin.resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_NotFoundEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Its reports and samples are deleted, and the verdict is kept so later reports of the same proposal are not counted until it is reopened.",
+        "summary": "Takes a proposal out of the queue, as added to the catalog or rejected.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "added",
+                      "rejected"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/admin/candidates/{id}/reopen": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "admin.reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_NotFoundEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemEncoded"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Forgets a proposal's verdict, so players' reports of it count again."
+      }
+    },
+    "/v1/admin/candidates/resolved": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "admin.resolved",
+        "parameters": [],
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "catalog": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "proposed": {
+                        "type": "object",
+                        "patternProperties": {
+                          "^[A-Za-z][A-Za-z0-9_]{0,31}$": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 128
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                "maxItems": 16
+                              }
+                            ]
+                          }
+                        },
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "maxProperties": 16
+                      },
+                      "verdict": {
+                        "type": "string",
+                        "enum": [
+                          "added",
+                          "rejected"
+                        ]
+                      },
+                      "resolvedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "catalog",
+                      "key",
+                      "proposed",
+                      "verdict",
+                      "resolvedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestProblemEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/effect_HttpApiError_UnauthorizedEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemEncoded"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every resolved proposal with its verdict, oldest first."
       }
     },
     "/v1/admin/unknowns": {

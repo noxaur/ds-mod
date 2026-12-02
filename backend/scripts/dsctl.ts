@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
@@ -8,6 +8,8 @@ import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 
 import { Api } from "../src/api.ts";
+import { breaks, invalid } from "../../scripts/catalog.ts";
+import type { CandidateReport, Proposed } from "../src/candidates/model.ts";
 import { RequestSpec } from "../src/contrib/model.ts";
 
 const USAGE = `dsctl asks players for captures and reads them back.
@@ -21,9 +23,21 @@ const USAGE = `dsctl asks players for captures and reads them back.
       Writes each run as <directory>/<brief name>-<request id>-<letter>.jsonl, ready for cutFixture, and prints each
       path. A run that cannot be read is named on stderr, and dsctl exits 1 after writing the others.
   dsctl unknowns [--json]    What the mod saw and had no handling for, most seen first.
+  dsctl candidates [--json] [--limit 500]
+      What players proposed for the catalog and nobody resolved, most players first: the proposal's id, the catalog
+      file, the key and the fields to add, why, checked against the catalog in this checkout, and the latest line it was
+      read from. A proposal that would break its file says so and is not mergeable. With --json, a mergeable one also
+      has "entry", the key and its fields to merge into catalog/<catalog>.json, and one that is not has "problems".
+  dsctl resolve <proposal id> added|rejected
+      Takes a proposal out of the queue, and prints its id. Reports of it stop counting until it is reopened.
+  dsctl reopen <proposal id>   Lets a resolved proposal's reports count again, and prints its id.
+  dsctl resolved [--json]      Every resolved proposal with its verdict.
 
 DRAGEN_BACKEND is the backend's address (http://127.0.0.1:16385 by default) and DRAGEN_ADMIN_TOKEN its admin token.
-Without --json, each line is one item. A failure goes to stderr with exit code 1.`;
+Without --json, each line is one item. A control character a player could have sent is printed as an escape, as \\u001b.
+A failure goes to stderr with exit code 1.`;
+
+const CATALOG = join(import.meta.dirname, "../../catalog");
 
 // @keep A capture is a few hundred megabytes at most once unpacked.
 const MAX_CAPTURE = 1024 * 1024 * 1024;
@@ -35,6 +49,7 @@ export interface Target {
   readonly backend: string;
   readonly token: string;
   readonly fetch: typeof globalThis.fetch;
+  readonly catalog?: string;
 }
 
 export interface Printed {
@@ -42,13 +57,88 @@ export interface Printed {
   readonly problems: readonly string[];
 }
 
-const printed = (out: readonly string[], problems: readonly string[] = []): Printed => ({ out, problems });
+// @keep A player's text reaches the reviewer's terminal, so control and bidi format characters go as JSON escapes, which `--json` reads back as sent.
+const visible = (line: string) =>
+  line.replaceAll(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, (char) =>
+    Array.from({ length: char.length }, (_, unit) => `\\u${char.charCodeAt(unit).toString(16).padStart(4, "0")}`).join(
+      "",
+    ),
+  );
+
+const printed = (out: readonly string[], problems: readonly string[] = []): Printed => ({
+  out: out.map(visible),
+  problems,
+});
 
 const slug = (name: string) =>
   name
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-|-$/g, "") || "brief";
+
+type Entry = Record<string, unknown>;
+
+const isEntry = (value: unknown): value is Entry =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const merged = (entry: Entry, proposed: Proposed): Entry => ({
+  ...entry,
+  ...Object.fromEntries(
+    Object.entries(proposed).map(([field, value]) => {
+      const had = entry[field];
+      return [field, Array.isArray(value) && Array.isArray(had) ? [...new Set([...had, ...value])] : value];
+    }),
+  ),
+});
+
+const review = (candidate: CandidateReport, directory: string) => {
+  const file = `${candidate.catalog}.json`;
+  const path = join(directory, file);
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "{}";
+  const parsed: unknown = JSON.parse(text);
+  const current = isEntry(parsed) ? parsed : {};
+  const had = current[candidate.key];
+  const entry = isEntry(had) ? had : undefined;
+  const lacking = Object.entries(candidate.proposed).flatMap(([field, value]) => {
+    const has = entry?.[field];
+    if (Array.isArray(value)) {
+      const missing = value.filter((one) => !(Array.isArray(has) && has.includes(one)));
+      return missing.length === 0 ? [] : [`its ${field} lacks ${missing.map((one) => JSON.stringify(one)).join(", ")}`];
+    }
+    return has === value ? [] : [has === undefined ? `it has no ${field}` : `its ${field} is ${JSON.stringify(has)}`];
+  });
+  const reason =
+    entry === undefined
+      ? `catalog/${file} has no entry for it.`
+      : lacking.length === 0
+        ? `catalog/${file} already has this.`
+        : `catalog/${file} has it, but ${lacking.join("; ")}.`;
+  const after = JSON.stringify({ ...current, [candidate.key]: merged(entry ?? {}, candidate.proposed) });
+  const problems = [...invalid({ [file]: after }), ...breaks({ [file]: text }, { [file]: after })];
+  return { reason, problems };
+};
+
+const plural = (count: number, word: string) => `${String(count)} ${word}${count === 1 ? "" : "s"}`;
+
+const describe = (candidate: CandidateReport, directory: string) => {
+  const { reason, problems } = review(candidate, directory);
+  const latest = candidate.samples.at(-1);
+  const inventory = candidate.samples.findLast((sample) => sample.evidence.inventory !== undefined)?.evidence.inventory;
+  const where = [latest?.context.area, latest?.context.place].filter((part) => part !== undefined).join(", ");
+  return [
+    `${candidate.id}  ${plural(candidate.players, "player")}  catalog/${candidate.catalog}.json  ${JSON.stringify(candidate.key)}  add ${JSON.stringify(candidate.proposed)}`,
+    reason,
+    problems.length === 0 ? undefined : `NOT MERGEABLE: ${problems.join("; ")}`,
+    latest === undefined
+      ? undefined
+      : `${latest.evidence.source} line ${JSON.stringify(latest.evidence.line.text)}${latest.evidence.line.trimmed === true ? " (trimmed)" : ""}`,
+    where === "" ? undefined : `in ${where}`,
+    inventory === undefined ? undefined : `inventory showed ${JSON.stringify(inventory)}`,
+    `mod ${candidate.modVersions.join(", ")}, ${candidate.firstSeen} to ${candidate.lastSeen}`,
+  ]
+    .filter((part) => part !== undefined)
+    .join("  ");
+};
 
 export const dsctl = (args: readonly string[], target: Target) =>
   Effect.gen(function* () {
@@ -62,6 +152,7 @@ export const dsctl = (args: readonly string[], target: Target) =>
             wanted: { type: "string", default: "3" },
             timeout: { type: "string", default: "600" },
             json: { type: "boolean", default: false },
+            limit: { type: "string" },
           },
         }),
       catch: (cause) => new Failed({ message: `${String(cause)}\n\n${USAGE}` }),
@@ -154,6 +245,57 @@ export const dsctl = (args: readonly string[], target: Target) =>
           : unknowns.map(
               (unknown) =>
                 `${String(unknown.count)}x  ${unknown.kind}  ${JSON.stringify(unknown.signature)}  ${JSON.stringify(unknown.sample)}`,
+            ),
+      );
+    }
+    if (command === "candidates" && first === undefined) {
+      const limit = values.limit === undefined ? {} : { limit: Number(values.limit) };
+      const candidates = yield* client.admin.candidates({ query: limit });
+      const directory = target.catalog ?? CATALOG;
+      const reviewed = yield* Effect.try({
+        try: () => candidates.map((candidate) => ({ candidate, ...review(candidate, directory) })),
+        catch: (cause) => new Failed({ message: `Could not read the catalog in ${directory}: ${String(cause)}` }),
+      });
+      return printed(
+        values.json
+          ? [
+              JSON.stringify(
+                reviewed.map(({ candidate, reason, problems }) => ({
+                  ...candidate,
+                  reason,
+                  ...(problems.length === 0 ? { entry: { [candidate.key]: candidate.proposed } } : { problems }),
+                })),
+              ),
+            ]
+          : candidates.map((candidate) => describe(candidate, directory)),
+      );
+    }
+    if (command === "resolve" && first !== undefined && (second === "added" || second === "rejected")) {
+      yield* client.admin
+        .resolve({ params: { id: first }, payload: { verdict: second } })
+        .pipe(
+          Effect.catchTag("NotFound", () => Effect.fail(new Failed({ message: `No proposal has the id ${first}.` }))),
+        );
+      return printed([first]);
+    }
+    if (command === "reopen" && first !== undefined) {
+      yield* client.admin
+        .reopen({ params: { id: first } })
+        .pipe(
+          Effect.catchTag("NotFound", () =>
+            Effect.fail(new Failed({ message: `No resolved proposal has the id ${first}.` })),
+          ),
+        );
+      return printed([first]);
+    }
+    if (command === "resolved" && first === undefined) {
+      const resolved = yield* client.admin.resolved();
+      return printed(
+        values.json
+          ? [JSON.stringify(resolved)]
+          : resolved.map(
+              (one) =>
+                `${one.id}  ${one.verdict}  ${one.resolvedAt}  catalog/${one.catalog}.json  ${JSON.stringify(one.key)}  ${JSON.stringify(one.proposed)}`,
             ),
       );
     }

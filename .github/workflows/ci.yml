@@ -13,6 +13,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# @keep mise run installs every missing tool in mise.toml, so jobs that need no ast-grep downloaded it, and corrupt downloads failed its checksum. Each job installs its tools through mise-action instead.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 jobs:
   # @keep The same game boot measured 25 seconds faster on ARM than on ubuntu-latest.
   mod:
@@ -153,6 +157,24 @@ jobs:
         with:
           install_args: node
       - run: mise run check:docs
+      - uses: ./.github/actions/time-limit
+        with:
+          warm: ${{ steps.mise.outputs.cache-hit }}
+
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # @keep v5.2.9
+        id: mise
+        with:
+          install_args: node
+      - run: mise run check:catalog
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       - uses: ./.github/actions/time-limit
         with:
           warm: ${{ steps.mise.outputs.cache-hit }}

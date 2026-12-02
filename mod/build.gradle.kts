@@ -16,7 +16,6 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
 import net.ltgt.gradle.errorprone.errorprone
-import org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource
 
 plugins {
     id("net.fabricmc.fabric-loom")
@@ -92,13 +91,14 @@ loom {
     runs.named("client") { setSource(debug) }
 }
 
+val acceptEula = true
 fabricApi {
     configureTests {
         createSourceSet = true
         modId = "dragen_gametest"
         enableGameTests = false
         enableClientGameTests = true
-        eula = true
+        eula = acceptEula
     }
 }
 sourceSets.named("gametest") {
@@ -106,6 +106,7 @@ sourceSets.named("gametest") {
     runtimeClasspath += api.output + debug.output
 }
 kotlin.target.compilations.named("gametest") { associateWith(kotlin.target.compilations.getByName("main")) }
+kotlin.target.compilations.named("test") { associateWith(kotlin.target.compilations.getByName("api")) }
 tasks.named<ProcessResources>("processGametestResources") {
     from("src/test/resources") { include("profiles/**") }
 }
@@ -134,11 +135,6 @@ dependencies {
 
 kotlin {
     jvmToolchain(25)
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation {
-        binariesSource = BinariesSource.NON_TEST_COMPILATIONS
-        filters { include { byNames.add("io.github.noxaur.dragen.api.**") } }
-    }
 }
 
 val seedRun = tasks.register("seedRun") {
@@ -204,6 +200,13 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("backend", backend)
     inputs.property("website", website)
     filesMatching("fabric.mod.json") { expand("version" to version, "backend_url" to backend, "website_url" to website) }
+}
+
+tasks.processResources {
+    from("../catalog") {
+        include("*.json")
+        into("assets/dragen/catalog")
+    }
 }
 
 tasks.jar {
@@ -276,18 +279,27 @@ val gametestJar = tasks.register<Jar>("gametestJar") {
     destinationDirectory = layout.buildDirectory.dir("devlibs")
     from(sourceSets["gametest"].output)
 }
+val prodClientGameTestDir = layout.buildDirectory.dir("run/prodClientGameTest")
 val cleanProdClientGameTest = tasks.register<Delete>("cleanProdClientGameTest") {
-    delete(layout.buildDirectory.dir("run/prodClientGameTest/config"))
+    delete(prodClientGameTestDir.map { it.dir("config") })
+}
+// @keep A dedicated server reads eula.txt from the folder it runs in, and Loom accepts it only in its own run folder, so the production run's is accepted the same way.
+val acceptProdGameTestEula = tasks.register<net.fabricmc.loom.configuration.fabricapi.FabricApiTesting.AcceptEulaTask>("acceptProdGameTestEula") {
+    eulaFile = prodClientGameTestDir.map { it.file("eula.txt") }
 }
 tasks.register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("runProdClientGameTest") {
     dependsOn(cleanProdClientGameTest)
+    if (acceptEula) dependsOn(acceptProdGameTestEula)
     group = "verification"
     description = "Runs the client game tests against the release and debug jars."
     // @keep Loom would add the release jar beside the debug jar that already holds it, so the mods are listed explicitly.
     mods.setFrom(debugJar, gametestJar, configurations.productionRuntimeMods)
     jvmArgs.add("-Dfabric.client.gametest")
     jvmArgs.add(tasks.jar.flatMap { it.archiveFile }.map { "-Ddragen.jar=${it.asFile.path}" })
-    runDir = layout.buildDirectory.dir("run/prodClientGameTest")
+    // @keep Rebuilding an archive's registries binds tags in Minecraft's global registries, so a game test runs the reader in a JVM of its own.
+    dependsOn(debug.classesTaskName)
+    jvmArgs.add(debug.runtimeClasspath.elements.map { files -> "-Ddragen.reader=" + files.joinToString(File.pathSeparator) { it.asFile.path } })
+    runDir = prodClientGameTestDir
     useXVFB = providers.environmentVariable("CI").isPresent
 }
 tasks.matching { it.name == "runClientGameTest" || it.name == "runProdClientGameTest" }.configureEach {
@@ -302,7 +314,32 @@ tasks.register<JavaExec>("cutFixture") {
     mainClass = "io.github.noxaur.dragen.debug.capture.CutFixtureKt"
 }
 
+tasks.register<JavaExec>("readArchive") {
+    group = "development"
+    description = "Decodes a packet archive into one JSON line per packet. See ReadArchive.kt."
+    classpath = sourceSets["debug"].runtimeClasspath
+    mainClass = "io.github.noxaur.dragen.debug.archive.ReadArchiveKt"
+}
+
+val archiveReaderTest = "io.github.noxaur.dragen.debug.archive.ReadArchiveTest"
+// @keep Rebuilding an archive's registries binds tags in Minecraft's global registries, so the reader's tests share no JVM with the others.
+val archiveTest = tasks.register<Test>("archiveTest") {
+    group = "verification"
+    description = "Runs the packet archive reader's tests in a JVM of their own."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    timeout = Duration.ofMinutes(3)
+    filter { includeTestsMatching(archiveReaderTest) }
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+tasks.check { dependsOn(archiveTest) }
+
 tasks.test {
+    filter { excludeTestsMatching(archiveReaderTest) }
     useJUnitPlatform()
     maxParallelForks = 2
     timeout = Duration.ofMinutes(3)

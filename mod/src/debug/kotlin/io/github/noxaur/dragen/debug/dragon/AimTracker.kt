@@ -6,9 +6,9 @@ import io.github.noxaur.dragen.api.Box
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.BossId
-import io.github.noxaur.dragen.api.boss.dragon.Dragon
-import io.github.noxaur.dragen.api.boss.dragon.Recovery
+import io.github.noxaur.dragen.api.dragon.DragonId
+import io.github.noxaur.dragen.api.dragon.Dragon
+import io.github.noxaur.dragen.api.dragon.Recovery
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -17,11 +17,11 @@ data class Aimed(val part: String, val shot: Shot, val aimPoint: Vec3, val at: B
 
 /** @keep The server shows the arrow two flight ticks after the click, one client tick later, so a flight of n ticks arrives n - 1 client ticks from now. */
 class AimTracker {
-    private val forecasts = HashMap<BossId, Forecast>()
+    private val forecasts = HashMap<DragonId, Forecast>()
     private var seen = Long.MIN_VALUE
-    private var solved: Map<BossId, List<Aimed>> = emptyMap()
+    private var solved: Map<DragonId, List<Aimed>> = emptyMap()
 
-    val solutions: Map<BossId, List<Aimed>> get() = solved
+    val solutions: Map<DragonId, List<Aimed>> get() = solved
 
     fun observe(dragons: List<Dragon>, now: Tick, eye: Vec3?) {
         if (now.whole == seen) return
@@ -35,8 +35,8 @@ class AimTracker {
     }
 
     private fun aim(dragon: Dragon, forecast: Forecast, now: Tick, eye: Vec3): List<Aimed> {
-        val movement = dragon.movement.orNull() ?: return emptyList()
-        val endsIn = Forecast.endsIn(now, dragon.attack?.endTick?.orNull())
+        val movement = dragon.movement
+        val endsIn = Forecast.endsIn(now, dragon.attack?.endTick)
         val since = (movement as? Recovery)?.let { (now - it.startTick).ticks.toInt() } ?: 0
         val path = forecast.positions(movement, endsIn, since, HORIZON)
         if (path.isEmpty()) return emptyList()

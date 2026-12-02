@@ -44,6 +44,14 @@ class BackendTest {
     @AfterTest
     fun stop() = server.stop(0)
 
+    @Test
+    fun `only a backend on this machine is local, so only a deployed one reaches the review queue`() {
+        for (local in listOf(url, "http://localhost:16385", "http://[::1]:16385/")) assertTrue(Backend(local, identity, "1").local, local)
+        for (deployed in listOf("https://api.example.com", "https://127.0.0.1.example.com", "http://localhost.example.com:16385")) {
+            assertFalse(Backend(deployed, identity, "1").local, deployed)
+        }
+    }
+
     private fun respond(exchange: HttpExchange) {
         val request = Seen(
             exchange.requestMethod,

@@ -1,10 +1,13 @@
 package io.github.noxaur.dragen.debug.capture
 
+import io.github.noxaur.dragen.api.DragonRig
 import io.github.noxaur.dragen.core.capture.Captured
+import io.github.noxaur.dragen.core.capture.Feeds
 import io.github.noxaur.dragen.core.capture.captureLine
 import io.github.noxaur.dragen.core.game.Area
 import io.github.noxaur.dragen.core.game.Boss
 import io.github.noxaur.dragen.core.game.EntityFilter
+import io.github.noxaur.dragen.core.game.EntityGone
 import io.github.noxaur.dragen.core.game.EntityRenamed
 import io.github.noxaur.dragen.core.game.EntitySeen
 import io.github.noxaur.dragen.core.game.LeftServer
@@ -31,6 +34,7 @@ import kotlin.io.path.writeLines
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -85,6 +89,15 @@ class CutFixtureTest {
             5 to LeftServer,
         )
         assertEquals(listOf(protector, EntityRenamed(7, text("[Lv100] Endstone Protector 9M/10M")), LeftServer), bossCut(capture, 3.0..10.0))
+    }
+
+    @Test
+    fun `a cut with the journal keeps the slayer boss the API reads its tier from`() {
+        val boss = EntitySeen(9, "minecraft:zombie", text("☠ Revenant Horror III 500/500❤"))
+        val capture = capture(1 to EntitySeen(5, "minecraft:zombie", text("[Lv1] Zombie")), 2 to boss)
+        val fixture = dir.resolve("fixture.jsonl")
+        cutFixture(capture, fixture, 0.0..10.0, emptySet(), Area.ANYWHERE, journal = true)
+        assertEquals(listOf<GameEvent>(boss), readCapture(fixture).map { it.event })
     }
 
     @Test
@@ -168,6 +181,18 @@ class CutFixtureTest {
         assertEquals(2, (events[2].event as SlotChanged).slot)
         assertEquals("Area: The End", (events[0].event as TabList).rows.last().plain)
         assertEquals(7000L, events[0].time)
+    }
+
+    @Test
+    fun `a container cut without its slots keeps only the menus opened`() {
+        val capture = capture(
+            1 to ContainerOpened(0, null, 46),
+            2 to SlotChanged(9, Item("minecraft:stone", 1)),
+            3 to ContainerOpened(5, text("AFK"), 63),
+            4 to SlotChanged(0, Item("minecraft:emerald", 1)),
+            5 to ContainerOpened(0, null, 46, kept = true),
+        )
+        assertKinds(cutRead(capture, 2.0..10.0, setOf("container", "-slot")), ContainerOpened::class, ContainerOpened::class, ContainerOpened::class)
     }
 
     @Test
@@ -270,23 +295,26 @@ class CutFixtureTest {
         assertEquals(listOf("inside", "same tick", "next"), events.map { (it.event as SystemMessage).text.plain })
     }
 
+    private fun snapshot(second: Int, full: Boolean, field: String, entity: (id: String) -> String, vararg entries: Pair<String, String?>) = buildJsonObject {
+        put("t", second * 1000L)
+        put("type", "entities")
+        put("data", buildJsonObject {
+            put("full", full)
+            put("entries", buildJsonObject {
+                for ((id, shown) in entries) {
+                    if (shown == null) put(id, JsonNull) else put(id, buildJsonObject {
+                        put("entity", entity(id))
+                        put(field, buildJsonObject { put("text", shown) })
+                    })
+                }
+            })
+        })
+    }.toString()
+
     @Test
     fun `an older capture's text displays become floating text, once per new text`() {
-        fun entities(second: Int, full: Boolean, vararg entries: Pair<String, String?>) = buildJsonObject {
-            put("t", second * 1000L)
-            put("type", "entities")
-            put("data", buildJsonObject {
-                put("full", full)
-                put("entries", buildJsonObject {
-                    for ((id, shown) in entries) {
-                        if (shown == null) put(id, JsonNull) else put(id, buildJsonObject {
-                            put("entity", if (id == "pig") "minecraft:pig" else "minecraft:text_display")
-                            put("text", buildJsonObject { put("text", shown) })
-                        })
-                    }
-                })
-            })
-        }.toString()
+        fun entities(second: Int, full: Boolean, vararg entries: Pair<String, String?>) =
+            snapshot(second, full, "text", { if (it == "pig") "minecraft:pig" else "minecraft:text_display" }, *entries)
         val capture = dir.resolve("legacy.jsonl").also {
             it.writeLines(
                 listOf(
@@ -305,24 +333,142 @@ class CutFixtureTest {
     }
 
     @Test
-    fun `a window opens with the last block and boss bars seen before it`() {
-        fun raw(second: Int, type: String, data: String) = "{\"t\":${second * 1000},\"type\":\"$type\",\"data\":$data}"
-        val capture = dir.resolve("standing.jsonl").also {
+    fun `an older capture's named entities become the entities a cut keeps`() {
+        fun entities(second: Int, full: Boolean, vararg entries: Pair<String, String?>) = snapshot(second, full, "name", { "minecraft:zombie" }, *entries)
+        val capture = dir.resolve("legacy.jsonl").also {
             it.writeLines(
                 listOf(
                     sidebar,
-                    raw(1, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:end_portal_frame[eye=false]\"}"),
-                    raw(2, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:end_portal_frame[eye=true]\"}"),
-                    raw(3, "bossbars", "{\"bars\":[]}"),
-                    captureLine(6000, say("inside")),
+                    entities(1, true, "4" to "§c☠ §6Revenant Horror III §a500§f/§a500§c❤", "5" to "Zombie"),
+                    entities(2, false, "4" to "§c☠ §6Revenant Horror III §a400§f/§a500§c❤"),
+                    entities(3, false, "4" to null),
+                    captureLine(4000, WorldChanged),
+                    entities(5, false, "4" to "§c☠ §6Revenant Horror III §a500§f/§a500§c❤"),
+                ),
+            )
+        }
+        assertEquals(
+            listOf(
+                "(seen) 4 ☠ Revenant Horror III 500/500❤", "(renamed) 4 ☠ Revenant Horror III 400/500❤", "(gone) 4", "(world)",
+                "(seen) 4 ☠ Revenant Horror III 500/500❤",
+            ),
+            cutRead(capture, 0.0..10.0, emptySet(), entities = listOf(Boss.SLAYERS)).map {
+                when (val event = it.event) {
+                    is EntitySeen -> "(seen) ${event.id} ${event.name.plain}"
+                    is EntityRenamed -> "(renamed) ${event.id} ${event.name.plain}"
+                    is EntityGone -> "(gone) ${event.id}"
+                    else -> "(world)"
+                }
+            },
+        )
+    }
+
+    private fun feed(second: Int, tick: Int, type: String, data: String = "{}") =
+        "{\"t\":${second * 1000},\"tick\":$tick,\"type\":\"feed.$type\",\"data\":$data}"
+
+    private fun journalCut(vararg lines: String): String {
+        val capture = dir.resolve("journal.jsonl").also { it.writeLines(listOf(sidebar) + lines) }
+        val fixture = dir.resolve("fixture.jsonl")
+        cutJournal(capture, fixture, 5.0..10.0)
+        return fixture.readText()
+    }
+
+    private fun types(fixture: String) = fixture.lines().filter { "\"feed." in it }.map { it.substringAfter("\"type\":\"").substringBefore('"') }
+
+    @Test
+    fun `a cut that names the feeds keeps only them and the lines that frame the journal`() {
+        val capture = dir.resolve("journal.jsonl").also {
+            it.writeLines(
+                listOf(
+                    sidebar,
+                    feed(0, 0, "journal", "{\"format\":1,\"fedBefore\":false}"),
+                    feed(0, 0, "watch", "{\"watching\":{}}"),
+                    feed(0, 0, "self", "{\"name\":\"Alice\"}"),
+                    feed(1, 1, "world"),
+                    feed(1, 1, "block", "{\"x\":1,\"y\":2,\"z\":3,\"state\":\"minecraft:stone\"}"),
+                    feed(1, 1, "chat", "{\"text\":\"kept\"}"),
+                    feed(1, 1, "tick"),
                 ),
             )
         }
         val fixture = dir.resolve("fixture.jsonl")
-        cutFixture(capture, fixture, 5.0..10.0, setOf("system"), Area.ANYWHERE, raw = { _, data -> data })
-        val lines = fixture.readText().lines().filter(String::isNotBlank)
-        assertEquals(1, lines.count { "\"type\":\"block\"" in it }, "Only the block's last state opens the window")
-        assertTrue(lines.any { "eye=true" in it } && lines.none { "eye=false" in it })
-        assertTrue(lines.indexOfFirst { "bossbars" in it } < lines.indexOfFirst { "inside" in it }, "The boss bars open the window, before what happens in it")
+        cutFixture(capture, fixture, 0.0..10.0, emptySet(), Area.ANYWHERE, journal = true, feeds = setOf("chat"))
+        assertEquals(listOf("feed.journal", "feed.watch", "feed.world", "feed.chat", "feed.tick"), types(fixture.readText()))
+    }
+
+    @Test
+    fun `a dragon cut carries the journal from the last change of world before its window, and ends on a whole tick`() {
+        val fixture = journalCut(
+            feed(0, 0, "journal", "{\"format\":1,\"fedBefore\":false}"),
+            feed(0, 0, "watch", "{\"watching\":{}}"),
+            feed(0, 0, "self", "{\"name\":\"Alice\"}"),
+            feed(1, 0, "chat", "{\"text\":\"before\"}"),
+            feed(1, 0, "tick"),
+            feed(2, 1, "world"),
+            feed(2, 1, "clock.clear"),
+            feed(3, 1, "clock.time", "{\"gameTime\":20}"),
+            feed(3, 1, "tick"),
+            feed(6, 2, "clock.tick", "{\"gameTime\":1}"),
+            feed(6, 2, "chat", "{\"text\":\"inside\"}"),
+            feed(6, 2, "tick"),
+            feed(7, 3, "clock.tick", "{\"gameTime\":2}"),
+            feed(12, 3, "tick"),
+        )
+        assertEquals(
+            listOf(
+                "feed.journal", "feed.watch", "feed.self", "feed.world", "feed.clock.clear", "feed.clock.time", "feed.tick",
+                "feed.clock.tick", "feed.chat", "feed.tick",
+            ),
+            types(fixture),
+        )
+        assertFalse("before" in fixture, "What was fed before the change of world is gone with it")
+        assertFalse("Alice" in fixture, "The player's name is an alias")
+    }
+
+    @Test
+    fun `a cut just after the time packets replays with the rate the live API measured`() {
+        val recorded = DragonRig()
+        val feeds = Feeds(recorded.system) { recorded.wall }
+        val lines = ArrayList<String>(listOf(sidebar))
+        var tick = 0
+        feeds.journal = journalLines(lines) { tick }
+        var live: Any? = null
+        for (step in 0..140) {
+            recorded.wall = step * 50L
+            if (step % 20 == 0) feeds.time(step.toLong())
+            feeds.clockTick(step.toLong())
+            feeds.tick()
+            if (step == 120) live = recorded.system.api.clock.tps
+            tick++
+        }
+        val capture = dir.resolve("timed.jsonl").also { it.writeLines(lines) }
+        val fixture = dir.resolve("fixture.jsonl")
+        cutJournal(capture, fixture, 6.0..10.0)
+        val replayed = DragonRig()
+        var seen: Any? = "never"
+        replayed.replay(onTick = { if (it == 120L) seen = replayed.system.api.clock.tps }).play(fixture)
+        assertEquals(20.0, live)
+        assertEquals(live, seen)
+    }
+
+    @Test
+    fun `a cut refuses a journal record no rule redacts`() {
+        assertFailsWith<IllegalStateException> { journalCut(feed(1, 0, "whisper")) }
+    }
+
+    @Test
+    fun `a cut refuses a journal record with a field its kind does not have`() {
+        val refused = assertFailsWith<IllegalStateException> { journalCut(feed(1, 0, "tick", "{\"text\":\"private message\"}")) }
+        assertTrue("text" in refused.message.orEmpty(), refused.message)
+    }
+
+    @Test
+    fun `a cut refuses a journal line with a field beside its data or a type inside it`() {
+        for (line in listOf(
+            """{"t":1000,"tick":0,"type":"feed.tick","data":{},"note":"private message"}""",
+            """{"t":1000,"tick":0,"type":"feed.tick","data":{"type":"private message"}}""",
+        )) {
+            assertFailsWith<IllegalStateException>(line) { journalCut(line) }
+        }
     }
 }

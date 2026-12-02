@@ -1,12 +1,29 @@
 package io.github.noxaur.dragen.api
 
-import io.github.noxaur.dragen.api.boss.Attack
-import io.github.noxaur.dragen.api.boss.AttackId
-import io.github.noxaur.dragen.api.boss.dragon.Dive
-import io.github.noxaur.dragen.api.boss.dragon.DragonPhase
-import io.github.noxaur.dragen.api.boss.dragon.Flight
-import io.github.noxaur.dragen.api.boss.dragon.Hover
-import io.github.noxaur.dragen.api.boss.dragon.Recovery
+import io.github.noxaur.dragen.api.dragon.AttackEnded
+import io.github.noxaur.dragen.api.dragon.AttackStarted
+import io.github.noxaur.dragen.api.dragon.DebuffApplied
+import io.github.noxaur.dragen.api.dragon.DebuffEnded
+import io.github.noxaur.dragen.api.dragon.DragonDespawned
+import io.github.noxaur.dragen.api.dragon.DragonSpawned
+import io.github.noxaur.dragen.api.dragon.EggRespawning
+import io.github.noxaur.dragen.api.dragon.EggSpawned
+import io.github.noxaur.dragen.api.dragon.EyePlaced
+import io.github.noxaur.dragen.api.dragon.EyeRemoved
+import io.github.noxaur.dragen.api.dragon.MovementEnded
+import io.github.noxaur.dragen.api.dragon.MovementStarted
+import io.github.noxaur.dragen.api.dragon.ProjectileAppeared
+import io.github.noxaur.dragen.api.dragon.ProjectileGone
+import io.github.noxaur.dragen.api.dragon.StepReached
+import io.github.noxaur.dragen.api.dragon.Strike
+import io.github.noxaur.dragen.api.dragon.Summoned
+import io.github.noxaur.dragen.api.dragon.Attack
+import io.github.noxaur.dragen.api.dragon.AttackId
+import io.github.noxaur.dragen.api.dragon.Dive
+import io.github.noxaur.dragen.api.dragon.DragonPhase
+import io.github.noxaur.dragen.api.dragon.Flight
+import io.github.noxaur.dragen.api.dragon.Hover
+import io.github.noxaur.dragen.api.dragon.Recovery
 import io.github.noxaur.dragen.api.world.ZoneName
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
@@ -22,27 +39,24 @@ import kotlin.test.fail
 
 @OptIn(ExperimentalGameApi::class)
 class DragonApiTest {
-    private fun <T : Any> Known<T>.said(show: (T) -> String) = when (this) {
-        is Known.Value -> show(value)
-        Known.Unknown -> "unknown"
-    }
+    private fun <T : Any> T?.said(show: (T) -> String) = this?.let(show) ?: "unknown"
 
     private fun Tick.said() = whole.toString()
 
     private fun Vec3.said() = "(${x.toInt()}, ${y.toInt()}, ${z.toInt()})"
 
-    private fun purge(zone: Known<ZoneName>) = when (zone.orNull()) {
+    private fun purge(zone: ZoneName?) = when (zone) {
         ZoneName.DragonAltar -> ", the altar purge"
         ZoneName.DragonsDenSpawn -> ", the gate purge"
         else -> ""
     }
 
-    private fun said(phase: Known<DragonPhase>): String = when (val now = phase.orNull()) {
+    private fun said(phase: DragonPhase?): String = when (val now = phase) {
         null -> "Unknown"
         is DragonPhase.Summoning -> "Summoning, ${now.eyesPlaced}/${now.eyesNeeded} eyes"
         is DragonPhase.Arriving -> "Arriving at ${now.spawnTick.said { it.said() }}"
         is DragonPhase.Fighting -> "Fighting " + now.dragons.joinToString { dragon ->
-            val moving = when (dragon.movement.orNull()) {
+            val moving = when (dragon.movement) {
                 is Flight -> "flying"
                 is Hover -> "hovering"
                 is Recovery -> "recovering"
@@ -67,31 +81,30 @@ class DragonApiTest {
                 fun say(tick: Tick, line: String) {
                     lines += "%6d   %s".format(tick.whole, line)
                 }
-                val fight = boss.watch()
-                val events = boss.events
-                events.onEyePlaced { say(it.tick, "An eye was placed, ${it.eyesPlaced}/${it.eyesNeeded}") }
-                events.onEyeRemoved { say(it.tick, "An eye was taken back, ${it.eyesPlaced}/${it.eyesNeeded}") }
-                events.onSummoned { say(it.tick, "The eyes summoned a dragon, due at ${it.spawnTick.said { tick -> tick.said() }}") }
-                events.onSpawned { say(it.tick, "A ${it.dragon.type.said { type -> type.name }} Dragon spawned") }
-                events.onAttackStarted {
+                val fight = boss
+                        boss.on<EyePlaced> { say(it.tick, "An eye was placed, ${it.eyesPlaced}/${it.eyesNeeded}") }
+                boss.on<EyeRemoved> { say(it.tick, "An eye was taken back, ${it.eyesPlaced}/${it.eyesNeeded}") }
+                boss.on<Summoned> { say(it.tick, "The eyes summoned a dragon, due at ${it.spawnTick.said { tick -> tick.said() }}") }
+                boss.on<DragonSpawned> { say(it.tick, "A ${it.dragon.type.said { type -> type.name }} Dragon spawned") }
+                boss.on<AttackStarted> {
                     attacks[it.attack.id] = it.attack
                     say(it.tick, "It began ${it.attack.kind.name}, ending at ${it.attack.endTick.said { tick -> tick.said() }}")
                     for (step in it.attack.steps) say(it.tick, "Incoming: ${step.kind.name} at ${step.tick.said()}")
                 }
-                events.onStepReached { say(it.tick, "${attacks.getValue(it.step.attackId).kind.name} reached its ${it.step.kind.name} beat") }
-                events.onAttackEnded { say(it.tick, "${it.attack.kind.name} ended") }
-                events.onProjectileAppeared { say(it.tick, "Incoming: ${it.projectile.kind.name} thrown at ${it.projectile.velocity.length.toString().take(4)} blocks a tick") }
-                events.onProjectileGone { say(it.tick, "Landed: ${it.projectile.kind.name} thrown at ${it.projectile.velocity.length.toString().take(4)} blocks a tick") }
-                events.onStrike { say(it.tick, "Landed: ${it.step?.kind?.name ?: "an unmatched bolt"} at ${it.tick.said()} ${it.position.said()}") }
-                events.onDebuffApplied { say(it.tick, "Debuff ${it.debuff.kind.name}") }
-                events.onDebuffEnded { say(it.tick, "Debuff ${it.debuff.kind.name} ended") }
-                events.onMovementStarted { event -> (event.movement as? Dive)?.let { say(event.tick, "It dove from ${it.from.said()}") } }
-                events.onMovementEnded { event ->
+                boss.on<StepReached> { say(it.tick, "${attacks.getValue(it.step.attackId).kind.name} reached its ${it.step.kind.name} beat") }
+                boss.on<AttackEnded> { say(it.tick, "${it.attack.kind.name} ended") }
+                boss.on<ProjectileAppeared> { say(it.tick, "Incoming: ${it.projectile.kind.name} thrown at ${it.projectile.velocity.length.toString().take(4)} blocks a tick") }
+                boss.on<ProjectileGone> { say(it.tick, "Landed: ${it.projectile.kind.name} thrown at ${it.projectile.velocity.length.toString().take(4)} blocks a tick") }
+                boss.on<Strike> { say(it.tick, "Landed: ${it.step?.kind?.name ?: "an unmatched bolt"} at ${it.tick.said()} ${it.position.said()}") }
+                boss.on<DebuffApplied> { say(it.tick, "Debuff ${it.debuff.kind.name}") }
+                boss.on<DebuffEnded> { say(it.tick, "Debuff ${it.debuff.kind.name} ended") }
+                boss.on<MovementStarted> { event -> (event.movement as? Dive)?.let { say(event.tick, "It dove from ${it.from.said()}") } }
+                boss.on<MovementEnded> { event ->
                     (event.movement as? Dive)?.let { say(event.tick, "Its dive bottomed at ${it.bottom.said { bottom -> bottom.said() }}" + purge(it.purgeZone)) }
                 }
-                events.onDespawned { say(it.tick, "The ${it.dragon.type.said { type -> type.name }} Dragon died at ${it.deathSite.said()}") }
-                events.onEggRespawning { say(it.tick, "The egg is rebuilding, due at ${it.eggSpawnTick.said { tick -> tick.said() }}") }
-                events.onEggSpawned { say(it.tick, "The egg is whole") }
+                boss.on<DragonDespawned> { say(it.tick, "The ${it.dragon.type.said { type -> type.name }} Dragon died at ${it.deathSite.said()}") }
+                boss.on<EggRespawning> { say(it.tick, "The egg is rebuilding, due at ${it.eggSpawnTick.said { tick -> tick.said() }}") }
+                boss.on<EggSpawned> { say(it.tick, "The egg is whole") }
                 var shown = ""
                 rig.replay { tick ->
                     for (line in lines) text.appendLine(line)

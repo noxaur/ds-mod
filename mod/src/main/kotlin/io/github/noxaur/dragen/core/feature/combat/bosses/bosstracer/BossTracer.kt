@@ -15,5 +15,5 @@ class BossTracer(config: DragenConfig, claim: SlayerClaim) : HasFeature {
         config, "boss-tracer", Area.ANYWHERE, Store.SLAYER, "Draw a line from your crosshair to each boss you pick.", default = false,
         marks = { bosses.marks() },
     )
-    val bosses = BossMarks(feature, claim, "tracer", "Trace") { Tracer(it.id, Role.BAD) }
+    val bosses = BossMarks(feature, claim, "tracer", "Trace") { entity, _ -> Tracer(entity, Role.BAD) }
 }

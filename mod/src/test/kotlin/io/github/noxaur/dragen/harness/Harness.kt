@@ -18,7 +18,9 @@ import io.github.noxaur.dragen.core.game.SlotChanged
 import io.github.noxaur.dragen.core.game.SystemMessage
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.extension
 import kotlin.reflect.KClass
+import kotlin.streams.asSequence
 
 abstract class Harness(
     val tree: SettingsTree = SettingsTree(),
@@ -73,6 +75,16 @@ fun ownInventory(vararg slots: Pair<Int, Item?>): Array<GameEvent> =
 fun resource(path: String) = checkNotNull(Harness::class.java.getResource("/$path")) { "No test resource /$path" }.readText()
 
 fun readCapture(file: Path): List<Captured> = Files.readAllLines(file).filter { it.isNotBlank() }.mapNotNull(::readCaptureLine)
+
+val fixtures: List<List<GameEvent>> by lazy {
+    Files.walk(Path.of("src/test/resources/features")).use { files -> files.asSequence().filter { it.extension == "jsonl" }.sorted().toList() }
+        .map { fixture -> readCapture(fixture).map { it.event } }
+}
+
+val fixtureEvents: List<GameEvent> by lazy { fixtures.flatten() }
+
+/** @keep A capture without a journal holds no feed, so its chat reaches the API the way the edge hands it. */
+fun Game.unjournaled(time: Long, event: GameEvent) = if (event is SystemMessage) chat(time, event.text.plain) { event } else post(time, event)
 
 @Suppress("UNCHECKED_CAST")
 fun Saved<*>.encode(): String = (this as Saved<Any>).let { savedJson.encodeToString(it.serializer, it.value) }

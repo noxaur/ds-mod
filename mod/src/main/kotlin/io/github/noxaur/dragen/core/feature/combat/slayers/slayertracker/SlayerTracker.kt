@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.core.feature.combat.slayers.slayertracker
 
+import io.github.noxaur.dragen.api.activity.Activity
 import io.github.noxaur.dragen.core.config.DragenConfig
 import io.github.noxaur.dragen.core.config.Store
 import io.github.noxaur.dragen.core.feature.Feature
@@ -14,38 +15,28 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SlayerKills(val slain: Int = 0)
 
-/** @keep A failed quest sends no such line, so it counts for nothing. The quest's lines are indented, which a
+/** @keep A failed quest sends no slain line, so it counts for nothing. The quest's lines are indented, which a
  * player's chat line never is */
 class SlayerTracker(config: DragenConfig) : HasFeature {
-    override val feature = Feature(config, "slayer-tracker", Area.ANYWHERE, Store.SLAYER, "Count the slayer bosses you slay and time each from spawn to slain.", hud = ::hud)
+    override val feature = Feature(
+        config, "slayer-tracker", Area.ANYWHERE, Store.SLAYER, "Count the slayer bosses you slay and time each from spawn to slain.", hud = ::hud,
+        activity = Activity.Slayer::class,
+    )
 
     private val allTime = feature.profiled(SlayerKills())
     private var slain = 0
     private var timed = 0
     private var timedMillis = 0L
     private var spawnedAt: Long? by feature.world { null }
-    private var seen = false
-    private var quest: String? = null
     private var level: String? = null
     private var toNext = 0L
 
     init {
-        feature.line("   » Slay ", Regex("""   » Slay ([\d,]+) Combat XP worth of (.+)\.""")) { (xp, mobs), _ ->
-            seen = true
-            quest = "$xp XP of $mobs"
-        }
-        for (end in listOf("  SLAYER QUEST COMPLETE!", "  SLAYER QUEST FAILED")) {
-            feature.line(end) {
-                quest = null
-                spawnedAt = null
-            }
-        }
         feature.line(Regex("""   .+ Slayer LVL """), Regex("""   (.+ Slayer) LVL (\d+) - Next LVL in ([\d,]+) XP!""")) { (slayer, at, left), _ ->
             toNext = count(left)?.toLong() ?: return@line
             level = "$slayer $at"
         }
         feature.line(SlayerLine.head, SlayerLine::parse) { event, now ->
-            seen = true
             if (event == SlayerLine.SPAWNING) {
                 spawnedAt = now
                 return@line
@@ -60,14 +51,11 @@ class SlayerTracker(config: DragenConfig) : HasFeature {
         }
     }
 
-    fun hud(now: Long): HudBlock? {
-        if (!seen) return null
-        return feature.block {
-            if (spawnedAt != null) row("Quest") { value("Boss") } else quest?.let { row("Quest") { value(it) } }
-            level?.let { row(it) { value(toNext); muted(" XP to go") } }
-            row("Slain") { value(slain.toLong()) }
-            row("Spawn to Slain") { value(if (timed > 0) clock(timedMillis / timed + 500) else "-") }
-            row("All-Time") { value(allTime.value.slain.toLong()) }
-        }
+    fun hud(now: Long): HudBlock = feature.block {
+        (feature.api.activity as? Activity.Slayer)?.name?.let { row("Quest") { value(it) } }
+        level?.let { row(it) { value(toNext); muted(" XP to go") } }
+        row("Slain") { value(slain.toLong()) }
+        row("Spawn to Slain") { value(if (timed > 0) clock(timedMillis / timed + 500) else "-") }
+        row("All-Time") { value(allTime.value.slain.toLong()) }
     }
 }

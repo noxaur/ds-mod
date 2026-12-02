@@ -133,7 +133,7 @@ Kills per Eye: 14.9
 [Lvl 1] Enderman: 1 (1 all-time)
 ```
 
-<sub>Eyes per Hour counts only time in The End. Kills are an estimate from your Combat XP, and can be a few off in a crowd. Zealot Bruisers are not counted.</sub>
+<sub>Shows from your first zealot kill until a minute after your last, so it stays hidden while you only stand in The End. Eyes per Hour counts only that time. Kills are an estimate from your Combat XP, and can be a few off in a crowd. Zealot Bruisers are not counted.</sub>
 
 ## Combat
 
@@ -178,15 +178,17 @@ Hides the message that an ability is on cooldown. It sits under Ability Cooldown
 
 ### Slayer Tracker
 
+Shows from the start of a slayer quest until a minute after your last quest ends, so back-to-back runs and Auto-Slayer keep it up.
+
 ```
-Quest: 4,000 XP of Zombies
+Quest: Revenant Horror IV
 Zombie Slayer 5: 13,810 XP to go
 Slain: 3
 Spawn to Slain: 0:04
 All-Time: 12
 ```
 
-<sub>A failed quest is not counted.</sub>
+<sub>The boss's tier shows once it spawns. A failed quest is not counted.</sub>
 
 ### Slayer Boss Alert
 
@@ -624,10 +626,11 @@ Before it leaves your computer, Dragen removes player names and what players typ
 
 <sub>Off by default.</sub>
 
-When you turn it on, Dragen sends game data it has not seen before to its developers, with player names removed, so a change on the server gets fixed sooner and items can be drawn as the game draws them. This one switch covers every kind of game data Dragen reports, now and later, so it never asks again when it learns to report something new. Today that is two things.
+When you turn it on, Dragen sends game data it has not seen before to its developers, with player names removed, so a change on the server gets fixed sooner and items can be drawn as the game draws them. This one switch covers every kind of game data Dragen reports, now and later, so it never asks again when it learns to report something new. Today that is three things.
 
 - Lines the server sent that a feature could not read, with player names and what players typed removed.
 - How the items in your own inventory look: the 36 slots, your armor and your offhand. Each item's name, lore, glint, skin, head texture and color go, with the parts of its data that say how it is built. Your name, the names in your tab list and the item's own ids are removed. Items in a menu, such as an auction or a trade, are never read, because they can belong to another player. Each look goes once a session.
+- Drops Dragen does not know yet: when the server announces a drop of an item, or a tier of drop, that Dragen's list of items lacks, it sends the drop's tier and item with their colors and your magic find, and leaves out anything else on that line. It adds the area and place you were in only when Dragen already knows them as the server's own, and the item's id, rarity and type if one with that name was in your inventory on dragsim.co this session. A drop whose item reads as typed chat or holds a player name Dragen knows is not sent. An item without brackets goes only when the server colored it alone at the end of the line, so a drop line with other text after such an item is not sent at all. Each new drop goes once a session, and only on dragsim.co.
 
 The first report goes about two minutes after something turns up, and then at most one report every twenty minutes. It sends nothing else, and turning it off stops everything at once.
 

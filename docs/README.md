@@ -2,34 +2,36 @@
 
 ## Using Dragen
 
-- [Install Dragen](user/install.md): what the mod needs, where the jar goes, and how to open settings.
-- [Features](user/features.md): what each feature shows, and how to move a readout.
+- [Install Dragen](user/install.md): getting the mod running.
+- [Features](user/features.md): what each feature shows.
 
 ## Working on Dragen
 
-Start with the [contribution guide](../CONTRIBUTING.md) and the [development runbook](operations/development.md).
+Start with the [contribution guide](../CONTRIBUTING.md) and the [development runbook](operations/development.md). Internal docs record the decisions the code alone can't explain, one page per area.
 
-Internal docs record the decisions, the constraints and the traps that the code alone can't explain, one page per area. Most code changes need none.
-
-- [Architecture overview](internals/overview.md): the three parts, why `core` is pure, why the mod runs only on dragsim.co, and how the jars are built.
-- [Glossary](internals/glossary.md): the words the code and the docs use, each with one meaning.
-- [Features](internals/features.md): how a feature gets events and shared state, and why it never runs in a frame.
-- [Captures](internals/captures.md): what the recorder writes, why it ships in the release jar, and how a capture is redacted.
-- [Contributions](internals/contributions.md): requests, uploads, item sightings, and the one switch for everything the mod reports.
-- [Backend and website](internals/backend.md): the Effect API inside Void, the one file that touches the database, and the website on Vercel.
-- [Sign-in](internals/sign-in.md): why a player is their Minecraft account, and how the mod and the website sign in.
-- [Game API](internals/api.md): why features read the game through one API, what it exposes, how it reads the world, and how a dragon is composed.
-- [Player data](internals/player-data.md): the one layer every feature reads the player's own data from, kept for each profile.
-- [Profiles](internals/profiles.md): how the backend looks players up and rebuilds item tooltips, and how the viewer draws them.
-- [UI](internals/ui.md): text roles, the layers, the kit and its themes, the HUD and world marks.
-- [Settings](internals/settings.md): why a feature declares its own settings and the tree only places it, why MoulConfig went, the config file and its keys, and favorites in the screen.
-- [Menus](internals/menus.md): how the server's menus are redrawn, and the controls Better UI adds to them.
-- [Input and the camera](internals/input.md): Free Look, Animations, Player Model, Command Binds and Slot Lock, where each meets Minecraft's input, and how each place the mod acts for the player gets approved.
-- [Testing and CI](internals/testing.md): replay tests, the perf caps, game tests behind the developer, and CI's time limit.
+- [Architecture overview](internals/overview.md): the three parts and the jars.
+- [Glossary](internals/glossary.md): each word with one meaning.
+- [Features](internals/features.md): how a feature runs.
+- [Game API](internals/api.md): how features read the game.
+- [The dragon](internals/dragon.md): how the API reads the dragon fight.
+- [Captures](internals/captures.md): recording and redacting what the mod saw.
+- [Packet archive](internals/archive.md): the debug build's packet log.
+- [Contributions](internals/contributions.md): what players send the developers.
+- [Catalog](internals/catalog.md): what the mod knows about the game as data.
+- [Player data](internals/player-data.md): the player's own data, per profile.
+- [Profiles](internals/profiles.md): the profile viewer and its backend.
+- [Settings](internals/settings.md): features' settings and the config file.
+- [UI](internals/ui.md): text roles, the kit, the HUD and world marks.
+- [Menus](internals/menus.md): redrawing the server's menus.
+- [Input and the camera](internals/input.md): where the mod meets Minecraft's input.
+- [Backend and website](internals/backend.md): the REST service and the site.
+- [Sign-in](internals/sign-in.md): how players sign in.
+- [Testing and CI](internals/testing.md): replay tests, perf caps and game tests.
 
 ### Runbooks
 
-- [Development](operations/development.md): set up a checkout, run each part, change the backend's tables and run the checks.
-- [Captures](operations/captures.md): record a capture, from a brief or from players, and cut a fixture from it.
-- [CI and releases](operations/release.md): what CI runs, and how and when a beta ships.
-- [Deployment](operations/deployment.md): where the backend and the website run, how to deploy them, and where their secrets live.
+- [Development](operations/development.md): set up, run and check each part.
+- [Captures](operations/captures.md): record a capture and cut a fixture.
+- [Catalog](operations/catalog.md): turn players' candidates into entries.
+- [CI and releases](operations/release.md): what CI runs and how a beta ships.
+- [Deployment](operations/deployment.md): where the backend and site run.

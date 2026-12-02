@@ -5,9 +5,9 @@ package io.github.noxaur.dragen.debug.dragon
 import io.github.noxaur.dragen.api.ExperimentalGameApi
 import io.github.noxaur.dragen.api.Tick
 import io.github.noxaur.dragen.api.Vec3
-import io.github.noxaur.dragen.api.boss.dragon.Hover
-import io.github.noxaur.dragen.api.boss.dragon.Movement
-import io.github.noxaur.dragen.api.boss.dragon.Recovery
+import io.github.noxaur.dragen.api.dragon.Hover
+import io.github.noxaur.dragen.api.dragon.Movement
+import io.github.noxaur.dragen.api.dragon.Recovery
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot

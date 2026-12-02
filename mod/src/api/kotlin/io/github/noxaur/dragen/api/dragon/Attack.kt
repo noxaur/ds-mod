@@ -1,0 +1,93 @@
+package io.github.noxaur.dragen.api.dragon
+
+import io.github.noxaur.dragen.api.Progress
+import io.github.noxaur.dragen.api.Tick
+import io.github.noxaur.dragen.api.Vec3
+
+@JvmInline
+public value class DragonId internal constructor(private val number: Long) {
+    override fun toString(): String = "#$number"
+}
+
+@JvmInline
+public value class AttackId internal constructor(private val number: Long) {
+    override fun toString(): String = "attack $number"
+}
+
+/** @keep The game reuses an entity id for a new projectile, so a projectile has an id of the API's own, and the game's id is a separate fact. */
+@JvmInline
+public value class ProjectileId internal constructor(private val number: Long) {
+    override fun toString(): String = "projectile $number"
+}
+
+public class Health internal constructor(public val current: Long, public val max: Long) {
+    public val fraction: Progress get() = Progress(if (max <= 0) 0.0 else (current.toDouble() / max).coerceIn(0.0, 1.0))
+
+    override fun toString(): String = "$current/$max"
+}
+
+@JvmInline
+public value class AttackKind internal constructor(public val name: String) {
+    public companion object {
+        public val Lightning: AttackKind = AttackKind("Lightning")
+        public val Fireball: AttackKind = AttackKind("Fireball")
+        public val Circling: AttackKind = AttackKind("Circling")
+    }
+}
+
+@JvmInline
+public value class StepKind internal constructor(public val name: String) {
+    public companion object {
+        public val LightningWindUp: StepKind = StepKind("Lightning Wind-Up")
+        public val Lightning: StepKind = StepKind("Lightning")
+        public val Fireball: StepKind = StepKind("Fireball")
+    }
+}
+
+@JvmInline
+public value class ProjectileKind internal constructor(public val name: String) {
+    public companion object {
+        public val Fireball: ProjectileKind = ProjectileKind("Fireball")
+    }
+}
+
+@JvmInline
+public value class DebuffKind internal constructor(public val name: String)
+
+public class AttackStep internal constructor(public val attackId: AttackId, public val index: Int, public val kind: StepKind, public val tick: Tick) {
+    override fun toString(): String = "${kind.name} at ${tick.whole}"
+}
+
+public class Projectile internal constructor(
+    public val id: ProjectileId,
+    public val attackId: AttackId?,
+    public val kind: ProjectileKind,
+    public val entityId: Int,
+    public val position: Vec3,
+    public val velocity: Vec3,
+    private val seen: Tick,
+) {
+    public fun positionAt(tick: Tick): Vec3 = position + velocity * (tick - seen).ticks
+
+    override fun toString(): String = "${kind.name} $id"
+}
+
+public class Attack internal constructor(
+    public val id: AttackId,
+    public val dragonId: DragonId,
+    public val kind: AttackKind,
+    public val startTick: Tick,
+    public val endTick: Tick?,
+    public val steps: List<AttackStep>,
+    public val projectiles: List<Projectile>,
+) {
+    public fun nextStep(after: Tick): AttackStep? = steps.firstOrNull { it.tick > after }
+
+    public fun nextStep(after: Tick, kind: StepKind): AttackStep? = steps.firstOrNull { it.kind == kind && it.tick > after }
+
+    override fun toString(): String = "${kind.name} from ${startTick.whole}"
+}
+
+public class Debuff internal constructor(public val kind: DebuffKind, public val startTick: Tick, public val endTick: Tick?, public val cause: Attack?) {
+    override fun toString(): String = "${kind.name} from ${startTick.whole}"
+}

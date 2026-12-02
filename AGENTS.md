@@ -17,6 +17,7 @@ We can't compromise on these.
 | `backend/` | The REST service, in TypeScript with Effect, hosted with Void on Cloudflare | `backend/AGENTS.md` |
 | `web/` | The website, in Next.js with Effect | `web/AGENTS.md` |
 | `api/` | `openapi.json`, the REST contract between the mod, the backend and the website | API |
+| `catalog/` | What the mod knows about the game, as JSON data the jar bundles | Catalog |
 | `specs/` | TLA+ specs for any project | Formal specs |
 | `scripts/` | Checks that span every project | Checks |
 | `docs/` | Guides for players and contributors, and the reasons behind the code | Docs |
@@ -27,6 +28,11 @@ We can't compromise on these.
 
 - `backend/src/api.ts` defines every REST endpoint except sign-in, which Better Auth serves at `/api/auth/*`, and `api/openapi.json` is generated from it. Change the definition first, then the callers.
 
+## Catalog
+
+- A catalog change may add entries, fields and files, and never removes, renames, retypes or changes the meaning of a field or file. A field has one JSON type in every entry, and an unknown value is left out, never `null`. `scripts/catalog.ts` enforces it, and `docs/internals/catalog.md` says why.
+- Every entry comes from Dragen's own evidence, committed fixtures or reviewed player reports, and never contradicts a fixture. Nothing comes from another mod's data.
+
 ## Formal specs
 
 - When you change a state machine that has a spec, change the spec first, then the code.
@@ -34,7 +40,7 @@ We can't compromise on these.
 
 ## Docs
 
-Before you change an area, read its page in `docs/internals/`. Most code changes need no doc change. Update the page when a change alters a decision it records, or how a player uses a feature.
+Before you change an area, read its page in `docs/internals/`. Most changes need no comment and no doc change, because a name, a type or a test says why. A fact the code can't show, such as how the server behaves, goes beside the one place it explains, and a page records only a decision that shapes its whole area. Update the page when a change alters one of those decisions, or how a player uses a feature.
 
 ## Checks
 

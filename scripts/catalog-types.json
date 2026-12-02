@@ -1,0 +1,14 @@
+{
+  "items.json": {
+    "": "object",
+    ".drops": "array",
+    ".drops[]": "string",
+    ".id": "string",
+    ".rarity": "string",
+    ".type": "string"
+  },
+  "slayers.json": {
+    "": "object",
+    ".boss": "string"
+  }
+}

@@ -3,7 +3,14 @@
   "package": "io.github.noxaur.dragen.debug.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ArchiveBundleMixin",
+    "ArchiveConnectionMixin",
+    "ArchiveFramesMixin",
+    "ArchiveHandledMixin",
+    "ArchiveScheduledMixin",
     "BriefTitleMixin",
+    "ConnectionChannelAccessor",
+    "HandshakeServerAccessor",
     "ZonePickerMixin"
   ],
   "injectors": {

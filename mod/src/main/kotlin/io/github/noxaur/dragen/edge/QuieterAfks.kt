@@ -64,6 +64,5 @@ object QuieterAfks {
         if (dimmed) Kit.blackout(g, left, top, width, height, DIM)
     }
 
-    // @keep 90% black leaves the menu at a tenth of its brightness.
     private const val DIM = 0.9f
 }

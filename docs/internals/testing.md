@@ -6,6 +6,14 @@ Why the checks are shaped the way they are. Running them is in [operations/devel
 
 Every feature has a fixture cut from a capture, replayed through the same game logic the player runs into a transcript. A test that built its own events was rejected, because it would test the author's idea of a closed server that changes without notice. The run that writes a transcript fails once, so that someone reads it before keeping it. A feature that reads nothing from the server has a game test instead.
 
+## A feature that reads the game's API replays what the API read
+
+A fixture for a feature that reads the game's API carries the API's journal beside its events, and the replay hands both over in the order the capture holds them, so the feature reads what the world showed when it heard each event. Chat alone was rejected, because the API would never see the dragon or the altar and its phase would be wrong. Sharing the API's own fixtures was rejected, because a feature's window and the lines it shows are its own.
+
+## A session that several features read is one fixture
+
+A capture in which several features take turns, such as the player's activities handing over to each other, is cut once into a shared folder, and each feature that replays it keeps its own transcript of it in its own folder. A copy per feature was rejected, because the same evidence would weigh on the repository once for every feature and could drift apart. A transcript says when a feature gated on the player's activity turns on and off, because such a feature may show nothing while it runs.
+
 ## The mod's lint rules run on its parsed code
 
 Each rule the mod enforces in its source is a detekt rule, and each rule about what the compiled classes may call is an ArchUnit rule. Both read the code as the compiler does, so a line break, a full name or a method reference cannot slip past them, and each rule's examples prove it still fires. Regular expressions over the source were rejected, because they matched text and missed every spelling they did not foresee. A linter of our own was rejected too, because following each Kotlin release is lasting work.

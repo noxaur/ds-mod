@@ -1,6 +1,9 @@
 package io.github.noxaur.dragen.core.feature
 
 import io.github.noxaur.dragen.api.GameApi
+import io.github.noxaur.dragen.api.Subscription
+import io.github.noxaur.dragen.api.activity.Activity
+import io.github.noxaur.dragen.api.dragon.DragonEvent
 import io.github.noxaur.dragen.api.GameSystem
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.core.config.Bind
@@ -31,6 +34,7 @@ import io.github.noxaur.dragen.core.game.Metrics
 import io.github.noxaur.dragen.core.game.InfoRows
 import io.github.noxaur.dragen.core.game.Item
 import io.github.noxaur.dragen.core.game.LeftServer
+import io.github.noxaur.dragen.core.game.ServerText
 import io.github.noxaur.dragen.core.game.SystemMessage
 import io.github.noxaur.dragen.core.game.WorldChanged
 import io.github.noxaur.dragen.core.hud.HudBlock
@@ -45,6 +49,7 @@ import io.github.noxaur.dragen.core.ui.Section
 import io.github.noxaur.dragen.core.world.Mark
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.serializer
+import kotlin.reflect.KClass
 
 interface HasFeature {
     val feature: Feature
@@ -66,6 +71,7 @@ class Feature(
     internal val slots: ((now: Long) -> Map<Int, SlotMark>)? = null,
     internal val marks: ((now: Long) -> List<Mark>)? = null,
     name: String? = null,
+    val activity: KClass<out Activity>? = null,
 ) {
     val title = name ?: id.split('-').joinToString(" ") { WORDS[it] ?: it.replaceFirstChar(Char::uppercase) }
     private val header = text { brand(title) }
@@ -88,7 +94,10 @@ class Feature(
 
     val on: Boolean get() = enabled && gate()
 
-    val runs: Boolean get() = on && inArea()
+    val runs: Boolean get() = on && holds
+
+    /** @keep A feature's gate is its area and its activity, and both must hold. */
+    internal val holds: Boolean get() = inArea() && activity?.isInstance(api.activity) != false
 
     internal var gate: () -> Boolean = { true }
 
@@ -114,8 +123,6 @@ class Feature(
 
     internal var worlds: () -> Int = { 0 }
 
-    val here: Boolean get() = inArea()
-
     val areaName: String? get() = named()
 
     internal var named: () -> String? = { null }
@@ -139,19 +146,47 @@ class Feature(
     var api: GameApi = GameSystem().api
         internal set
 
-    private var listener: ((GameApi) -> AutoCloseable)? = null
-    private var listening: AutoCloseable? = null
+    private val listeners = ArrayList<(GameApi) -> Subscription>()
+    private val listening = ArrayList<Subscription>()
 
-    /** @keep The API scans the world while anything listens, so the mod subscribes a feature's listener only while its switch is on. */
-    fun listen(start: (GameApi) -> AutoCloseable) {
-        check(listener == null) { "$id already listens to the API" }
-        listener = start
+    /** @keep A listener keeps the API scanning, so the mod opens it only while the feature runs and closes it when it stops. The API sends a tick's events before the mod's tick, so a listener also checks that its feature still runs. */
+    inline fun <reified E : DragonEvent> listen(noinline handler: (E) -> Unit) = listen(E::class.java, handler)
+
+    @PublishedApi
+    internal fun <E : DragonEvent> listen(type: Class<E>, handler: (E) -> Unit) {
+        listeners += { api -> api.dragon.on(type) { event -> if (runs) metrics.time(id) { handler(event) } } }
     }
 
-    internal fun listening(on: Boolean) {
-        val start = listener ?: return
-        if (on && listening == null) listening = start(api)
-        if (!on) listening = listening?.let { it.close(); null }
+    private var heldSince = NEVER
+    private var heldBefore = 0L
+
+    /** @keep How long the feature has run, measured at each tick, so a tracker's rate leaves out the time its gate was closed. */
+    fun heldMillis(now: Long): Long = heldBefore + if (heldSince == NEVER) 0 else now - heldSince
+
+    private var onStop: () -> Unit = {}
+
+    /** @keep Runs at the first tick the feature stops running, as when its activity ends. */
+    fun whenStopped(run: () -> Unit) {
+        onStop = run
+    }
+
+    internal fun held(runs: Boolean, now: Long) {
+        if (runs && heldSince == NEVER) heldSince = now
+        if (!runs && heldSince != NEVER) {
+            heldBefore += now - heldSince
+            heldSince = NEVER
+            onStop()
+        }
+        listenWhile(runs)
+    }
+
+    private fun listenWhile(runs: Boolean) {
+        if (listeners.isEmpty() || runs == listening.isNotEmpty()) return
+        if (runs) listeners.mapTo(listening) { it(api) }
+        else {
+            listening.forEach(Subscription::close)
+            listening.clear()
+        }
     }
 
     internal var worker: (work: () -> Unit) -> Unit = { it() }
@@ -277,7 +312,7 @@ class Feature(
         }
     }
 
-    private class Line(val head: (String) -> Boolean, val read: (String, Long) -> Boolean)
+    private class Line(val head: (String) -> Boolean, val read: (ServerText, Long) -> Boolean)
 
     private val lines = ArrayList<Line>()
 
@@ -293,14 +328,19 @@ class Feature(
     fun <T : Any> line(head: Regex, parse: (String) -> T?, handler: (T, now: Long) -> Unit) =
         line({ head.matchesAt(it, 0) }, parse, handler)
 
-    private fun <T : Any> line(head: (String) -> Boolean, parse: (String) -> T?, handler: (T, Long) -> Unit) {
+    fun line(head: Regex, handler: (text: ServerText, now: Long) -> Unit) = read({ head.matchesAt(it, 0) }) { text, now -> handler(text, now); true }
+
+    private fun <T : Any> line(head: (String) -> Boolean, parse: (String) -> T?, handler: (T, Long) -> Unit) =
+        read(head) { text, now -> parse(text.plain)?.also { handler(it, now) } != null }
+
+    private fun read(head: (String) -> Boolean, read: (ServerText, Long) -> Boolean) {
         if (lines.isEmpty()) {
             subscribe(SystemMessage::class.java) { message, now ->
                 val text = message.text.plain
-                lines.firstOrNull { it.head(text) }?.let { if (!it.read(text, now)) unparsed(text) }
+                lines.firstOrNull { it.head(text) }?.let { if (!it.read(message.text, now)) unparsed(text) }
             }
         }
-        lines += Line(head) { text, now -> parse(text)?.also { handler(it, now) } != null }
+        lines += Line(head, read)
     }
 
     fun unparsed(sample: String) {
@@ -347,6 +387,7 @@ class Feature(
     ) = HudBlock(if (headed) header else text {}, HudBuilder().apply(rows).rows, look, dock, icon)
 
     private companion object {
+        const val NEVER = Long.MIN_VALUE
         val WORDS = mapOf("hud" to "HUD", "ui" to "UI", "dragsim" to "DragSim", "skyblock" to "SkyBlock", "hotd" to "HOTD", "afk" to "AFK")
     }
 }

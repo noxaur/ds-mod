@@ -1,6 +1,7 @@
 package io.github.noxaur.dragen.core.capture
 
 import io.github.noxaur.dragen.core.game.GameEvent
+import io.github.noxaur.dragen.core.game.Killed
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,7 +21,7 @@ import java.util.concurrent.TimeUnit
 class CaptureIncompleteException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 val eventTypes = GameEvent.serializer().descriptor.getElementDescriptor(1).let { subclasses ->
-    (0 until subclasses.elementsCount).map(subclasses::getElementName).toSet()
+    (0 until subclasses.elementsCount).map(subclasses::getElementName).toSet() - Killed.serializer().descriptor.serialName
 }
 
 data class Captured(val time: Long, val event: GameEvent, val tick: Int? = null)
@@ -48,10 +49,16 @@ class CaptureWriter(
         write { captureLine(time, event, tick) }
     }
 
-    fun record(type: RawRecord, data: () -> JsonObject) {
-        val time = clock()
+    fun record(type: RawRecord, data: () -> JsonObject) = record(type.type, clock(), data)
+
+    fun record(time: Long, record: JournalRecord) {
         val tick = this.tick
-        write { line(time, type.type, data(), tick) }
+        write { journalLine(time, record, tick) }
+    }
+
+    private fun record(type: String, time: Long, data: () -> JsonObject) {
+        val tick = this.tick
+        write { line(time, type, data(), tick) }
     }
 
     fun endTick() {

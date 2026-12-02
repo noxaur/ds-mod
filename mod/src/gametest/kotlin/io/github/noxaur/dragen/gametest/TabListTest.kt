@@ -1,35 +1,15 @@
 package io.github.noxaur.dragen.gametest
 
-import com.mojang.authlib.GameProfile
 import io.github.noxaur.dragen.core.game.TabList
 import io.github.noxaur.dragen.edge.DragenClient
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
-import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Action
-import net.minecraft.server.MinecraftServer
-import net.minecraft.server.level.ClientInformation
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.level.GameType
 import java.util.EnumSet
-import java.util.UUID
 
 class TabListTest : FabricClientGameTest {
-    /** @keep A tab list entry borrows a real connection, because the packet reads the latency from it. */
-    private class Listed(server: MinecraftServer, name: String, var display: String?, private val order: Int = 0, private val mode: GameType = GameType.SURVIVAL) :
-        ServerPlayer(server, server.overworld(), GameProfile(UUID.randomUUID(), name), ClientInformation.createDefault()) {
-        init {
-            connection = server.player.connection
-        }
-
-        override fun getTabListDisplayName(): Component? = display?.let(Component::literal)
-
-        override fun getTabListOrder() = order
-
-        override fun gameMode() = mode
-    }
-
     private fun checkStage(context: ClientGameTestContext, stage: String, last: String) = context.readout("protector-status").let {
         check(it.first() == "Stage: $stage" && it.last().startsWith(last)) { "Got $it" }
     }
@@ -80,7 +60,7 @@ class TabListTest : FabricClientGameTest {
 
             protector.display = " Protector: Spawned"
             world.server.runOnServer<Nothing> { it.playerList.broadcastAll(ClientboundPlayerInfoUpdatePacket(Action.UPDATE_DISPLAY_NAME, protector)) }
-            world.eggSpawns()
+            world.addTabRow("!bd", "Eyes Placed: 0/8")
             world.server.runCommand("""tellraw @a "☠ The Endstone Protector has emerged from the ground! (Tier 5/5)"""")
             context.waitTicks(20)
             checkStage(context, "Spawned", "Alive: 0:")

@@ -75,3 +75,42 @@ export const itemSamples = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.entry, table.userId] })],
 );
+
+export const candidates = sqliteTable(
+  "catalog_candidates",
+  {
+    proposalId: text("proposal_id").notNull(),
+    userId: text("user_id").notNull(),
+    catalog: text("catalog").notNull(),
+    key: text("key").notNull(),
+    proposed: text("proposed").notNull(),
+    modVersion: text("mod_version").notNull(),
+    firstSeen: text("first_seen").notNull(),
+    lastSeen: text("last_seen").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.proposalId, table.userId] }),
+    index("catalog_candidates_by_user").on(table.userId),
+    index("catalog_candidates_by_last_seen").on(table.lastSeen),
+  ],
+);
+
+// @keep The reviewer's view of a sample leaves the user out.
+export const candidateSamples = sqliteTable(
+  "catalog_candidate_samples",
+  {
+    proposalId: text("proposal_id").notNull(),
+    userId: text("user_id").notNull(),
+    sample: text("sample", { mode: "json" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.proposalId, table.userId] })],
+);
+
+export const candidateResolutions = sqliteTable("catalog_candidate_resolutions", {
+  proposalId: text("proposal_id").primaryKey(),
+  catalog: text("catalog").notNull(),
+  key: text("key").notNull(),
+  proposed: text("proposed").notNull(),
+  verdict: text("verdict").notNull(),
+  resolvedAt: text("resolved_at").notNull(),
+});

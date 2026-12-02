@@ -1,5 +1,6 @@
 package io.github.noxaur.dragen.rules
 
+import io.github.noxaur.dragen.core.capture.readJournal
 import io.github.noxaur.dragen.core.capture.PlayerNames
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -38,6 +39,8 @@ class FixtureLeakTest {
             }.map { (i, _) -> "${file.invariantSeparatorsPathString}:${i + 1}: is not in the form cutFixture writes. Cut the fixture again." }
         }
         assertEquals(emptyList(), reformatted, reformatted.joinToString("\n", postfix = "\n"))
+        val unruled = fixtures.flatMap(::unruled)
+        assertEquals(emptyList(), unruled, unruled.joinToString("\n", postfix = "\n"))
         val leaks = fixtures.flatMap { file ->
             PlayerNames.learn(file).first.filterNot { it.matches(PlayerNames.alias) }.sorted().map {
                 "${file.invariantSeparatorsPathString}: holds $it where a player's name stands. Cut the fixture again with " +
@@ -45,6 +48,34 @@ class FixtureLeakTest {
             }
         }
         assertEquals(emptyList(), leaks, leaks.joinToString("\n", postfix = "\n"))
+    }
+
+    private fun unruled(file: Path) = file.readLines().withIndex().mapNotNull { (i, line) ->
+        val json = Json.parseToJsonElement(line).jsonObject
+        runCatching { readJournal(json) }.exceptionOrNull()
+            ?.let { "${file.invariantSeparatorsPathString}:${i + 1}: ${it.message}" }
+    }
+
+    @Test
+    fun `the check refuses a journal line of no known kind, with a field its kind does not have, or with anything beside its data or its whole-number times`() {
+        val file = Files.createTempFile("journal", ".jsonl")
+        Files.write(
+            file,
+            listOf(
+                """{"t":1,"tick":0,"type":"feed.whisper","data":{}}""",
+                """{"t":1,"tick":0,"type":"feed.tick","data":{"text":"private message"}}""",
+                """{"t":1,"tick":0,"type":"feed.tick","data":{}}""",
+                """{"t":1,"tick":0,"type":"feed.tick","data":{},"note":"private message"}""",
+                """{"t":1,"tick":0,"type":"feed.tick","data":{"type":"private message"}}""",
+                """{"t":1,"tick":"private message","type":"feed.chat","data":{"text":"hello"}}""",
+                """{"t":"private message","tick":0,"type":"feed.tick","data":{}}""",
+                """{"t":1,"tick":"0","type":"feed.tick","data":{}}""",
+                """{"t":1.5,"tick":0,"type":"feed.tick","data":{}}""",
+                """{"t":1,"tick":2147483648,"type":"feed.tick","data":{}}""",
+                """{"t":9223372036854775807,"tick":-2147483648,"type":"feed.tick","data":{}}""",
+            ),
+        )
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 9, 10), unruled(file).map { it.substringAfter(".jsonl:").substringBefore(':').toInt() })
     }
 
     private val fixtureDirs = listOf(Path.of("src/test/resources/features"), Path.of("src/test/resources/api"))
