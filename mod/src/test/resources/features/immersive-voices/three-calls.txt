@@ -1,0 +1,190 @@
++   0.0s > (tab list) Area: The End; Lobby: #1; Dragon: Spawned; Protector: Rising (Tier 4/5, 19); Purse: 3,575,653,017 | Bits: 22,000
++   2.0s > (tab list) no info row changed
++   2.6s > [+] [MOD] Player24
++   4.0s > (tab list) no info row changed
++   6.0s > (tab list) no info row changed
++   6.6s > [BOSS] Chaotic Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
+             (voice) immersive-voices | chaotic fireball
++   8.0s > (tab list) no info row changed
++   8.4s > [-] Player7
++   9.2s > You hear something falling from the sky.
++   9.4s > This ability is on cooldown for 4.75s
++   9.6s > This ability is on cooldown for 4.6s
++   9.8s > This ability is on cooldown for 4.4s
++  10.0s > This ability is on cooldown for 4.2s
++  10.0s > (tab list) no info row changed
++  10.2s > This ability is on cooldown for 4s
++  10.4s > This ability is on cooldown for 3.8s
++  10.6s > This ability is on cooldown for 3.6s
++  10.8s > This ability is on cooldown for 3.4s
++  11.0s > This ability is on cooldown for 3.2s
++  11.2s > This ability is on cooldown for 3s
++  11.4s > This ability is on cooldown for 2.8s
++  11.6s > This ability is on cooldown for 2.6s
++  11.8s > This ability is on cooldown for 2.4s
++  12.0s > This ability is on cooldown for 2.2s
++  12.0s > (tab list) no info row changed
++  12.1s > Player44: hello
++  12.2s > This ability is on cooldown for 2s
++  12.4s > This ability is on cooldown for 1.8s
++  12.6s > This ability is on cooldown for 1.6s
++  12.8s > This ability is on cooldown for 1.4s
++  13.0s > This ability is on cooldown for 1.2s
++  13.2s > This ability is on cooldown for 1s
++  13.4s > This ability is on cooldown for 0.8s
++  13.6s > This ability is on cooldown for 0.6s
++  13.8s > This ability is on cooldown for 0.4s
++  14.0s > This ability is on cooldown for 0.2s
++  14.0s > (tab list) no info row changed
++  14.1s > ANCESTRAL SHIELD! Chaotic Dragon is invincible. Defeat the Unstable Dragon to break its shield!
++  14.2s > You hear something falling from the sky.
++  14.4s > This ability is on cooldown for 4.8s
++  14.6s > This ability is on cooldown for 4.6s
++  14.8s > This ability is on cooldown for 4.4s
++  15.0s > This ability is on cooldown for 4.2s
++  15.2s > This ability is on cooldown for 4s
++  15.4s > This ability is on cooldown for 3.8s
++  15.6s > This ability is on cooldown for 3.6s
++  15.8s > This ability is on cooldown for 3.4s
++  16.0s > This ability is on cooldown for 3.2s
++  16.0s > (tab list) no info row changed
++  16.2s > This ability is on cooldown for 3s
++  16.4s > This ability is on cooldown for 2.8s
++  16.6s > This ability is on cooldown for 2.6s
++  16.8s > This ability is on cooldown for 2.4s
++  17.0s > This ability is on cooldown for 2.2s
++  17.2s > This ability is on cooldown for 2s
++  17.4s > This ability is on cooldown for 1.8s
++  17.6s > This ability is on cooldown for 1.6s
++  17.8s > This ability is on cooldown for 1.4s
++  18.0s > This ability is on cooldown for 1.2s
++  18.0s > (tab list) no info row changed
++  18.2s > This ability is on cooldown for 1s
++  18.4s > This ability is on cooldown for 0.8s
++  18.6s > This ability is on cooldown for 0.6s
++  20.0s > (tab list) no info row changed
++  22.0s > (tab list) no info row changed
++  24.0s > (tab list) no info row changed
++  24.1s > [BOSS] Unstable Dragon: I call upon the god of thunder.. Kill them all!
+             (voice) immersive-voices | chaotic thunder
++  26.0s > (tab list) no info row changed
++  27.9s > [DRAGON] Player41: hello
++  28.0s > (tab list) no info row changed
++  30.0s > (tab list) no info row changed
++  32.0s > (tab list) Protector: Rising (Tier 4/5, 18)
++  34.0s > (tab list) no info row changed
++  36.0s > (tab list) no info row changed
++  38.0s > (tab list) no info row changed
++  39.6s > [-] [MVP+] Player43
++  40.0s > (tab list) no info row changed
++  40.8s > SHIELD BROKEN! Chaotic Dragon can be damaged again!
++  40.8s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+                         UNSTABLE DRAGON DOWN!
+
+                  Player23 dealt the final blow.
+
+                    1st Damager Player19 - 17,731,976
+              2nd Damager Player23 - 10,164,501
+                3rd Damager Player16 - 4,086,620
+
+                 Your Damage: 3,937,742 (Position #4)
+
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++  40.8s > Player45: hello
++  42.0s > (tab list) no info row changed
++  43.7s > [+] [DRAGON] Player30
++  44.0s > (tab list) no info row changed
++  46.0s > (tab list) no info row changed
++  48.0s > (tab list) no info row changed
++  50.0s > (tab list) no info row changed
++  50.8s > Here is your loot from the last dragon:
++  50.8s >  - 1x Dragon Scale
++  50.8s >  - 3x Unstable Dragon Fragment
++  50.8s > [BOSS] Chaotic Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
+             (voice) immersive-voices | chaotic fireball
++  50.9s > [DRAGON] Player41: hello
++  52.0s > (tab list) no info row changed
++  54.1s > (tab list) no info row changed
++  56.0s > (tab list) no info row changed
++  58.0s > (tab list) no info row changed
++  60.0s > (tab list) no info row changed
++  60.9s > [-] Player15
++  62.0s > (tab list) no info row changed
++  63.5s > [VIP+] Player2: hello
++  64.1s > (tab list) no info row changed
++  66.0s > (tab list) no info row changed
++  68.0s > [BOSS] Chaotic Dragon: You are weak young padowan, you will never kill me. FIREBALL!!
++  68.0s > (tab list) no info row changed
+             (voice) immersive-voices | chaotic fireball
++  70.0s > (tab list) no info row changed
++  72.0s > (tab list) no info row changed
++  72.3s > ☠ The Chaotic Dragon has de-spawned.
++  72.3s > ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
+                          CHAOTIC DRAGON DOWN!
+
+                        Player19 dealt the final blow.
+
+                    1st Damager Player19 - 97,610,068
+           2nd Damager [DRAGON] Player33 - 31,545,161
+              3rd Damager Player23 - 15,864,718
+
+                Your Damage: 31,545,161 (Position #2)
+
+▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
++  72.3s > Player45: hello
++  72.5s > The Dragon Egg is respawning in 10 seconds.
++  73.6s > [+] [DRAGON] Player46
++  74.0s > (tab list) Egg: Respawning
++  76.0s > (tab list) no info row changed
++  76.4s > Player13: hello
++  78.0s > (tab list) no info row changed
++  80.0s > (tab list) Protector: Rising (Tier 4/5, 13)
++  81.1s > [DRAGON] Player33 has obtained Enderman Cortex Rewriter!
++  82.0s > (tab list) Protector: Rising (Tier 4/5, 10)
++  82.2s > ✦ The Egg has Spawned!
++  82.3s > Here is your loot from the last dragon:
++  82.3s >  - 6x Chaotic Dragon Fragment
++  83.0s > » Player19 placed a Summoning Eye! (1/8)
++  83.5s > » Player19 placed a Summoning Eye! (2/8)
++  84.0s > (tab list) Eyes Placed: 2/8
++  84.0s > » Player19 placed a Summoning Eye! (3/8)
++  84.3s > [VIP+] Player1: hello
++  86.0s > (tab list) Eyes Placed: 3/8
++  86.8s > » Player14 placed a Summoning Eye! (4/8)
++  87.3s > » Player14 placed a Summoning Eye! (5/8)
++  88.0s > (tab list) Eyes Placed: 4/8; Protector: Rising (Tier 4/5, 8)
++  88.8s > [VIP+] Player2: hello
++  89.7s > » Player16 placed a Summoning Eye! (5/8)
++  90.0s > (tab list) Eyes Placed: 5/8; Protector: Rising (Tier 4/5, 7)
++  90.5s > » Player16 placed a Summoning Eye! (6/8)
++  90.8s > [VIP+] Player3: hello
++  91.0s > » Player16 placed a Summoning Eye! (7/8)
++  92.0s > (tab list) Eyes Placed: 7/8
++  92.5s > » Player16 placed a Summoning Eye! (8/8)
++  92.5s > Your Sleeping Eyes have been awoken by the magic of the dragon.
++  94.0s > (tab list) Eyes Placed: 0/8; Protector: Rising (Tier 4/5, 5)
++  96.0s > (tab list) Protector: Rising (Tier 4/5, 2)
++  97.0s > ☠ The Endstone Protector has emerged from the ground! (Tier 5/5)
++  97.0s > Endstone Protector has spawned.
++  98.0s > (tab list) Protector: Spawned
++ 100.0s > (tab list) no info row changed
++ 101.0s > Player47 Player48: hello
++ 101.0s > ☠ The Strong Dragon has spawned!
++ 101.1s > Player45: hello
++ 101.2s > Player45: hello
++ 102.0s > (tab list) Dragon: Spawned; Purse: 3,575,657,857 | Bits: 22,000
++ 102.2s > Player45: hello
++ 102.3s > Player45: hello
++ 102.5s > Player45: hello
++ 102.5s > RARE DROP! (Summoning Eye) (✯ 241%)
++ 102.9s > Player45: hello
++ 102.9s > Player45: hello
++ 103.2s > Player45: hello
++ 104.0s > (tab list) Purse: 3,575,671,717 | Bits: 22,000
++ 106.0s > (tab list) no info row changed
++ 108.0s > (tab list) no info row changed
++ 110.0s > (tab list) no info row changed
++ 111.1s > [BOSS] Strong Dragon: You will never catch me!
+             (voice) immersive-voices | strong catch
++ 112.1s > (tab list) no info row changed
++ 114.1s > (tab list) no info row changed

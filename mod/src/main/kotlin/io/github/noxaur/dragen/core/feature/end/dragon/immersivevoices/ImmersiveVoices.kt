@@ -26,7 +26,7 @@ class ImmersiveVoices(config: DragenConfig) : HasFeature {
         /** @keep The dragons the jar has voice lines for, each under `sounds/voice/<name>/`. */
         val VOICED = setOf("protector", "old", "unstable", "young", "strong", "wise", "superior", "golden", "arcane", "chaotic", "berserk")
 
-        /** @keep The server calls Lightning with `I call upon the god of thunder.. Kill them all!` and Fireball with `You are weak young padowan, you will never kill me. FIREBALL!!`, the two lines the clips say. */
-        val LINES = mapOf(AttackKind.Lightning to "thunder", AttackKind.Fireball to "fireball")
+        /** @keep The server calls Lightning with `I call upon the god of thunder.. Kill them all!`, Fireball with `You are weak young padowan, you will never kill me. FIREBALL!!` and Circling with `You will never catch me!`, the lines the clips say. */
+        val LINES = mapOf(AttackKind.Lightning to "thunder", AttackKind.Fireball to "fireball", AttackKind.Circling to "catch")
     }
 }
