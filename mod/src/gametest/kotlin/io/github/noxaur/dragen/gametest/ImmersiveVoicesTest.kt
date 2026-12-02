@@ -3,6 +3,7 @@ package io.github.noxaur.dragen.gametest
 import io.github.noxaur.dragen.api.Vec3
 import io.github.noxaur.dragen.core.feature.Voice
 import io.github.noxaur.dragen.core.feature.end.dragon.immersivevoices.ImmersiveVoices
+import io.github.noxaur.dragen.core.ui.SettingsTabs
 import io.github.noxaur.dragen.edge.DragenClient
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
@@ -44,6 +45,9 @@ class ImmersiveVoicesTest : FabricClientGameTest {
             check(clip.startsWith("voice/protector/")) { "The voice resolved to $clip, not one of the Protector's lines" }
             // @keep A dragon hovers 30 to 60 blocks from the players under it, and a line Minecraft carries 16 blocks is silent there.
             check(range.toFloat() >= 96f) { "The voice carries $range blocks; set attenuation_distance in sounds.json" }
+
+            SettingsSteps.open(context, SettingsTabs(SettingsSteps.at("The End")), reveal = "immersive-voices")
+            context.takeScreenshot("immersive-voices-settings")
         }
     }
 }
